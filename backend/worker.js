@@ -877,7 +877,7 @@ async function createCapturedLead(env, workspaceId, data) {
   const email = String(data.email || "").trim().toLowerCase().slice(0, 254);
   const name = String(data.name || "").trim().replace(/\s+/g, " ").slice(0, 120);
   if (!name || (!phone && !email)) return { created: false, skipped: true };
-  const storedPhone = phone || ("email:" + email).slice(0, 16);
+  const storedPhone = phone || ("email:" + (await sha256Hex(email)).slice(0, 12));
   if (phone) {
     const duplicate = await env.DB.prepare("SELECT id FROM leads WHERE workspace_id=? AND phone=? LIMIT 1").bind(workspaceId, storedPhone).first();
     if (duplicate) return { created: false, duplicate: true, id: duplicate.id };
@@ -948,9 +948,11 @@ async function processMetaWebhook(req, env) {
         if (existing) {
           await logActivity(env, connection.workspace_id, existing.id, "Messenger message received: " + textBody.slice(0, 180));
         } else {
+          let senderName = "Messenger contact";
+          try { const profile = await metaGraph(encodeURIComponent(senderId) + "?fields=name", pageToken, version); if (profile.name) senderName = String(profile.name).slice(0, 120); } catch {}
           const id = uid(), createdAt = now();
           await insertDynamic(env, "leads", {
-            id, workspace_id: connection.workspace_id, name: "Messenger contact",
+            id, workspace_id: connection.workspace_id, name: senderName,
             phone: ("messenger:" + senderId).slice(0, 16), email: "", source: "Messenger", interest: textBody.slice(0, 500),
             notes: "Messenger contact · PSID:" + senderId, status: "new",
             whatsapp_opt_in: 0, whatsapp_opt_out: 0, sequence_paused: 1,
@@ -1347,9 +1349,9 @@ export default {
         const connected = [];
         for (const page of (pages.data || [])) {
           if (!page.id || !page.access_token) continue;
-          const subscribeUrl = new URL("https://graph.facebook.com/" + version + "/" + encodeURIComponent(page.id) + "/subscribed_apps");
-          subscribeUrl.searchParams.set("subscribed_fields", "leadgen,messages,messaging_postbacks");
-          const subRes = await fetch(subscribeUrl, { method: "POST", headers: { Authorization: "Bearer " + page.access_token } });
+          const subscribeUrl = "https://graph.facebook.com/" + version + "/" + encodeURIComponent(page.id) + "/subscribed_apps";
+          const subscribeBody = new URLSearchParams({ subscribed_fields: "leadgen,messages,messaging_postbacks" });
+          const subRes = await fetch(subscribeUrl, { method: "POST", headers: { Authorization: "Bearer " + page.access_token, "content-type": "application/x-www-form-urlencoded" }, body: subscribeBody });
           const subData = await subRes.json().catch(() => ({}));
           if (!subRes.ok) { console.warn("Meta page subscription failed", page.id, subData?.error?.message || ""); continue; }
           const encrypted = await encryptSecret(page.access_token, env.JWT_SECRET || env.META_APP_SECRET);
