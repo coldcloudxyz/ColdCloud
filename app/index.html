@@ -1812,29 +1812,53 @@ async function loadMetaCaptureStatus(){
  if(fb){fb.textContent=names.length?"Connected":"Not connected";fb.className="capture-status "+(names.length?"capture-status-ready":"capture-status-planned")}
  if(ms){ms.textContent=names.length?"Connected":"Not connected";ms.className="capture-status "+(names.length?"capture-status-ready":"capture-status-planned")}
 }
-async function connectMetaCapture(){
- const btn=document.getElementById("meta-capture-connect"),status=document.getElementById("meta-capture-status");
- if(btn){btn.disabled=true;btn.textContent="Connecting…"}
- try{
-  const config=await apiRequest("/api/meta/capture/config");
-  if(!config?.appId)throw new Error("Meta App ID/Secret or webhook verify token is not configured in Cloudflare.");
-  if(!window.FB)throw new Error("Facebook SDK did not load. Refresh and try again.");
-  if(!window.ccMetaSdkReady){
-   await new Promise((resolve,reject)=>{
-    window.fbAsyncInit=function(){try{FB.init({appId:config.appId,cookie:true,xfbml:false,version:config.graphVersion||"v25.0"});window.ccMetaSdkReady=true;resolve()}catch(e){reject(e)}};
-    if(window.FB){try{FB.init({appId:config.appId,cookie:true,xfbml:false,version:config.graphVersion||"v25.0"});window.ccMetaSdkReady=true;resolve()}catch(e){reject(e)}}
-    setTimeout(()=>reject(new Error("Facebook SDK initialization timed out.")),8000);
-   });
-  }
-  const auth=await new Promise((resolve,reject)=>FB.login(response=>response?.authResponse?resolve(response.authResponse):reject(new Error("Facebook authorization was cancelled or did not grant access.")),{scope:"pages_show_list,pages_read_engagement,leads_retrieval,pages_manage_metadata,pages_messaging"}));
-  const connected=await apiRequest("/api/meta/capture/connect",{method:"POST",body:JSON.stringify({accessToken:auth.accessToken})});
-  if(!connected?.ok)throw new Error(apiLastError||"Could not connect Facebook Pages.");
-  if(status)status.textContent="Connected: "+connected.pages.map(x=>x.pageName).join(", ");
-  await loadMetaCaptureStatus();
-  ccAlert("Meta capture connected","New Facebook Lead Ads and Messenger events can now sync to your ColdCloud Leads inbox.");
- }catch(err){if(status)status.textContent=err?.message||"Connection failed.";ccAlert("Meta connection",err?.message||"Please try again.")}
- finally{if(btn){btn.disabled=false;btn.textContent="Continue with Facebook"}}
+async function ensureMetaSdk(appId,version){
+  if(window.ccMetaSdkReady&&window.FB)return;
+  await new Promise((resolve,reject)=>{
+   let settled=false;
+   const finish=(err)=>{
+    if(settled)return;settled=true;clearTimeout(timer);
+    if(err)reject(err);else resolve();
+   };
+   const init=()=>{
+    try{
+     if(!window.FB)throw new Error("Facebook SDK loaded without exposing its API.");
+     window.FB.init({appId,cookie:true,xfbml:false,version:version||"v25.0"});
+     window.ccMetaSdkReady=true;finish();
+    }catch(err){finish(err)}
+   };
+   window.fbAsyncInit=init;
+   const timer=setTimeout(()=>finish(new Error("Facebook SDK initialization timed out. Check that connect.facebook.net is not blocked.")),15000);
+   if(window.FB){init();return}
+   let script=document.getElementById("facebook-jssdk");
+   if(script){
+    script.addEventListener("load",init,{once:true});
+    script.addEventListener("error",()=>finish(new Error("Could not load Facebook SDK.")),{once:true});
+   }else{
+    script=document.createElement("script");script.id="facebook-jssdk";script.async=true;script.defer=true;script.crossOrigin="anonymous";
+    script.src="https://connect.facebook.net/en_US/sdk.js";
+    script.addEventListener("load",init,{once:true});
+    script.addEventListener("error",()=>finish(new Error("Could not load Facebook SDK.")),{once:true});
+    document.head.appendChild(script);
+   }
+  });
 }
+async function connectMetaCapture(){
+  const btn=document.getElementById("meta-capture-connect"),status=document.getElementById("meta-capture-status");
+  if(btn){btn.disabled=true;btn.textContent="Connecting…"}
+  try{
+   const config=await apiRequest("/api/meta/capture/config");
+   if(!config?.appId)throw new Error("Meta App ID/Secret or webhook verify token is not configured in Cloudflare.");
+   await ensureMetaSdk(config.appId,config.graphVersion||"v25.0");
+   const auth=await new Promise((resolve,reject)=>window.FB.login(response=>response?.authResponse?resolve(response.authResponse):reject(new Error("Facebook authorization was cancelled or did not grant access.")),{scope:"pages_show_list,pages_read_engagement,leads_retrieval,pages_manage_metadata,pages_messaging"}));
+   const connected=await apiRequest("/api/meta/capture/connect",{method:"POST",body:JSON.stringify({accessToken:auth.accessToken})});
+   if(!connected?.ok)throw new Error(apiLastError||"Could not connect Facebook Pages.");
+   if(status)status.textContent="Connected: "+connected.pages.map(x=>x.pageName).join(", ");
+   await loadMetaCaptureStatus();
+   ccAlert("Meta capture connected","New Facebook Lead Ads and Messenger events can now sync to your ColdCloud Leads inbox.");
+  }catch(err){if(status)status.textContent=err?.message||"Connection failed.";ccAlert("Meta connection",err?.message||"Please try again.")}
+  finally{if(btn){btn.disabled=false;btn.textContent="Continue with Facebook"}}
+ }
 
 // Keep the app interactive and synchronized across the workspace.
 setInterval(function(){
