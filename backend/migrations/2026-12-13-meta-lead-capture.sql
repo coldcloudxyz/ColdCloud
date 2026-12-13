@@ -15,3 +15,6 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_meta_page_connections_workspace_page
 ON meta_page_connections(workspace_id, page_id);
 CREATE INDEX IF NOT EXISTS idx_meta_page_connections_page_status
 ON meta_page_connections(page_id, status);
+-- A Page can route webhooks to only one active workspace.
+CREATE UNIQUE INDEX IF NOT EXISTS idx_meta_page_connections_active_page
+ON meta_page_connections(page_id) WHERE status='connected';
