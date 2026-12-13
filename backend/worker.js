@@ -953,7 +953,7 @@ async function processMetaWebhook(req, env) {
           const id = uid(), createdAt = now();
           await insertDynamic(env, "leads", {
             id, workspace_id: connection.workspace_id, name: senderName,
-            phone: ("messenger:" + senderId).slice(0, 16), email: "", source: "Messenger", interest: textBody.slice(0, 500),
+            phone: ("msg:" + (await sha256Hex(senderId)).slice(0, 12)), email: "", source: "Messenger", interest: textBody.slice(0, 500),
             notes: "Messenger contact · PSID:" + senderId, status: "new",
             whatsapp_opt_in: 0, whatsapp_opt_out: 0, sequence_paused: 1,
             sequence_id: null, sequence_progress: 0, sequence_plan: "[]",
