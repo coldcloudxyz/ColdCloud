@@ -877,8 +877,9 @@ async function createCapturedLead(env, workspaceId, data) {
   const email = String(data.email || "").trim().toLowerCase().slice(0, 254);
   const name = String(data.name || "").trim().replace(/\s+/g, " ").slice(0, 120);
   if (!name || (!phone && !email)) return { created: false, skipped: true };
+  const storedPhone = phone || ("email:" + email).slice(0, 16);
   if (phone) {
-    const duplicate = await env.DB.prepare("SELECT id FROM leads WHERE workspace_id=? AND phone=? LIMIT 1").bind(workspaceId, phone).first();
+    const duplicate = await env.DB.prepare("SELECT id FROM leads WHERE workspace_id=? AND phone=? LIMIT 1").bind(workspaceId, storedPhone).first();
     if (duplicate) return { created: false, duplicate: true, id: duplicate.id };
   }
   if (email) {
@@ -887,7 +888,7 @@ async function createCapturedLead(env, workspaceId, data) {
   }
   const id = uid(), createdAt = now();
   await insertDynamic(env, "leads", {
-    id, workspace_id: workspaceId, name, phone: phone || null, email,
+    id, workspace_id: workspaceId, name, phone: storedPhone, email,
     company: String(data.company || "").slice(0, 160),
     source: String(data.source || "Facebook Lead Ads").slice(0, 80),
     interest: String(data.interest || "").slice(0, 500),
@@ -950,7 +951,7 @@ async function processMetaWebhook(req, env) {
           const id = uid(), createdAt = now();
           await insertDynamic(env, "leads", {
             id, workspace_id: connection.workspace_id, name: "Messenger contact",
-            phone: null, email: "", source: "Messenger", interest: textBody.slice(0, 500),
+            phone: ("messenger:" + senderId).slice(0, 16), email: "", source: "Messenger", interest: textBody.slice(0, 500),
             notes: "Messenger contact · PSID:" + senderId, status: "new",
             whatsapp_opt_in: 0, whatsapp_opt_out: 0, sequence_paused: 1,
             sequence_id: null, sequence_progress: 0, sequence_plan: "[]",
