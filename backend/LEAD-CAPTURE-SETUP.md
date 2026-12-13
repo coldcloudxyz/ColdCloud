@@ -32,7 +32,7 @@ In Meta for Developers:
 4. Enter the same `META_WEBHOOK_VERIFY_TOKEN` secret.
 5. Subscribe the Page object to `leadgen`, `messages`, and `messaging_postbacks`.
 6. Request the Page permissions used by the connection flow: `pages_show_list`, `pages_read_engagement`, `leads_retrieval`, `pages_manage_metadata`, and `pages_messaging`.
-7. Complete Meta app review / business verification as required before connecting real customer Pages in Live mode.
+7. Complete Meta app review / business verification as required before connecting real customer Pages in Live mode. ColdCloud connects every eligible Page returned for the signed-in Meta user; disconnect any Page you do not want synced from the Meta app settings.
 
 The app's Page connection flow obtains the Pages available to the signed-in Meta user, subscribes each selected Page to the required webhook fields, and stores the Page access token encrypted in D1.
 
