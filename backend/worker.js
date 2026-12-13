@@ -2167,13 +2167,16 @@ export default {
         const body = await read(req);
         const rows = Array.isArray(body.leads) ? body.leads.slice(0, 250) : [];
         if (!rows.length) return json({ ok: false, error: "Choose a CSV with at least one lead row." }, 400);
+        const defaultSequenceId = body.sequenceId ? String(body.sequenceId) : null;
+        if (defaultSequenceId && !(await getWorkspaceSequence(env, workspace.id, defaultSequenceId))) return json({ ok: false, error: "Default sequence not found in this workspace." }, 404);
+        const defaultSequencePlan = Array.isArray(body.sequencePlan) ? body.sequencePlan : [];
         let imported = 0, duplicates = 0, invalid = 0;
         for (const row of rows) {
           const fullName = String(row.name || row.fullName || [row.firstName || row.first_name, row.lastName || row.last_name].filter(Boolean).join(" ")).trim().replace(/\s+/g, " ").slice(0, 120);
           const phone = String(row.phone || "").replace(/[\s\-()]/g, "").slice(0, 16);
           const email = String(row.email || "").trim().toLowerCase().slice(0, 254);
           if (!fullName || !/^[+0-9]{7,15}$/.test(phone) || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) { invalid++; continue; }
-          const duplicate = await env.DB.prepare("SELECT id FROM leads WHERE workspace_id=? AND phone=? LIMIT 1").bind(workspace.id, phone).first();
+          const duplicate = await env.DB.prepare("SELECT id FROM leads WHERE workspace_id=? AND (phone=? OR (?<>'' AND email=?)) LIMIT 1").bind(workspace.id, phone, email, email).first();
           if (duplicate) { duplicates++; continue; }
           const leadId = uid(), createdAt = now();
           await insertDynamic(env, "leads", {
@@ -2183,8 +2186,9 @@ export default {
             website: String(row.website || "").slice(0, 500), industry: String(row.industry || "").slice(0, 120),
             location: String(row.location || "").slice(0, 160), source: String(row.source || "CSV import").slice(0, 80),
             interest: String(row.interest || "").slice(0, 500), notes: String(row.notes || row.context || "").slice(0, 2000),
-            status: "new", whatsapp_opt_in: 0, whatsapp_opt_out: 0, sequence_paused: 0,
-            sequence_id: null, sequence_progress: 0, sequence_plan: "[]", next_follow_up_at: null,
+            status: defaultSequenceId ? "followup" : "new", whatsapp_opt_in: 0, whatsapp_opt_out: 0, sequence_paused: 0,
+            sequence_id: defaultSequenceId, sequence_progress: 0, sequence_plan: JSON.stringify(defaultSequencePlan),
+            next_follow_up_at: defaultSequenceId && defaultSequencePlan.length ? new Date(Date.now() + Math.max(0, Number(defaultSequencePlan[0]?.day || 0)) * 86400000).toISOString() : null,
             created_at: createdAt, updated_at: createdAt
           });
           imported++;
