@@ -313,7 +313,15 @@ html.cc-has-session .app{display:flex!important}
         <article class="capture-source-card"><div class="capture-source-icon">f</div><div class="capture-source-copy"><h3>Facebook Lead Ads</h3><p>Bring in contact details from your Facebook and Instagram instant lead forms.</p></div><span class="capture-status capture-status-planned">Meta connection required</span><button class="capture-source-action" data-action="facebook-capture-info">Connect Facebook Lead Ads <span>→</span></button></article>
         <article class="capture-source-card"><div class="capture-source-icon">↗</div><div class="capture-source-copy"><h3>Messenger</h3><p>Turn incoming Page enquiries into leads your team can manage.</p></div><span class="capture-status capture-status-planned">Meta connection required</span><button class="capture-source-action" data-action="messenger-capture-info">Connect Messenger <span>→</span></button></article>
         <article class="capture-source-card"><div class="capture-source-icon">▤</div><div class="capture-source-copy"><h3>Import CSV</h3><p>Bring an existing lead list into ColdCloud from a spreadsheet.</p></div><span class="capture-status capture-status-ready">Available</span><button class="capture-source-action" data-action="import-file">Import a CSV file <span>→</span></button></article>
-      </div><div class="capture-note"><strong>One lead inbox.</strong> Website, Meta and imported leads will be organized together with their original source.</div>
+      </div>
+      <div id="website-capture-setup" class="capture-note" hidden style="margin-top:16px">
+        <strong>Website form embed code</strong>
+        <p class="sub">Copy this code into your website where you want the enquiry form to appear.</p>
+        <textarea id="website-capture-code" readonly rows="8" style="width:100%;margin:12px 0;font-family:monospace;font-size:12px"></textarea>
+        <button class="primary" data-action="copy-website-capture">Copy embed code</button>
+        <span id="website-capture-copy-status" class="muted"></span>
+      </div>
+      <div class="capture-note"><strong>One lead inbox.</strong> Website, Meta and imported leads will be organized together with their original source.</div>
     </div>
     <div id="lead-list-content"><div class="toolbar"><input class="search" id="lead-search" placeholder="🔍 Search leads..."><button class="ghost" data-action="focus-lead-filter">Filter</button><span class="count" id="lead-count">0 leads</span></div>
       <div class="lead-filters" id="lead-filters"><button class="lead-filter active" data-lead-filter="all">All Leads</button><button class="lead-filter" data-lead-filter="new">New</button><button class="lead-filter" data-lead-filter="contacted">Contacted</button><button class="lead-filter" data-lead-filter="replied">Replied</button><button class="lead-filter" data-lead-filter="follow-up">Follow-up</button><button class="lead-filter" data-lead-filter="won">Converted</button><button class="lead-filter" data-lead-filter="lost">Paused</button></div><div class="panel table" id="lead-table"></div></div>
@@ -1785,7 +1793,22 @@ document.addEventListener("click",async e=>{
  const waClose=e.target.closest("[data-action=\"close-wa-meta\"]");
  if(waClose){closeWhatsAppConnect();return}
  const a=e.target.closest("[data-action]");if(!a)return;const action=a.dataset.action;
- if(action==="show-capture-sources"){document.getElementById("capture-sources-panel").hidden=false;document.getElementById("lead-list-content").hidden=true;return}if(action==="hide-capture-sources"){document.getElementById("capture-sources-panel").hidden=true;document.getElementById("lead-list-content").hidden=false;return}if(action==="website-capture-info"||action==="facebook-capture-info"||action==="messenger-capture-info"){ccAlert("This connection is not active yet. We are building the capture integration next.");return}if(action==="add-lead"){openAdd();return}
+ if(action==="show-capture-sources"){document.getElementById("capture-sources-panel").hidden=false;document.getElementById("lead-list-content").hidden=true;return}if(action==="hide-capture-sources"){document.getElementById("capture-sources-panel").hidden=true;document.getElementById("lead-list-content").hidden=false;return}if(action==="website-capture-info"){
+  const btn=a;btn.disabled=true;btn.textContent="Generating form…";
+  const result=await apiRequest("/api/capture/config");
+  btn.disabled=false;btn.innerHTML='Configure website capture <span>→</span>';
+  if(!result?.embedCode){ccAlert("Could not generate your website form: "+(apiLastError||"Please sign in and try again."));return}
+  const panel=document.getElementById("website-capture-setup");
+  const code=document.getElementById("website-capture-code");
+  if(panel&&code){panel.hidden=false;code.value=result.embedCode;panel.scrollIntoView({behavior:"smooth",block:"nearest"});}
+  return;
+}
+if(action==="copy-website-capture"){
+  const code=document.getElementById("website-capture-code");
+  if(code){code.select();try{await navigator.clipboard.writeText(code.value);document.getElementById("website-capture-copy-status").textContent="Copied";}catch{document.execCommand("copy");document.getElementById("website-capture-copy-status").textContent="Copied";}}
+  return;
+}
+if(action==="facebook-capture-info"||action==="messenger-capture-info"){ccAlert("Meta integration is the next capture source. Website forms are being activated first.");return}if(action==="add-lead"){openAdd();return}
  if(action==="focus-lead-filter"){document.getElementById("lead-filters")?.scrollIntoView({behavior:"smooth",block:"nearest"});return}
  if(action==="view-duplicate-lead"){const id=a.dataset.duplicateId;closeAll();openLead(id);return}
  if(action==="create-sequence-from-lead"){sequenceReturnToLeadForm=true;closeAll();openSequence();return}if(action==="close-modal"){closeAll();return}if(action==="close-form"){closeAll();return}if(action==="manual-entry"){openForm();return}if(action==="import-file"){closeAll();document.getElementById("csv-input").click();return}if(action==="connect-crm"){closeAll();showView("integrations");return}

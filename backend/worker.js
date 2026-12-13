@@ -1156,6 +1156,39 @@ export default {
         });
       }
 
+      if (path[0] === "capture" && path[1] && req.method === "POST") {
+        const workspaceId = String(path[1] || "");
+        const supplied = String(path[2] || "");
+        if (!workspaceId || !supplied || !env.JWT_SECRET) return json({ok:false,error:"Invalid capture endpoint"},404);
+        const key = await crypto.subtle.importKey("raw",new TextEncoder().encode(env.JWT_SECRET),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+        const sig = await crypto.subtle.sign("HMAC",key,new TextEncoder().encode("coldcloud:website-capture:"+workspaceId));
+        const expected = b64u(String.fromCharCode(...new Uint8Array(sig)));
+        if (supplied !== expected) return json({ok:false,error:"Invalid capture endpoint"},404);
+        const origin = req.headers.get("Origin") || "";
+        const body = await read(req);
+        if (String(body.website || "").trim()) return json({ok:true,message:"Thanks, your enquiry was received."},200);
+        const fullName = String(body.name || "").trim().replace(/\\s+/g," ").slice(0,120);
+        const parts = fullName.split(" ");
+        const phone = String(body.phone || "").replace(/[^+0-9]/g,"").slice(0,16);
+        const email = String(body.email || "").trim().toLowerCase().slice(0,254);
+        if (!fullName || !/^[+0-9]{7,15}$/.test(phone)) return json({ok:false,error:"Name and a valid phone number are required."},400);
+        if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return json({ok:false,error:"Enter a valid email address."},400);
+        const workspace = await env.DB.prepare("SELECT id FROM workspaces WHERE id=? LIMIT 1").bind(workspaceId).first();
+        if (!workspace) return json({ok:false,error:"Capture workspace not found."},404);
+        const duplicate = await env.DB.prepare("SELECT id FROM leads WHERE workspace_id=? AND phone=? LIMIT 1").bind(workspaceId,phone).first();
+        if (duplicate) return json({ok:true,duplicate:true,message:"Thanks, your enquiry was received."});
+        const leadId = uid(), createdAt = now();
+        await insertDynamic(env,"leads",{
+          id:leadId,workspace_id:workspaceId,name:fullName,company:String(body.company||"").trim().slice(0,160),
+          email,phone,source:"Website",interest:String(body.interest||"").trim().slice(0,500),
+          notes:"Captured from website form"+(origin?" ("+origin.slice(0,200)+")":""),status:"new",
+          whatsapp_opt_in:0,whatsapp_opt_out:0,sequence_paused:0,sequence_id:null,sequence_progress:0,
+          sequence_plan:"[]",next_follow_up_at:null,created_at:createdAt,updated_at:createdAt
+        });
+        await logActivity(env,workspaceId,leadId,"Website enquiry captured: "+fullName);
+        return json({ok:true,message:"Thanks, your enquiry was received."},201);
+      }
+
       if (path[0] === "whatsapp" && path[1] === "webhook") return await handleWhatsAppWebhook(req, env, ctx);
 
       const authUser = await userFrom(req, env);
@@ -1164,7 +1197,7 @@ export default {
       const workspace = await ensureWorkspace(env, authUser.sub);
       await ensureDefaults(env, workspace.id);
 
-      const businessOpen = path[0] === "business" ||
+      const businessOpen = (path[0] === "capture" && path[1] === "config") || path[0] === "business" ||
         path[0] === "me" ||
         path[0] === "auth" ||
         (path[0] === "whatsapp" && ["config","status","connect"].includes(path[1])) ||
@@ -1952,6 +1985,15 @@ export default {
 
           return json({ ok: true });
         }
+      }
+
+      if (path[0] === "capture" && path[1] === "config" && req.method === "GET") {
+        const key = await crypto.subtle.importKey("raw",new TextEncoder().encode(env.JWT_SECRET),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+        const sig = await crypto.subtle.sign("HMAC",key,new TextEncoder().encode("coldcloud:website-capture:"+workspace.id));
+        const token = b64u(String.fromCharCode(...new Uint8Array(sig)));
+        const endpoint = new URL("/api/capture/"+encodeURIComponent(workspace.id)+"/"+encodeURIComponent(token),req.url).toString();
+        const embed = '<form id="coldcloud-lead-form"><input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-10000px"><input name="name" placeholder="Your name" required><input name="phone" placeholder="Phone number" required><input name="email" type="email" placeholder="Email"><input name="company" placeholder="Company"><textarea name="interest" placeholder="What are you interested in?"></textarea><button type="submit">Send enquiry</button><p id="coldcloud-form-status" role="status"></p></form><script>(function(){const f=document.getElementById("coldcloud-lead-form");f.addEventListener("submit",async function(e){e.preventDefault();const b=f.querySelector("button"),s=document.getElementById("coldcloud-form-status");b.disabled=true;s.textContent="Sending…";const d=Object.fromEntries(new FormData(f).entries());try{const r=await fetch("'+endpoint+'",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)});const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||"Submission failed");f.reset();s.textContent="Thank you. Your enquiry has been received.";}catch(x){s.textContent=x.message||"Please try again.";}finally{b.disabled=false;}});})();</script>';
+        return json({ok:true,endpoint,embedCode:embed,fields:["name","phone","email","company","interest"]});
       }
 
       if (path[0] === "leads" && req.method === "GET" && !path[1]) {
