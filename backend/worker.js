@@ -1167,12 +1167,12 @@ export default {
         const origin = req.headers.get("Origin") || "";
         const body = await read(req);
         if (String(body.website || "").trim()) return json({ok:true,message:"Thanks, your enquiry was received."},200);
-        const fullName = String(body.name || "").trim().replace(/\\s+/g," ").slice(0,120);
+        const fullName = String(body.name || "").trim().replace(/\s+/g," ").slice(0,120);
         const parts = fullName.split(" ");
         const phone = String(body.phone || "").replace(/[^+0-9]/g,"").slice(0,16);
         const email = String(body.email || "").trim().toLowerCase().slice(0,254);
         if (!fullName || !/^[+0-9]{7,15}$/.test(phone)) return json({ok:false,error:"Name and a valid phone number are required."},400);
-        if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return json({ok:false,error:"Enter a valid email address."},400);
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ok:false,error:"Enter a valid email address."},400);
         const workspace = await env.DB.prepare("SELECT id FROM workspaces WHERE id=? LIMIT 1").bind(workspaceId).first();
         if (!workspace) return json({ok:false,error:"Capture workspace not found."},404);
         const duplicate = await env.DB.prepare("SELECT id FROM leads WHERE workspace_id=? AND phone=? LIMIT 1").bind(workspaceId,phone).first();
