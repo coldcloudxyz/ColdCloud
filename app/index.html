@@ -80,7 +80,43 @@ html.cc-has-session .app{display:flex!important}
 .auth-button{width:100%;background:#1d4ed8;color:#fff;font-weight:650;font-size:14px;padding:12px;border-radius:8px;margin-top:4px}.auth-button:disabled{opacity:.55}.auth-alt{text-align:center;margin-top:17px;font-size:13px;color:#52525b}.auth-alt button{color:#1d4ed8;font-weight:650}.auth-google{width:100%;height:44px;border:1px solid #d9d9df;background:#fff;color:#1d1d1f;border-radius:9px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;font-weight:650;transition:.15s}.auth-google:hover{background:#fafafa;border-color:#c8c8cf}.auth-google img{width:18px;height:18px}.auth-divider{display:flex;align-items:center;gap:10px;color:#a1a1aa;font-size:10px;margin:17px 0}.auth-divider:before,.auth-divider:after{content:"";height:1px;background:#e5e2dd;flex:1}.auth-forgot{text-align:right;margin:-4px 0 12px}.auth-forgot button{font-size:11px;color:#1d4ed8;font-weight:600}
 .auth-google-render{width:100%;min-height:44px;display:flex;justify-content:center;align-items:center;overflow:hidden;border-radius:10px}.auth-google-render>div{width:100%!important}.auth-switch{display:none}.auth-switch.open{display:block}
 @media(max-width:520px){.auth-card{padding:34px 22px}.auth-grid{grid-template-columns:1fr}.auth-field.full{grid-column:auto}}
-</style></head>
+</style>
+<style id="coldcloud-leads-typography-v2">
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
+/* Leads-only visual refinement. Deliberately scoped to #leads. */
+#leads{font-family:"DM Sans",Arial,sans-serif;color:#17191c}
+#leads button,#leads input,#leads select,#leads textarea{font-family:inherit}
+#leads .hero{align-items:flex-end;margin-bottom:24px}
+#leads .hero h1{font-size:27px;line-height:1.2;letter-spacing:-.8px;font-weight:600;margin-bottom:7px}
+#leads .hero .sub{font-size:13px;color:#737981;line-height:1.5}
+#leads .hero button{font-size:13px;font-weight:500;border-radius:7px}
+#leads .capture-panel{margin:4px 0 24px}
+#leads .capture-heading{align-items:center;margin:8px 0 16px}
+#leads .capture-heading h2{font-size:19px;line-height:1.3;letter-spacing:-.45px;font-weight:600;margin:7px 0 5px;color:#202328}
+#leads .capture-heading .sub{font-size:13px;color:#737981;line-height:1.5}
+#leads .capture-heading .panel-kicker{font-size:10px;letter-spacing:.09em;font-weight:600;color:#858b93}
+#leads .capture-source-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+#leads .capture-source-card{background:#fff;border:1px solid #e7e9ec;border-radius:9px;padding:15px;min-height:164px;box-shadow:none}
+#leads .capture-source-icon{width:29px;height:29px;border:1px solid #e9ebef;border-radius:7px;background:#fafbfc;color:#343a42;font-size:14px;margin-bottom:12px}
+#leads .capture-source-copy h3{font-size:13px;font-weight:600;letter-spacing:-.1px;margin:0 0 6px;color:#202328}
+#leads .capture-source-copy p{font-size:11px;line-height:1.5;color:#858b93;margin:0 0 12px}
+#leads .capture-status{font-size:10px;font-weight:500;padding:0;border-radius:0;margin-top:auto;margin-bottom:10px;background:transparent;color:#858b93}
+#leads .capture-status-ready{background:transparent;color:#16845b}
+#leads .capture-source-action{border-top:1px solid #eff0f2;padding:11px 0 0;color:#315efb;font-size:11px;font-weight:600}
+#leads .capture-note{border:1px solid #e7e9ec;background:#fafbfc;border-radius:7px;padding:12px 14px;font-size:11px;color:#737981}
+#leads .capture-note strong{color:#292d33;font-weight:600}
+#leads #lead-list-content .toolbar{gap:9px}
+#leads #lead-search{border-radius:6px;font-size:12px}
+#leads .lead-filters{gap:6px}
+#leads .lead-filter{font-family:inherit;font-size:11px;font-weight:500;border-radius:5px}
+#leads #lead-table{border:1px solid #e7e9ec;border-radius:9px;box-shadow:none}
+#leads #lead-table table th{font-size:10px;letter-spacing:.06em;font-weight:600;color:#899099}
+#leads #lead-table table td{font-size:12px}
+@media(max-width:900px){#leads .capture-source-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){#leads .hero{align-items:flex-start;gap:14px;flex-direction:column}#leads .capture-source-grid{grid-template-columns:1fr}#leads .capture-heading{align-items:flex-start;flex-direction:column}}
+</style>
+
+</head>
 <body>
 
 <div id="coldcloud-auth" class="auth-screen">
