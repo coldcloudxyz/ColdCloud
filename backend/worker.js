@@ -1197,7 +1197,7 @@ export default {
       const workspace = await ensureWorkspace(env, authUser.sub);
       await ensureDefaults(env, workspace.id);
 
-      const businessOpen = path[0] === "business" ||
+      const businessOpen = (path[0] === "capture" && path[1] === "config") || path[0] === "business" ||
         path[0] === "me" ||
         path[0] === "auth" ||
         (path[0] === "whatsapp" && ["config","status","connect"].includes(path[1])) ||
