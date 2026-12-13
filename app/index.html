@@ -310,8 +310,8 @@ html.cc-has-session .app{display:flex!important}
       <div class="capture-heading"><div><span class="panel-kicker">AUTOMATIC LEAD CAPTURE</span><h2>Bring every enquiry into ColdCloud.</h2><p class="sub">Connect your lead sources. Captured leads will appear in this workspace.</p></div><button class="ghost" data-action="hide-capture-sources">Back to leads</button></div>
       <div class="capture-source-grid">
         <article class="capture-source-card"><div class="capture-source-icon">⌘</div><div class="capture-source-copy"><h3>Website forms</h3><p>Capture enquiries submitted on your website and send them to your ColdCloud lead inbox.</p></div><span class="capture-status capture-status-planned">Setup required</span><button class="capture-source-action" data-action="website-capture-info">Configure website capture <span>→</span></button></article>
-        <article class="capture-source-card"><div class="capture-source-icon">f</div><div class="capture-source-copy"><h3>Facebook Lead Ads</h3><p>Bring in contact details from your Facebook and Instagram instant lead forms.</p></div><span class="capture-status capture-status-planned">Meta connection required</span><button class="capture-source-action" data-action="facebook-capture-info">Connect Facebook Lead Ads <span>→</span></button></article>
-        <article class="capture-source-card"><div class="capture-source-icon">↗</div><div class="capture-source-copy"><h3>Messenger</h3><p>Turn incoming Page enquiries into leads your team can manage.</p></div><span class="capture-status capture-status-planned">Meta connection required</span><button class="capture-source-action" data-action="messenger-capture-info">Connect Messenger <span>→</span></button></article>
+        <article class="capture-source-card"><div class="capture-source-icon">f</div><div class="capture-source-copy"><h3>Facebook Lead Ads</h3><p>Bring in contact details from your Facebook and Instagram instant lead forms.</p></div><span class="capture-status capture-status-planned" id="facebook-capture-status">Not connected</span><button class="capture-source-action" data-action="facebook-capture-info">Connect Facebook & Instagram <span>→</span></button></article>
+        <article class="capture-source-card"><div class="capture-source-icon">↗</div><div class="capture-source-copy"><h3>Messenger</h3><p>Turn incoming Page enquiries into leads your team can manage.</p></div><span class="capture-status capture-status-planned" id="messenger-capture-status">Not connected</span><button class="capture-source-action" data-action="messenger-capture-info">Connect Messenger <span>→</span></button></article>
         <article class="capture-source-card"><div class="capture-source-icon">▤</div><div class="capture-source-copy"><h3>Import CSV</h3><p>Bring an existing lead list into ColdCloud from a spreadsheet.</p></div><span class="capture-status capture-status-ready">Available</span><button class="capture-source-action" data-action="import-file">Import a CSV file <span>→</span></button></article>
       </div>
       <div id="website-capture-setup" class="capture-note" hidden style="margin-top:16px">
@@ -320,6 +320,13 @@ html.cc-has-session .app{display:flex!important}
         <textarea id="website-capture-code" readonly rows="8" style="width:100%;margin:12px 0;font-family:monospace;font-size:12px"></textarea>
         <button class="primary" data-action="copy-website-capture">Copy embed code</button>
         <span id="website-capture-copy-status" class="muted"></span>
+      </div>
+      <div id="meta-capture-setup" class="capture-note" hidden style="margin-top:16px">
+        <strong>Connect Facebook & Instagram Pages</strong>
+        <p class="sub">Authorize the Pages you manage. ColdCloud subscribes to lead form and Messenger events and sends incoming enquiries to this workspace.</p>
+        <p id="meta-capture-status" class="muted">Checking Meta connection…</p>
+        <button class="primary" id="meta-capture-connect" data-action="meta-capture-connect">Continue with Facebook</button>
+        <p class="muted" style="margin-top:10px">Requires a Meta app configured with Facebook Login, Webhooks (Page: leadgen, messages, messaging_postbacks), and permissions approved for your app.</p>
       </div>
       <div class="capture-note"><strong>One lead inbox.</strong> Website, Meta and imported leads will be organized together with their original source.</div>
     </div>
@@ -1759,7 +1766,71 @@ document.getElementById("ai-use").onclick=function(){
 };
 async function editProfile(){const name=await ccPrompt("Your name",state.settings.name||"","Name");if(name!==null)state.settings.name=name;const email=await ccPrompt("Email",state.settings.email||"","Email");if(email!==null)state.settings.email=email;const company=await ccPrompt("Company name",state.settings.company||"","Company");if(company!==null)state.settings.company=company;save();renderSettings()}
 function csvParse(text){const rows=[];let row=[],cell="",q=false;for(let i=0;i<text.length;i++){let c=text[i],n=text[i+1];if(c==='"'&&q&&n==='"'){cell+='"';i++;continue}if(c==='"'){q=!q;continue}if(c===','&&!q){row.push(cell);cell="";continue}if((c==='\n'||c==='\r')&&!q){if(c==='\r'&&n==='\n')i++;row.push(cell);cell="";if(row.some(x=>x.trim()!==''))rows.push(row);row=[];continue}cell+=c}if(cell||row.length){row.push(cell);rows.push(row)}return rows}
-function importCSV(file){const r=new FileReader();r.onload=()=>{const rows=csvParse(r.result),headers=(rows.shift()||[]).map(x=>x.trim().toLowerCase());let added=0;rows.forEach(row=>{const o={};headers.forEach((h,i)=>o[h]=row[i]||"");if(!o.name)return;state.leads.unshift({id:uid(),name:o.name,company:o.company||"",title:o.title||o.job_title||"",businessType:o.business_type||"",email:o.email||"",phone:o.phone||"",website:o.website||"",industry:o.industry||"",location:o.location||"",source:o.source||"CSV import",interest:o.interest||"",notes:o.notes||o.context||"",sequenceId:o.sequence_id||state.settings.defaultSequence||"",status:(o.sequence_id||state.settings.defaultSequence)?"followup":"new",createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),messages:[],sequenceProgress:0,paused:false,sequencePlan:(o.sequence_id||state.settings.defaultSequence)?makeLeadPlan(o.sequence_id||state.settings.defaultSequence):[]});added++});log("Imported "+added+" leads from CSV");save();closeAll();renderLeads();renderDashboard()};r.readAsText(file)}
+async function importCSV(file){
+ const reader=new FileReader();
+ reader.onload=async()=>{
+  try{
+   const rows=csvParse(String(reader.result||"")),headers=(rows.shift()||[]).map(x=>x.trim().toLowerCase().replace(/[\s-]+/g,"_"));
+   const aliases={name:["name","full_name","fullname"],first_name:["first_name","firstname"],last_name:["last_name","lastname"],phone:["phone","phone_number","mobile","mobile_number"],email:["email","email_address"],company:["company","company_name"],title:["title","job_title"],business_type:["business_type"],website:["website","url"],industry:["industry"],location:["location","city"],source:["source"],interest:["interest","product","service"],notes:["notes","context","message"]};
+   const mapped=[];
+   for(const cells of rows){
+    const raw={};headers.forEach((key,i)=>raw[key]=String(cells[i]||"").trim());
+    const pick=keys=>{for(const key of keys)if(raw[key])return raw[key];return ""};
+    const name=pick(aliases.name)||[pick(aliases.first_name),pick(aliases.last_name)].filter(Boolean).join(" ");
+    if(!name)continue;
+    mapped.push({name,phone:pick(aliases.phone),email:pick(aliases.email),company:pick(aliases.company),title:pick(aliases.title),businessType:pick(aliases.business_type),website:pick(aliases.website),industry:pick(aliases.industry),location:pick(aliases.location),source:pick(aliases.source)||"CSV import",interest:pick(aliases.interest),notes:pick(aliases.notes)});
+   }
+   if(!mapped.length){ccAlert("No usable rows found. Include a name and phone column.");return}
+   let imported=0,duplicates=0,invalid=0;
+   for(let i=0;i<mapped.length;i+=250){
+    const result=await apiRequest("/api/leads/import",{method:"POST",body:JSON.stringify({leads:mapped.slice(i,i+250)})});
+    if(!result?.ok)throw new Error(apiLastError||"Could not import this batch.");
+    imported+=Number(result.imported||0);duplicates+=Number(result.duplicates||0);invalid+=Number(result.invalid||0);
+   }
+   await loadBackendLeads();
+   log("Imported "+imported+" leads from CSV");closeAll();renderLeads();renderDashboard();renderAnalytics();
+   ccAlert("CSV import complete",imported+" added · "+duplicates+" duplicates skipped · "+invalid+" invalid rows skipped.");
+  }catch(err){ccAlert("CSV import failed",err?.message||"Please try again.");}
+ };
+ reader.onerror=()=>ccAlert("Could not read this CSV file.");
+ reader.readAsText(file);
+}
+
+
+async function loadMetaCaptureStatus(){
+ const status=document.getElementById("meta-capture-status");
+ const result=await apiRequest("/api/meta/capture/status");
+ if(!result){if(status)status.textContent=apiLastError||"Could not load Meta connection.";return}
+ const pages=Array.isArray(result.pages)?result.pages:[];
+ const names=pages.filter(x=>x.status==="connected").map(x=>x.pageName);
+ if(status)status.textContent=names.length?"Connected: "+names.join(", "):"No Facebook Pages connected yet.";
+ const fb=document.getElementById("facebook-capture-status"),ms=document.getElementById("messenger-capture-status");
+ if(fb){fb.textContent=names.length?"Connected":"Not connected";fb.className="capture-status "+(names.length?"capture-status-ready":"capture-status-planned")}
+ if(ms){ms.textContent=names.length?"Connected":"Not connected";ms.className="capture-status "+(names.length?"capture-status-ready":"capture-status-planned")}
+}
+async function connectMetaCapture(){
+ const btn=document.getElementById("meta-capture-connect"),status=document.getElementById("meta-capture-status");
+ if(btn){btn.disabled=true;btn.textContent="Connecting…"}
+ try{
+  const config=await apiRequest("/api/meta/capture/config");
+  if(!config?.appId)throw new Error("Meta App ID/Secret or webhook verify token is not configured in Cloudflare.");
+  if(!window.FB)throw new Error("Facebook SDK did not load. Refresh and try again.");
+  if(!window.ccMetaSdkReady){
+   await new Promise((resolve,reject)=>{
+    window.fbAsyncInit=function(){try{FB.init({appId:config.appId,cookie:true,xfbml:false,version:config.graphVersion||"v25.0"});window.ccMetaSdkReady=true;resolve()}catch(e){reject(e)}};
+    if(window.FB){try{FB.init({appId:config.appId,cookie:true,xfbml:false,version:config.graphVersion||"v25.0"});window.ccMetaSdkReady=true;resolve()}catch(e){reject(e)}}
+    setTimeout(()=>reject(new Error("Facebook SDK initialization timed out.")),8000);
+   });
+  }
+  const auth=await new Promise((resolve,reject)=>FB.login(response=>response?.authResponse?resolve(response.authResponse):reject(new Error("Facebook authorization was cancelled or did not grant access.")),{scope:"pages_show_list,pages_read_engagement,leads_retrieval,pages_manage_metadata,pages_messaging"}));
+  const connected=await apiRequest("/api/meta/capture/connect",{method:"POST",body:JSON.stringify({accessToken:auth.accessToken})});
+  if(!connected?.ok)throw new Error(apiLastError||"Could not connect Facebook Pages.");
+  if(status)status.textContent="Connected: "+connected.pages.map(x=>x.pageName).join(", ");
+  await loadMetaCaptureStatus();
+  ccAlert("Meta capture connected","New Facebook Lead Ads and Messenger events can now sync to your ColdCloud Leads inbox.");
+ }catch(err){if(status)status.textContent=err?.message||"Connection failed.";ccAlert("Meta connection",err?.message||"Please try again.")}
+ finally{if(btn){btn.disabled=false;btn.textContent="Continue with Facebook"}}
+}
 
 // Keep the app interactive and synchronized across the workspace.
 setInterval(function(){
@@ -1808,7 +1879,11 @@ if(action==="copy-website-capture"){
   if(code){code.select();try{await navigator.clipboard.writeText(code.value);document.getElementById("website-capture-copy-status").textContent="Copied";}catch{document.execCommand("copy");document.getElementById("website-capture-copy-status").textContent="Copied";}}
   return;
 }
-if(action==="facebook-capture-info"||action==="messenger-capture-info"){ccAlert("Meta integration is the next capture source. Website forms are being activated first.");return}if(action==="add-lead"){openAdd();return}
+if(action==="facebook-capture-info"||action==="messenger-capture-info"){
+ const panel=document.getElementById("meta-capture-setup");if(panel){panel.hidden=false;panel.scrollIntoView({behavior:"smooth",block:"nearest"});}
+ await loadMetaCaptureStatus();return
+}
+if(action==="meta-capture-connect"){await connectMetaCapture();return}if(action==="add-lead"){openAdd();return}
  if(action==="focus-lead-filter"){document.getElementById("lead-filters")?.scrollIntoView({behavior:"smooth",block:"nearest"});return}
  if(action==="view-duplicate-lead"){const id=a.dataset.duplicateId;closeAll();openLead(id);return}
  if(action==="create-sequence-from-lead"){sequenceReturnToLeadForm=true;closeAll();openSequence();return}if(action==="close-modal"){closeAll();return}if(action==="close-form"){closeAll();return}if(action==="manual-entry"){openForm();return}if(action==="import-file"){closeAll();document.getElementById("csv-input").click();return}if(action==="connect-crm"){closeAll();showView("integrations");return}
