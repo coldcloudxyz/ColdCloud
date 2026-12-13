@@ -325,6 +325,7 @@ html.cc-has-session .app{display:flex!important}
         <strong>Connect Facebook & Instagram Pages</strong>
         <p class="sub">Authorize the Pages you manage. ColdCloud subscribes to lead form and Messenger events and sends incoming enquiries to this workspace.</p>
         <p id="meta-capture-status" class="muted">Checking Meta connection…</p>
+        <div id="meta-capture-pages" style="display:grid;gap:8px;margin:10px 0"></div>
         <button class="primary" id="meta-capture-connect" data-action="meta-capture-connect">Continue with Facebook</button>
         <p class="muted" style="margin-top:10px">Requires a Meta app configured with Facebook Login, Webhooks (Page: leadgen, messages, messaging_postbacks), and permissions approved for your app.</p>
       </div>
@@ -1802,8 +1803,11 @@ async function loadMetaCaptureStatus(){
  const result=await apiRequest("/api/meta/capture/status");
  if(!result){if(status)status.textContent=apiLastError||"Could not load Meta connection.";return}
  const pages=Array.isArray(result.pages)?result.pages:[];
- const names=pages.filter(x=>x.status==="connected").map(x=>x.pageName);
+ const connectedPages=pages.filter(x=>x.status==="connected");
+ const names=connectedPages.map(x=>x.pageName);
  if(status)status.textContent=names.length?"Connected: "+names.join(", "):"No Facebook Pages connected yet.";
+ const pageList=document.getElementById("meta-capture-pages");
+ if(pageList)pageList.innerHTML=connectedPages.map(x=>'<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 11px;border:1px solid #dfe1e7;border-radius:10px;background:#fff"><span>'+esc(x.pageName)+'</span><button class="ghost" data-action="meta-capture-disconnect" data-page-id="'+esc(x.pageId)+'" style="padding:6px 9px">Disconnect</button></div>').join("");
  const fb=document.getElementById("facebook-capture-status"),ms=document.getElementById("messenger-capture-status");
  if(fb){fb.textContent=names.length?"Connected":"Not connected";fb.className="capture-status "+(names.length?"capture-status-ready":"capture-status-planned")}
  if(ms){ms.textContent=names.length?"Connected":"Not connected";ms.className="capture-status "+(names.length?"capture-status-ready":"capture-status-planned")}
@@ -1883,7 +1887,14 @@ if(action==="facebook-capture-info"||action==="messenger-capture-info"){
  const panel=document.getElementById("meta-capture-setup");if(panel){panel.hidden=false;panel.scrollIntoView({behavior:"smooth",block:"nearest"});}
  await loadMetaCaptureStatus();return
 }
-if(action==="meta-capture-connect"){await connectMetaCapture();return}if(action==="add-lead"){openAdd();return}
+if(action==="meta-capture-connect"){await connectMetaCapture();return}
+if(action==="meta-capture-disconnect"){
+ const pageId=a.dataset.pageId||"";
+ if(!pageId)return;
+ const result=await apiRequest("/api/meta/capture/disconnect",{method:"POST",body:JSON.stringify({pageId})});
+ if(!result?.ok){ccAlert("Could not disconnect Page",apiLastError||"Please try again.");return}
+ await loadMetaCaptureStatus();return
+}if(action==="add-lead"){openAdd();return}
  if(action==="focus-lead-filter"){document.getElementById("lead-filters")?.scrollIntoView({behavior:"smooth",block:"nearest"});return}
  if(action==="view-duplicate-lead"){const id=a.dataset.duplicateId;closeAll();openLead(id);return}
  if(action==="create-sequence-from-lead"){sequenceReturnToLeadForm=true;closeAll();openSequence();return}if(action==="close-modal"){closeAll();return}if(action==="close-form"){closeAll();return}if(action==="manual-entry"){openForm();return}if(action==="import-file"){closeAll();document.getElementById("csv-input").click();return}if(action==="connect-crm"){closeAll();showView("integrations");return}
