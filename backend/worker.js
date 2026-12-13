@@ -1349,6 +1349,15 @@ export default {
         const connected = [];
         for (const page of (pages.data || [])) {
           if (!page.id || !page.access_token) continue;
+          // A Facebook Page may belong to only one active ColdCloud workspace.
+          // Check before subscribing so a second workspace cannot steal webhook routing.
+          const pageOwner = await env.DB.prepare(
+            "SELECT workspace_id FROM meta_page_connections WHERE page_id=? AND status='connected' AND workspace_id<>? LIMIT 1"
+          ).bind(String(page.id), workspace.id).first();
+          if (pageOwner) {
+            console.warn("Meta Page is already connected to another workspace:", String(page.id));
+            continue;
+          }
           const subscribeUrl = "https://graph.facebook.com/" + version + "/" + encodeURIComponent(page.id) + "/subscribed_apps";
           const subscribeBody = new URLSearchParams({ subscribed_fields: "leadgen,messages,messaging_postbacks" });
           const subRes = await fetch(subscribeUrl, { method: "POST", headers: { Authorization: "Bearer " + page.access_token, "content-type": "application/x-www-form-urlencoded" }, body: subscribeBody });
