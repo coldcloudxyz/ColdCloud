@@ -1783,7 +1783,7 @@ async function importCSV(file){
    if(!mapped.length){ccAlert("No usable rows found. Include a name and phone column.");return}
    let imported=0,duplicates=0,invalid=0;
    for(let i=0;i<mapped.length;i+=250){
-    const result=await apiRequest("/api/leads/import",{method:"POST",body:JSON.stringify({leads:mapped.slice(i,i+250)})});
+    const result=await apiRequest("/api/leads/import",{method:"POST",body:JSON.stringify({leads:mapped.slice(i,i+250),sequenceId:state.settings.defaultSequence||null,sequencePlan:state.settings.defaultSequence?makeLeadPlan(state.settings.defaultSequence):[]})});
     if(!result?.ok)throw new Error(apiLastError||"Could not import this batch.");
     imported+=Number(result.imported||0);duplicates+=Number(result.duplicates||0);invalid+=Number(result.invalid||0);
    }
