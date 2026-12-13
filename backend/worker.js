@@ -861,6 +861,109 @@ async function handleWhatsAppWebhook(req,env,ctx) {
 }
 
 
+
+
+async function metaGraph(path, token, version) {
+  const url = new URL("https://graph.facebook.com/" + (version || "v25.0") + "/" + path.replace(/^\/+/, ""));
+  if (token) url.searchParams.set("access_token", token);
+  const res = await fetch(url);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data?.error?.message || "Meta Graph API request failed");
+  return data;
+}
+
+async function createCapturedLead(env, workspaceId, data) {
+  const phone = String(data.phone || "").replace(/[^+0-9]/g, "").slice(0, 16);
+  const email = String(data.email || "").trim().toLowerCase().slice(0, 254);
+  const name = String(data.name || "").trim().replace(/\s+/g, " ").slice(0, 120);
+  if (!name || (!phone && !email)) return { created: false, skipped: true };
+  if (phone) {
+    const duplicate = await env.DB.prepare("SELECT id FROM leads WHERE workspace_id=? AND phone=? LIMIT 1").bind(workspaceId, phone).first();
+    if (duplicate) return { created: false, duplicate: true, id: duplicate.id };
+  }
+  if (email) {
+    const duplicate = await env.DB.prepare("SELECT id FROM leads WHERE workspace_id=? AND email=? LIMIT 1").bind(workspaceId, email).first();
+    if (duplicate) return { created: false, duplicate: true, id: duplicate.id };
+  }
+  const id = uid(), createdAt = now();
+  await insertDynamic(env, "leads", {
+    id, workspace_id: workspaceId, name, phone: phone || null, email,
+    company: String(data.company || "").slice(0, 160),
+    source: String(data.source || "Facebook Lead Ads").slice(0, 80),
+    interest: String(data.interest || "").slice(0, 500),
+    notes: String(data.notes || "").slice(0, 2000),
+    status: "new", whatsapp_opt_in: 0, whatsapp_opt_out: 0, sequence_paused: 0,
+    sequence_id: null, sequence_progress: 0, sequence_plan: "[]",
+    next_follow_up_at: null, created_at: createdAt, updated_at: createdAt
+  });
+  await logActivity(env, workspaceId, id, "Lead captured from " + String(data.source || "Meta"));
+  return { created: true, id };
+}
+
+async function processMetaWebhook(req, env) {
+  const raw = await req.text();
+  const signature = req.headers.get("X-Hub-Signature-256") || "";
+  if (!env.META_APP_SECRET || !signature.startsWith("sha256=")) return json({ ok: false }, 401);
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(env.META_APP_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const digest = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(raw));
+  const expected = "sha256=" + [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2, "0")).join("");
+  if (signature.length !== expected.length || !crypto.subtle) return json({ ok: false }, 401);
+  let diff = 0;
+  for (let i = 0; i < signature.length; i++) diff |= signature.charCodeAt(i) ^ expected.charCodeAt(i);
+  if (diff !== 0) return json({ ok: false }, 401);
+  const body = (() => { try { return JSON.parse(raw); } catch { return {}; } })();
+  const version = env.META_GRAPH_VERSION || "v25.0";
+  for (const entry of (Array.isArray(body.entry) ? body.entry : [])) {
+    const pageId = String(entry.id || "");
+    const connection = await env.DB.prepare("SELECT * FROM meta_page_connections WHERE page_id=? AND status='connected' LIMIT 1").bind(pageId).first().catch(() => null);
+    if (!connection) continue;
+    let pageToken = "";
+    try { pageToken = await decryptSecret(connection.page_access_token_encrypted, env.JWT_SECRET || env.META_APP_SECRET); } catch { continue; }
+    for (const change of (Array.isArray(entry.changes) ? entry.changes : [])) {
+      if (change.field !== "leadgen") continue;
+      const leadgenId = String(change.value?.leadgen_id || "");
+      if (!leadgenId) continue;
+      try {
+        const detail = await metaGraph(encodeURIComponent(leadgenId) + "?fields=id,created_time,field_data,form_id,ad_id,ad_name,campaign_id,campaign_name", pageToken, version);
+        const fields = Object.fromEntries((detail.field_data || []).map(x => [String(x.name || "").toLowerCase(), (x.values || []).join(", ")]));
+        const name = fields.full_name || fields.name || [fields.first_name, fields.last_name].filter(Boolean).join(" ");
+        const phone = fields.phone_number || fields.phone || "";
+        const email = fields.email || "";
+        await createCapturedLead(env, connection.workspace_id, {
+          name, phone, email, company: fields.company_name || fields.company || "",
+          interest: fields.what_are_you_looking_for || fields.message || "",
+          source: "Facebook Lead Ads",
+          notes: "Meta lead form " + String(detail.form_id || change.value?.form_id || "") + (detail.ad_name ? " · " + detail.ad_name : "")
+        });
+      } catch (err) { console.warn("Meta lead import failed:", err?.message || err); }
+    }
+    for (const messaging of (Array.isArray(entry.messaging) ? entry.messaging : [])) {
+      const senderId = String(messaging.sender?.id || "");
+      const textBody = String(messaging.message?.text || "").trim();
+      if (!senderId || !textBody || messaging.message?.is_echo) continue;
+      try {
+        const existing = await env.DB.prepare("SELECT id FROM leads WHERE workspace_id=? AND source='Messenger' AND notes LIKE ? LIMIT 1")
+          .bind(connection.workspace_id, "%PSID:" + senderId + "%").first();
+        if (existing) {
+          await logActivity(env, connection.workspace_id, existing.id, "Messenger message received: " + textBody.slice(0, 180));
+        } else {
+          const id = uid(), createdAt = now();
+          await insertDynamic(env, "leads", {
+            id, workspace_id: connection.workspace_id, name: "Messenger contact",
+            phone: null, email: "", source: "Messenger", interest: textBody.slice(0, 500),
+            notes: "Messenger contact · PSID:" + senderId, status: "new",
+            whatsapp_opt_in: 0, whatsapp_opt_out: 0, sequence_paused: 1,
+            sequence_id: null, sequence_progress: 0, sequence_plan: "[]",
+            next_follow_up_at: null, created_at: createdAt, updated_at: createdAt
+          });
+          await logActivity(env, connection.workspace_id, id, "New Messenger conversation");
+        }
+      } catch (err) { console.warn("Messenger lead sync failed:", err?.message || err); }
+    }
+  }
+  return json({ ok: true });
+}
+
 export default {
   async scheduled(event, env, ctx) { ctx.waitUntil(runRecoveryScheduler(env)); },
 
@@ -872,6 +975,15 @@ export default {
     try {
       const url = new URL(req.url);
       const path = url.pathname.replace(/^\/api\/?/, "").split("/").filter(Boolean);
+
+      if (path[0] === "meta" && path[1] === "webhook") {
+        if (req.method === "GET") {
+          const mode = url.searchParams.get("hub.mode"), token = url.searchParams.get("hub.verify_token"), challenge = url.searchParams.get("hub.challenge");
+          if (mode === "subscribe" && token && token === env.META_WEBHOOK_VERIFY_TOKEN) return new Response(challenge || "", { status: 200 });
+          return new Response("Forbidden", { status: 403 });
+        }
+        if (req.method === "POST") return await processMetaWebhook(req, env);
+      }
 
       if (path.join("/") === "health") {
         const dbOk = !!(await env.DB.prepare("SELECT 1 AS ok").first());
@@ -1212,6 +1324,50 @@ export default {
             missing: businessCheck.missing
           }, 428);
         }
+      }
+
+      if (path[0] === "meta" && path[1] === "capture" && path[2] === "config" && req.method === "GET") {
+        return json({ ok: true, appId: env.META_APP_ID || "", graphVersion: env.META_GRAPH_VERSION || "v25.0", webhookUrl: new URL("/api/meta/webhook", req.url).toString(), configured: !!(env.META_APP_ID && env.META_APP_SECRET && env.META_WEBHOOK_VERIFY_TOKEN) });
+      }
+
+      if (path[0] === "meta" && path[1] === "capture" && path[2] === "status" && req.method === "GET") {
+        if (!(await tableExists(env, "meta_page_connections"))) return json({ ok: true, connected: false, pages: [] });
+        const rows = (await env.DB.prepare("SELECT page_id,page_name,status,subscribed_at,updated_at FROM meta_page_connections WHERE workspace_id=? ORDER BY page_name").bind(workspace.id).all()).results || [];
+        return json({ ok: true, connected: rows.some(x => x.status === "connected"), pages: rows });
+      }
+
+      if (path[0] === "meta" && path[1] === "capture" && path[2] === "connect" && req.method === "POST") {
+        if (!(await tableExists(env, "meta_page_connections"))) return json({ ok: false, error: "Meta capture storage migration is required." }, 503);
+        if (!env.META_APP_ID || !env.META_APP_SECRET) return json({ ok: false, error: "Meta App ID and App Secret are not configured in Cloudflare Worker secrets." }, 503);
+        const body = await read(req), userToken = String(body.accessToken || "").trim();
+        if (!userToken) return json({ ok: false, error: "Meta did not return an access token. Please reconnect." }, 400);
+        const version = env.META_GRAPH_VERSION || "v25.0";
+        const pages = await metaGraph("me/accounts?fields=id,name,access_token,category,tasks&limit=100", userToken, version);
+        const connected = [];
+        for (const page of (pages.data || [])) {
+          if (!page.id || !page.access_token) continue;
+          const subscribeUrl = new URL("https://graph.facebook.com/" + version + "/" + encodeURIComponent(page.id) + "/subscribed_apps");
+          subscribeUrl.searchParams.set("subscribed_fields", "leadgen,messages,messaging_postbacks");
+          const subRes = await fetch(subscribeUrl, { method: "POST", headers: { Authorization: "Bearer " + page.access_token } });
+          const subData = await subRes.json().catch(() => ({}));
+          if (!subRes.ok) { console.warn("Meta page subscription failed", page.id, subData?.error?.message || ""); continue; }
+          const encrypted = await encryptSecret(page.access_token, env.JWT_SECRET || env.META_APP_SECRET);
+          const existing = await env.DB.prepare("SELECT id FROM meta_page_connections WHERE workspace_id=? AND page_id=? LIMIT 1").bind(workspace.id, String(page.id)).first();
+          const data = { id: existing?.id || uid(), workspace_id: workspace.id, page_id: String(page.id), page_name: String(page.name || "Facebook Page"), page_access_token_encrypted: encrypted, status: "connected", subscribed_at: now(), updated_at: now() };
+          if (existing) await updateDynamic(env, "meta_page_connections", data, "id=? AND workspace_id=?", [existing.id, workspace.id]);
+          else { data.created_at = now(); await insertDynamic(env, "meta_page_connections", data); }
+          connected.push({ pageId: String(page.id), pageName: String(page.name || "Facebook Page") });
+        }
+        if (!connected.length) return json({ ok: false, error: "No eligible Pages could be connected. Check that you granted pages_show_list, leads_retrieval and pages_manage_metadata permissions, and that the Page is assigned to your account." }, 400);
+        await logActivity(env, workspace.id, null, connected.length + " Meta Page(s) connected for lead capture");
+        return json({ ok: true, pages: connected });
+      }
+
+      if (path[0] === "meta" && path[1] === "capture" && path[2] === "disconnect" && req.method === "POST") {
+        const body = await read(req), pageId = String(body.pageId || "");
+        if (!pageId) return json({ ok: false, error: "Page ID is required." }, 400);
+        await env.DB.prepare("UPDATE meta_page_connections SET status='disconnected',page_access_token_encrypted='',updated_at=? WHERE workspace_id=? AND page_id=?").bind(now(), workspace.id, pageId).run();
+        return json({ ok: true });
       }
 
       if (path[0] === "whatsapp" && path[1] === "config" && req.method === "GET") {
@@ -2002,6 +2158,36 @@ export default {
         ).bind(workspace.id).all()).results || [];
 
         return json({ ok: true, leads: rows.map(leadOut) });
+      }
+
+      if (path[0] === "leads" && path[1] === "import" && req.method === "POST") {
+        const body = await read(req);
+        const rows = Array.isArray(body.leads) ? body.leads.slice(0, 250) : [];
+        if (!rows.length) return json({ ok: false, error: "Choose a CSV with at least one lead row." }, 400);
+        let imported = 0, duplicates = 0, invalid = 0;
+        for (const row of rows) {
+          const fullName = String(row.name || row.fullName || [row.firstName || row.first_name, row.lastName || row.last_name].filter(Boolean).join(" ")).trim().replace(/\s+/g, " ").slice(0, 120);
+          const phone = String(row.phone || "").replace(/[\s\-()]/g, "").slice(0, 16);
+          const email = String(row.email || "").trim().toLowerCase().slice(0, 254);
+          if (!fullName || !/^[+0-9]{7,15}$/.test(phone) || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) { invalid++; continue; }
+          const duplicate = await env.DB.prepare("SELECT id FROM leads WHERE workspace_id=? AND phone=? LIMIT 1").bind(workspace.id, phone).first();
+          if (duplicate) { duplicates++; continue; }
+          const leadId = uid(), createdAt = now();
+          await insertDynamic(env, "leads", {
+            id: leadId, workspace_id: workspace.id, name: fullName, phone, email,
+            company: String(row.company || "").slice(0, 160), title: String(row.title || row.job_title || "").slice(0, 160),
+            business_type: String(row.businessType || row.business_type || "").slice(0, 120),
+            website: String(row.website || "").slice(0, 500), industry: String(row.industry || "").slice(0, 120),
+            location: String(row.location || "").slice(0, 160), source: String(row.source || "CSV import").slice(0, 80),
+            interest: String(row.interest || "").slice(0, 500), notes: String(row.notes || row.context || "").slice(0, 2000),
+            status: "new", whatsapp_opt_in: 0, whatsapp_opt_out: 0, sequence_paused: 0,
+            sequence_id: null, sequence_progress: 0, sequence_plan: "[]", next_follow_up_at: null,
+            created_at: createdAt, updated_at: createdAt
+          });
+          imported++;
+        }
+        if (imported) await logActivity(env, workspace.id, null, imported + " leads imported from CSV");
+        return json({ ok: true, imported, duplicates, invalid, received: rows.length });
       }
 
       if (path[0] === "leads" && req.method === "POST") {
