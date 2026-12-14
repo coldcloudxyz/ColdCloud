@@ -472,7 +472,7 @@ async function getBusinessKnowledge(env,workspaceId,query=""){
     }
   }
   const terms=[...new Set(String(query||"").toLowerCase().match(/[a-z0-9]{2,}/g)||[])];
-  const stop=new Set(["the","and","for","with","that","this","you","your","are","was","how","what","can","does","from","have","has","our","about","please","price","cost"]);
+  const stop=new Set(["the","and","for","with","that","this","you","your","are","was","how","what","can","does","from","have","has","our","about","please"]);
   const useful=terms.filter(term=>!stop.has(term)),ranked=[];
   for(const row of rows){
     const text=String(row.content_text||"").slice(0,60000);
