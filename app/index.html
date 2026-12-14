@@ -176,6 +176,47 @@ html.cc-has-session .app{display:flex!important}
 #business-info .business-onboarding-head .setup-progress-card{background:#fff}
 @media(max-width:760px){#business-info .brain-import-grid,#business-info .brain-fields{grid-template-columns:1fr}#business-info .brain-field-wide{grid-column:auto}#business-info .brain-heading{flex-direction:column}#business-info .brain-form-footer{align-items:stretch;flex-direction:column}#business-info .brain-form-footer .brain-button{width:100%}#business-info .brain-input-row{flex-direction:column}#business-info .brain-input-row .brain-button{width:100%}}
 </style>
+
+<style id="business-brain-colour-system">
+:root{--cc-violet:#5146e5;--cc-blue:#1765e9;--cc-cyan:#26a8ef;--cc-purple:#8b5cf6;--cc-green:#16a779;--cc-amber:#ed9b25;--cc-ink:#18233b;--cc-muted:#78849a;--cc-line:#e4e9f4}
+html,body{background:#f4f6ff;color:var(--cc-ink)}
+.main{background:radial-gradient(ellipse at 78% 0%,rgba(105,92,245,.10),transparent 34%),linear-gradient(180deg,#f7f8ff 0%,#f3f5fc 100%)}
+.sidebar{background:rgba(255,255,255,.94);border-right:1px solid #e7eaf4;box-shadow:8px 0 30px rgba(36,52,100,.035)}
+.nav button.active{background:linear-gradient(110deg,#2168ee 0%,#5146e5 100%);box-shadow:0 7px 16px rgba(55,91,220,.22)}
+.nav button:hover:not(.active){background:#f0f3ff;color:#334fc0}
+.topbar{background:rgba(255,255,255,.86);border-bottom:1px solid #e8ebf4;box-shadow:0 4px 20px rgba(34,49,91,.035)}
+.running{color:#12835d;background:#eafaf3;border-color:#d4f4e5}
+#business-info .business-onboarding-head{position:relative;padding:25px 28px;border-radius:20px;background:linear-gradient(112deg,#283cce 0%,#5146e5 50%,#7958e9 100%);color:#fff;overflow:hidden;box-shadow:0 18px 40px rgba(72,76,208,.20)}
+#business-info .business-onboarding-head:after{content:"";position:absolute;width:330px;height:330px;right:150px;top:-230px;border-radius:50%;background:rgba(255,255,255,.14);box-shadow:0 0 0 45px rgba(255,255,255,.045),0 0 0 90px rgba(255,255,255,.025);pointer-events:none}
+#business-info .business-onboarding-head>div:first-child{position:relative;z-index:1}
+#business-info .business-onboarding .eyebrow{color:#c6d8ff}
+#business-info .business-onboarding h1{color:#fff}
+#business-info .business-onboarding-head .sub{color:rgba(255,255,255,.78)}
+#business-info .setup-progress-card{position:relative;z-index:1;background:rgba(255,255,255,.97);border:1px solid rgba(255,255,255,.5);box-shadow:0 12px 30px rgba(22,32,105,.16)}
+#business-info .setup-progress span{background:linear-gradient(90deg,#2168ee,#8b5cf6)}
+#business-info .brain-heading{padding:4px 2px}
+#business-info .brain-kicker{color:#5c62d6}
+#business-info .brain-import-card{position:relative;overflow:hidden;background:#fff;border-color:#e6e9f4;box-shadow:0 9px 28px rgba(38,54,104,.055)}
+#business-info .brain-website-card:before,#business-info .brain-import-card:nth-child(2):before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,#1765e9,#6b5bea,#9b6af2)}
+#business-info .brain-import-card:nth-child(2):before{background:linear-gradient(90deg,#16a779,#35b8c5)}
+#business-info .brain-website-card .brain-card-icon{background:linear-gradient(135deg,#e4edff,#eeeaff);color:#315de0}
+#business-info .brain-import-card:nth-child(2) .brain-card-icon{background:linear-gradient(135deg,#dcf8ee,#e1f6fa);color:#119875}
+#business-info .brain-dropzone{border-color:#cbd7f2;background:linear-gradient(135deg,#fbfcff,#f4f7ff)}
+#business-info .brain-upload-icon{background:#e6efff;color:#2866df}
+#business-info .brain-dropzone strong{color:#2866df}
+#business-info .brain-profile-form{border-color:#e4e8f2;box-shadow:0 12px 32px rgba(38,54,104,.055)}
+#business-info .brain-profile-heading{padding-bottom:15px;border-bottom:1px solid #edf0f7}
+#business-info .brain-step{color:#5267d9;background:#eef1ff;border-radius:99px;padding:7px 10px}
+#business-info .brain-knowledge{background:linear-gradient(135deg,#f4f7ff,#f8f5ff);border-color:#e5e8fa}
+#business-info .brain-library-icon{background:#e9eaff;color:#6653dd}
+#business-info .brain-button-dark{background:linear-gradient(110deg,#2168ee,#5146e5);box-shadow:0 6px 14px rgba(55,91,220,.18)}
+#business-info .brain-button-dark:hover{background:linear-gradient(110deg,#1557d8,#4338ca)}
+#business-info .brain-button-light{background:#edf2ff;color:#3859c9}
+#business-info .brain-button-light:hover{background:#e2eaff}
+#business-info .brain-form-footer{border-top-color:#e9edf6}
+#business-info .brain-status{background:#f0fbf6;border-color:#d9f3e6;color:#16815d}
+@media(max-width:760px){#business-info .business-onboarding-head{padding:22px;border-radius:16px}}
+</style>
 </head>
 <body>
 
