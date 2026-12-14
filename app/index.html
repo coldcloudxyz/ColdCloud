@@ -2078,6 +2078,7 @@ function updateBusinessProgress(){
 function renderBusinessInfo(){
  loadBusinessKnowledge();
  loadBusinessFacts();
+ renderBusinessBrainModules();
  const b=state.businessInfo||{};
  BUSINESS_PROFILE_FIELDS.concat(["extra"]).forEach(k=>{const el=document.getElementById("bi-"+k);if(el)el.value=b[k]||""});
  updateBusinessProgress();
@@ -2207,6 +2208,92 @@ document.getElementById("business-info-form").onsubmit=async e=>{
   button.disabled=false;button.innerHTML='Save business profile <span>→</span>';
  }
 };
+
+function bbSetTab(tab){
+ document.querySelectorAll("[data-bb-tab]").forEach(button=>button.classList.toggle("active",button.dataset.bbTab===tab));
+ document.querySelectorAll(".bb-panel").forEach(panel=>panel.classList.toggle("active",panel.id==="bb-panel-"+tab));
+}
+document.querySelectorAll("[data-bb-tab]").forEach(button=>button.addEventListener("click",()=>bbSetTab(button.dataset.bbTab)));
+function bbLines(value){return String(value||"").split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean)}
+function bbParseVariants(value){
+ return bbLines(value).map(line=>{const parts=line.split("|").map(x=>x.trim());return {name:parts[0]||"",priceAmount:parts[1]||"",availability:parts[2]||"available"};}).filter(x=>x.name);
+}
+function bbResetProduct(){
+ const form=document.getElementById("bb-product-form");if(!form)return;form.reset();document.getElementById("bb-product-id").value="";document.getElementById("bb-product-save").textContent="Save item";
+}
+function bbFillProduct(p){
+ document.getElementById("bb-product-id").value=p.id||"";
+ document.getElementById("bb-kind").value=p.kind||"product";
+ document.getElementById("bb-name").value=p.name||"";
+ document.getElementById("bb-sku").value=p.sku||"";
+ document.getElementById("bb-price").value=p.price_amount||"";
+ document.getElementById("bb-currency").value=p.currency||"INR";
+ document.getElementById("bb-pricing").value=p.pricing_model||"fixed";
+ document.getElementById("bb-availability").value=p.availability||"available";
+ document.getElementById("bb-description").value=p.description||"";
+ document.getElementById("bb-features").value=(p.features||[]).join("\\n");
+ document.getElementById("bb-restrictions").value=(p.restrictions||[]).join("\\n");
+ document.getElementById("bb-variants").value=(p.variants||[]).map(v=>[v.name,v.priceAmount||"",v.availability||"available"].join(" | ")).join("\\n");
+ document.getElementById("bb-terms").value=p.terms||"";
+ document.getElementById("bb-product-save").textContent="Update item";
+ document.getElementById("bb-product-status").textContent="Editing "+p.name+". Save to apply changes.";
+ document.getElementById("bb-product-form").scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function loadBusinessProducts(){
+ const box=document.getElementById("bb-products-list");if(!box)return false;
+ const r=await apiRequest("/api/business/products");
+ if(!r?.ok){box.innerHTML='<div class="brain-import-feedback error">Catalog unavailable · '+esc(apiLastError||r?.error||"Apply the Business Brain database migration first.")+'</div>';return false;}
+ const products=r.products||[];window._bbProducts=products;
+ const count=document.getElementById("bb-product-count");if(count)count.textContent=products.length+" items";
+ bbRenderProducts(products);return true;
+}
+function bbRenderProducts(products){
+ const box=document.getElementById("bb-products-list");if(!box)return;
+ const q=String(document.getElementById("bb-product-search")?.value||"").toLowerCase();
+ const filtered=(products||[]).filter(p=>[p.name,p.sku,p.description,p.kind].join(" ").toLowerCase().includes(q));
+ box.innerHTML=filtered.length?filtered.map(p=>'<article class="bb-item"><div class="bb-item-main"><div class="bb-item-title">'+esc(p.name)+' <span class="bb-status-pill '+(p.active?'good':'')+'">'+esc(p.active?'Active':'Archived')+'</span></div><div class="bb-item-meta">'+esc((p.kind||"product").toUpperCase())+(p.sku?' · SKU '+esc(p.sku):'')+' · '+esc(p.price_amount?(p.currency||"INR")+" "+p.price_amount:(p.pricing_model==="quote"?"Custom quotation":"Price not set"))+' · '+esc(p.availability||"availability unknown")+'</div><div class="bb-item-meta">'+esc(p.description||"No description yet")+'</div><div class="bb-item-meta">'+(p.variants?.length?esc(p.variants.length+" variant(s)"):"No variants")+' · '+(p.features?.length?esc(p.features.length+" feature(s)"):"No features")+'</div></div><div class="bb-item-actions"><button type="button" data-bb-edit="'+esc(p.id)+'">Edit</button>'+(p.active?'<button type="button" class="danger" data-bb-archive="'+esc(p.id)+'">Archive</button>':'')+'</div></article>').join(""):'<div class="brain-empty-sources">'+(q?"No catalog items match your search.":"No products or services yet. Add your first item above.")+'</div>';
+ box.querySelectorAll("[data-bb-edit]").forEach(b=>b.addEventListener("click",()=>{const p=window._bbProducts.find(x=>x.id===b.dataset.bbEdit);if(p)bbFillProduct(p)}));
+ box.querySelectorAll("[data-bb-archive]").forEach(b=>b.addEventListener("click",async()=>{const p=window._bbProducts.find(x=>x.id===b.dataset.bbArchive);if(!p||!confirm("Archive "+p.name+"? It will no longer be used as an active catalog item."))return;const r=await apiRequest("/api/business/products/"+encodeURIComponent(p.id),{method:"DELETE"});if(!r?.ok){ccAlert("Could not archive item: "+(apiLastError||r?.error||"Unknown error"));return;}await loadBusinessProducts();await loadBusinessQuality()}));
+}
+document.getElementById("bb-product-search")?.addEventListener("input",()=>bbRenderProducts(window._bbProducts||[]));
+document.getElementById("bb-product-reset")?.addEventListener("click",bbResetProduct);
+document.getElementById("bb-product-form")?.addEventListener("submit",async e=>{
+ e.preventDefault();const id=document.getElementById("bb-product-id").value;
+ const payload={kind:document.getElementById("bb-kind").value,name:document.getElementById("bb-name").value.trim(),sku:document.getElementById("bb-sku").value.trim(),priceAmount:document.getElementById("bb-price").value.trim(),currency:document.getElementById("bb-currency").value,pricingModel:document.getElementById("bb-pricing").value,availability:document.getElementById("bb-availability").value,description:document.getElementById("bb-description").value.trim(),features:bbLines(document.getElementById("bb-features").value),restrictions:bbLines(document.getElementById("bb-restrictions").value),variants:bbParseVariants(document.getElementById("bb-variants").value),terms:document.getElementById("bb-terms").value.trim()};
+ const button=document.getElementById("bb-product-save"),status=document.getElementById("bb-product-status");if(!payload.name){status.textContent="A product or service name is required.";return;}
+ button.disabled=true;status.textContent="Saving catalog item…";
+ try{const r=await apiRequest(id?"/api/business/products/"+encodeURIComponent(id):"/api/business/products",{method:id?"PATCH":"POST",body:JSON.stringify(payload)});if(!r?.ok){status.textContent="Not saved · "+(apiLastError||r?.error||"Unknown error");return;}bbResetProduct();status.textContent="✓ Catalog item saved and available to AI.";await loadBusinessProducts();await loadBusinessQuality();}
+ catch(err){status.textContent="Not saved · "+(err?.message||"Unexpected error");}finally{button.disabled=false;}
+});
+async function loadBusinessSourcesManaged(){
+ const box=document.getElementById("bb-managed-sources");if(!box)return false;
+ const r=await apiRequest("/api/business/knowledge");if(!r?.ok){box.innerHTML='<div class="brain-import-feedback error">Could not load sources · '+esc(apiLastError||"Please retry.")+'</div>';return false;}
+ const items=r.sources||[],count=document.getElementById("bb-source-count");if(count)count.textContent=items.length+" sources";
+ box.innerHTML=items.length?items.map(x=>'<article class="bb-item"><div class="bb-item-main"><div class="bb-item-title">'+esc(x.title)+' <span class="bb-status-pill '+(x.review_status==="reviewed"?'good':'')+'">'+esc(x.review_status==="reviewed"?"Reviewed":"Needs review")+'</span></div><div class="bb-item-meta">'+esc(String(x.source_type||"").replace("_"," ").toUpperCase())+' · '+Number(x.characters||0).toLocaleString()+' characters · '+esc(x.source_url||"Workspace source")+'</div><div class="bb-item-meta">Added '+esc(new Date(x.created_at).toLocaleString())+'</div></div><div class="bb-item-actions"><button type="button" data-bb-source-edit="'+esc(x.id)+'">Edit</button><button type="button" data-bb-source-review="'+esc(x.id)+'">'+(x.review_status==="reviewed"?"Reopen":"Mark reviewed")+'</button><button type="button" class="danger" data-bb-source-delete="'+esc(x.id)+'">Delete</button></div></article>').join(""):'<div class="brain-empty-sources">No sources yet. Import a website, upload a document or add notes above.</div>';
+ box.querySelectorAll("[data-bb-source-edit]").forEach(b=>b.addEventListener("click",async()=>{const r=await apiRequest("/api/business/knowledge/"+encodeURIComponent(b.dataset.bbSourceEdit));if(!r?.ok){ccAlert("Could not open source: "+(apiLastError||r?.error||"Unknown error"));return;}const title=prompt("Source title",r.source.title||"");if(title===null)return;const text=prompt("Edit source text (replace the full text)",r.source.content_text||"");if(text===null)return;const saved=await apiRequest("/api/business/knowledge/"+encodeURIComponent(b.dataset.bbSourceEdit),{method:"PATCH",body:JSON.stringify({title,text,reviewStatus:"needs_review"})});if(!saved?.ok){ccAlert("Source was not updated: "+(apiLastError||saved?.error||"Unknown error"));return;}await loadBusinessSourcesManaged();await loadBusinessKnowledge();await loadBusinessQuality();}));
+ box.querySelectorAll("[data-bb-source-review]").forEach(b=>b.addEventListener("click",async()=>{const reviewed=b.textContent==="Mark reviewed";const r=await apiRequest("/api/business/knowledge/"+encodeURIComponent(b.dataset.bbSourceReview),{method:"PATCH",body:JSON.stringify({reviewStatus:reviewed?"reviewed":"needs_review"})});if(!r?.ok){ccAlert("Review status could not be saved.");return;}await loadBusinessSourcesManaged();await loadBusinessQuality()}));
+ box.querySelectorAll("[data-bb-source-delete]").forEach(b=>b.addEventListener("click",async()=>{if(!confirm("Delete this knowledge source? This cannot be undone."))return;const r=await apiRequest("/api/business/knowledge/"+encodeURIComponent(b.dataset.bbSourceDelete),{method:"DELETE"});if(!r?.ok){ccAlert("Source could not be deleted.");return;}await loadBusinessSourcesManaged();await loadBusinessKnowledge();await loadBusinessQuality()}));
+ return true;
+}
+async function loadBusinessQuality(){
+ const r=await apiRequest("/api/business/quality");if(!r?.ok){const issues=document.getElementById("bb-quality-issues");if(issues)issues.innerHTML='<div class="brain-import-feedback error">Quality report unavailable · '+esc(apiLastError||r?.error||"Apply the database migration.")+'</div>';return false;}
+ const x=r.summary||{},metrics=[["Active catalog",x.activeProducts||0],["Knowledge sources",x.sources||0],["Reviewed sources",x.reviewedSources||0],["Verified facts",x.verifiedFacts||0]];
+ const box=document.getElementById("bb-quality-metrics");if(box)box.innerHTML=metrics.map(([label,value])=>'<div class="bb-quality-card"><span>'+esc(label)+'</span><strong>'+Number(value).toLocaleString()+'</strong></div>').join("");
+ const score=document.getElementById("bb-quality-score"),bar=document.getElementById("bb-quality-bar"),caption=document.getElementById("bb-quality-caption");if(score)score.textContent=Number(x.score||0)+"%";if(bar)bar.style.width=Number(x.score||0)+"%";if(caption)caption.textContent=(x.issues||0)+" issue(s) need attention · "+(x.missingProfileFields||0)+" profile field(s) missing";
+ const list=document.getElementById("bb-quality-issues");if(list){const issues=r.issues||[];list.innerHTML=issues.length?issues.map(item=>'<div class="bb-item"><div class="bb-item-main"><div class="bb-item-title">'+esc(item.message)+'</div><div class="bb-item-meta">'+esc(String(item.severity||"info").toUpperCase())+'</div></div><div class="bb-item-actions">'+(item.type==="source"?'<button type="button" data-bb-open-sources>Review sources</button>':item.type==="product"?'<button type="button" data-bb-open-catalog>Open catalog</button>':'')+'</div></div>').join(""):'<div class="brain-empty-sources">No quality issues detected by the current checks. Keep source information up to date.</div>';list.querySelectorAll("[data-bb-open-sources]").forEach(b=>b.addEventListener("click",()=>bbSetTab("sources")));list.querySelectorAll("[data-bb-open-catalog]").forEach(b=>b.addEventListener("click",()=>bbSetTab("catalog")));}
+ return true;
+}
+document.getElementById("bb-quality-refresh")?.addEventListener("click",loadBusinessQuality);
+document.getElementById("bb-transcript-save")?.addEventListener("click",async()=>{
+ const title=document.getElementById("bb-transcript-title").value.trim(),url=document.getElementById("bb-transcript-url").value.trim(),text=document.getElementById("bb-transcript-text").value.trim(),status=document.getElementById("bb-transcript-status"),button=document.getElementById("bb-transcript-save");
+ if(!text){status.textContent="Paste transcript text before saving.";return;}if(url){try{new URL(url)}catch{status.textContent="Enter a valid video URL or leave it blank.";return;}}
+ button.disabled=true;status.textContent="Saving transcript…";
+ try{const r=await apiRequest("/api/business/knowledge",{method:"POST",body:JSON.stringify({sourceType:"video_transcript",title:title||"Video transcript",url,text})});if(!r?.ok){status.textContent="Not saved · "+(apiLastError||r?.error||"Unknown error");return;}document.getElementById("bb-transcript-title").value="";document.getElementById("bb-transcript-url").value="";document.getElementById("bb-transcript-text").value="";status.textContent="✓ Transcript saved to Knowledge Library. It will be reviewed before use.";await loadBusinessSourcesManaged();await loadBusinessKnowledge();await loadBusinessQuality();}
+ catch(err){status.textContent="Not saved · "+(err?.message||"Unexpected error");}finally{button.disabled=false;}
+});
+function renderBusinessBrainModules(){
+ loadBusinessProducts();loadBusinessSourcesManaged();loadBusinessQuality();
+}
 function renderSettings(){
  try{
   const raw=sessionStorage.getItem("coldcloud_auth")||localStorage.getItem("coldcloud_session")||"{}";
