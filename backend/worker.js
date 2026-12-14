@@ -2273,14 +2273,16 @@ export default {
           if(title!==undefined&&!title)return json({ok:false,error:"Source title is required."},400);
           if(content!==undefined&&!content)return json({ok:false,error:"Source content is required."},400);
           if(content!==undefined&&content.length>60000)return json({ok:false,error:"Source exceeds 60,000 characters."},413);
-          if(title!==undefined||content!==undefined)await updateDynamic(env,"business_knowledge_sources",{title,content_text:content,updated_at:now()},"id=? AND workspace_id=?",[path[2],workspace.id]);\n          if(content!==undefined)await syncBusinessKnowledgeChunks(env,workspace.id,path[2],content);
+          if(title!==undefined||content!==undefined)await updateDynamic(env,"business_knowledge_sources",{title,content_text:content,updated_at:now()},"id=? AND workspace_id=?",[path[2],workspace.id]);
+          if(content!==undefined)await syncBusinessKnowledgeChunks(env,workspace.id,path[2],content);
           if(body.reviewStatus==="reviewed"||body.reviewStatus==="needs_review"){
             await env.DB.prepare("INSERT INTO business_source_reviews (id,workspace_id,source_id,status,reviewed_at,updated_at) VALUES (?,?,?,?,?,?) ON CONFLICT(workspace_id,source_id) DO UPDATE SET status=excluded.status,reviewed_at=excluded.reviewed_at,updated_at=excluded.updated_at").bind(uid(),workspace.id,path[2],body.reviewStatus,body.reviewStatus==="reviewed"?now():null,now()).run();
           }
           return json({ok:true});
         }
         if(path[2] && req.method==="DELETE"){
-          await env.DB.prepare("DELETE FROM business_knowledge_chunks WHERE source_id=? AND workspace_id=?").bind(path[2],workspace.id).run();\n          const result=await env.DB.prepare("DELETE FROM business_knowledge_sources WHERE id=? AND workspace_id=?").bind(path[2],workspace.id).run();
+          await env.DB.prepare("DELETE FROM business_knowledge_chunks WHERE source_id=? AND workspace_id=?").bind(path[2],workspace.id).run();
+          const result=await env.DB.prepare("DELETE FROM business_knowledge_sources WHERE id=? AND workspace_id=?").bind(path[2],workspace.id).run();
           await env.DB.prepare("DELETE FROM business_source_reviews WHERE source_id=? AND workspace_id=?").bind(path[2],workspace.id).run();
           return json({ok:true,deleted:Number(result.meta?.changes||0)>0});
         }
