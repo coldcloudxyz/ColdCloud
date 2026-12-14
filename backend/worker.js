@@ -518,33 +518,112 @@ function parseLeadPlan(row) {
 
 // Central AI gateway: every ColdCloud AI feature uses the same provider,
 // model selection, timeout, and safe error boundary.
+function isColdCloudAIConfigured(env) {
+  const provider = String(env.AI_PROVIDER || "openai").toLowerCase();
+  return provider === "gemini"
+    ? !!String(env.GEMINI_API_KEY || "").trim()
+    : !!String(env.OPENAI_API_KEY || "").trim();
+}
+
+function normalizeGeminiResponse(data) {
+  const parts = data?.candidates?.[0]?.content?.parts || [];
+  const text = parts.map(part => part.text || "").join("").trim();
+  return {
+    output_text: text,
+    output: text ? [{ type: "message", content: [{ type: "output_text", text }] }] : [],
+    usage: data?.usageMetadata || null,
+    provider: "gemini"
+  };
+}
+
+// Central AI gateway: provider selection, model routing, timeout and response normalization.
 async function callColdCloudAI(env, init = {}) {
-  if (!String(env.OPENAI_API_KEY || "").trim()) {
-    throw new Error("ColdCloud AI is not configured. Add OPENAI_API_KEY to the API Worker.");
+  const provider = String(env.AI_PROVIDER || "openai").toLowerCase();
+  const isGemini = provider === "gemini";
+  const apiKey = isGemini ? String(env.GEMINI_API_KEY || "").trim() : String(env.OPENAI_API_KEY || "").trim();
+  if (!apiKey) {
+    throw new Error(isGemini
+      ? "ColdCloud AI is not configured. Add GEMINI_API_KEY to the API Worker."
+      : "ColdCloud AI is not configured. Add OPENAI_API_KEY to the API Worker.");
   }
-  const headers = new Headers(init.headers || {});
-  headers.set("content-type", "application/json");
-  headers.set("authorization", "Bearer " + env.OPENAI_API_KEY);
+  if (provider !== "gemini" && provider !== "openai") {
+    throw new Error("Unsupported ColdCloud AI provider. Set AI_PROVIDER to openai or gemini.");
+  }
+
   let payload = {};
   try { payload = JSON.parse(init.body || "{}"); } catch {}
-  payload.model = env.OPENAI_MODEL || payload.model || "gpt-5.6-luna";
-  if (payload.store === undefined) payload.store = false;
+  const model = isGemini
+    ? (env.GEMINI_FLASH_MODEL || "gemini-3.5-flash")
+    : (env.OPENAI_MODEL || payload.model || "gpt-5.6-luna");
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 45000);
+
   try {
-    return await callColdCloudAI(env,{
-      ...init, headers, body: JSON.stringify(payload), signal: controller.signal
+    if (isGemini) {
+      const input = Array.isArray(payload.input) ? payload.input : [];
+      const systemParts = [];
+      const contents = [];
+      for (const item of input) {
+        const role = item?.role || "user";
+        const value = Array.isArray(item?.content)
+          ? item.content.map(part => part.text || "").join("\n")
+          : String(item?.content || "");
+        if (!value) continue;
+        if (role === "system" || role === "developer") systemParts.push(value);
+        else contents.push({ role: role === "assistant" ? "model" : "user", parts: [{ text: value }] });
+      }
+      const generationConfig = {
+        maxOutputTokens: Number(payload.max_output_tokens || 1024)
+      };
+      const schema = payload.text?.format?.type === "json_schema" ? payload.text.format.schema : null;
+      if (schema) {
+        generationConfig.responseMimeType = "application/json";
+        generationConfig.responseSchema = schema;
+      }
+      const geminiPayload = { contents, generationConfig };
+      if (systemParts.length) geminiPayload.systemInstruction = { parts: [{ text: systemParts.join("\n\n") }] };
+
+      const response = await fetch(
+        "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey),
+        {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(geminiPayload),
+          signal: controller.signal
+        }
+      );
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const message = data?.error?.message || "Gemini provider request failed.";
+        throw new Error(message);
+      }
+      return new Response(JSON.stringify(normalizeGeminiResponse(data)), {
+        status: 200,
+        headers: { "content-type": "application/json" }
+      });
+    }
+
+    payload.model = model;
+    if (payload.store === undefined) payload.store = false;
+    const headers = new Headers(init.headers || {});
+    headers.set("content-type", "application/json");
+    headers.set("authorization", "Bearer " + apiKey);
+    return await fetch("https://api.openai.com/v1/responses", {
+      method: init.method || "POST",
+      headers,
+      body: JSON.stringify(payload),
+      signal: controller.signal
     });
   } catch (error) {
     if (error?.name === "AbortError") throw new Error("ColdCloud AI request timed out. Please retry.");
-    throw new Error("ColdCloud AI provider request failed. Please retry.");
+    throw error instanceof Error ? error : new Error("ColdCloud AI provider request failed. Please retry.");
   } finally {
     clearTimeout(timeout);
   }
 }
 
 async function generateAutomaticReply(env, workspaceId, lead, businessInfo, step) {
-  if (!env.OPENAI_API_KEY) throw new Error("AI is not configured");
+  if (!isColdCloudAIConfigured(env)) throw new Error("AI is not configured");
   const messages = (await env.DB.prepare(
     "SELECT direction,body,created_at FROM messages WHERE workspace_id=? AND lead_id=? ORDER BY created_at DESC LIMIT 12"
   ).bind(workspaceId, lead.id).all()).results || [];
@@ -643,7 +722,7 @@ async function finishAIMessage(env,providerMessageId,status,errorText="") {
 }
 
 async function generateConversationDecision(env,workspaceId,lead,businessInfo) {
-  if(!env.OPENAI_API_KEY) throw new Error("AI is not configured");
+  if(!isColdCloudAIConfigured(env)) throw new Error("AI is not configured");
   const messages=(await env.DB.prepare(
     "SELECT direction,body,created_at FROM messages WHERE workspace_id=? AND lead_id=? ORDER BY created_at DESC LIMIT 24"
   ).bind(workspaceId,lead.id).all()).results||[];
@@ -2048,7 +2127,7 @@ export default {
         const reply=String(aiJson.output_text||"").trim() ||
           String((aiJson.output||[]).flatMap(x=>x.content||[]).find(x=>x.type==="output_text")?.text||"").trim();
         if(!reply) return json({ok:false,error:"AI returned an empty reply."},502);
-        return json({ok:true,model:env.OPENAI_MODEL||"gpt-5.6-luna",reply});
+        return json({ok:true,model:String(env.AI_PROVIDER||"openai").toLowerCase()==="gemini"?(env.GEMINI_FLASH_MODEL||"gemini-3.5-flash"):(env.OPENAI_MODEL||"gpt-5.6-luna"),reply});
       }
 
       if (path[0] === "templates" && req.method === "GET") {
