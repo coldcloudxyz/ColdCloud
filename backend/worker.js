@@ -1345,24 +1345,55 @@ export default {
         const body = await read(req), userToken = String(body.accessToken || "").trim();
         if (!userToken) return json({ ok: false, error: "Meta did not return an access token. Please reconnect." }, 400);
         const version = env.META_GRAPH_VERSION || "v25.0";
-        const pages = await metaGraph("me/accounts?fields=id,name,access_token,category,tasks&limit=100", userToken, version);
+        let grantedPermissions = [];
+        try {
+          const permissionData = await metaGraph("me/permissions", userToken, version);
+          grantedPermissions = (permissionData.data || [])
+            .filter(item => item.status === "granted")
+            .map(item => item.permission);
+        } catch (err) {
+          console.warn("Could not inspect Meta permissions:", err?.message || "");
+        }
+        let pages;
+        try {
+          pages = await metaGraph("me/accounts?fields=id,name,access_token,category,tasks&limit=100", userToken, version);
+        } catch (err) {
+          return json({
+            ok: false,
+            error: "Facebook could not list Pages for this account.",
+            detail: String(err?.message || "Meta Graph API error").slice(0, 300),
+            grantedPermissions
+          }, 400);
+        }
+        const pageList = Array.isArray(pages.data) ? pages.data : [];
         const connected = [];
-        for (const page of (pages.data || [])) {
-          if (!page.id || !page.access_token) continue;
+        const subscriptionFailures = [];
+        let skippedAlreadyConnected = 0;
+        let skippedIncompletePage = 0;
+        for (const page of pageList) {
+          if (!page.id || !page.access_token) { skippedIncompletePage++; continue; }
           // A Facebook Page may belong to only one active ColdCloud workspace.
           // Check before subscribing so a second workspace cannot steal webhook routing.
           const pageOwner = await env.DB.prepare(
             "SELECT workspace_id FROM meta_page_connections WHERE page_id=? AND status='connected' AND workspace_id<>? LIMIT 1"
           ).bind(String(page.id), workspace.id).first();
           if (pageOwner) {
-            console.warn("Meta Page is already connected to another workspace:", String(page.id));
+            skippedAlreadyConnected++;
             continue;
           }
           const subscribeUrl = "https://graph.facebook.com/" + version + "/" + encodeURIComponent(page.id) + "/subscribed_apps";
           const subscribeBody = new URLSearchParams({ subscribed_fields: "leadgen,messages,messaging_postbacks" });
           const subRes = await fetch(subscribeUrl, { method: "POST", headers: { Authorization: "Bearer " + page.access_token, "content-type": "application/x-www-form-urlencoded" }, body: subscribeBody });
           const subData = await subRes.json().catch(() => ({}));
-          if (!subRes.ok) { console.warn("Meta page subscription failed", page.id, subData?.error?.message || ""); continue; }
+          if (!subRes.ok) {
+            subscriptionFailures.push({
+              pageName: String(page.name || "Facebook Page"),
+              code: subData?.error?.code || null,
+              subcode: subData?.error?.error_subcode || null,
+              message: String(subData?.error?.message || "Meta Page subscription failed").slice(0, 300)
+            });
+            continue;
+          }
           const encrypted = await encryptSecret(page.access_token, env.JWT_SECRET || env.META_APP_SECRET);
           const existing = await env.DB.prepare("SELECT id FROM meta_page_connections WHERE workspace_id=? AND page_id=? LIMIT 1").bind(workspace.id, String(page.id)).first();
           const data = { id: existing?.id || uid(), workspace_id: workspace.id, page_id: String(page.id), page_name: String(page.name || "Facebook Page"), page_access_token_encrypted: encrypted, status: "connected", subscribed_at: now(), updated_at: now() };
@@ -1370,7 +1401,22 @@ export default {
           else { data.created_at = now(); await insertDynamic(env, "meta_page_connections", data); }
           connected.push({ pageId: String(page.id), pageName: String(page.name || "Facebook Page") });
         }
-        if (!connected.length) return json({ ok: false, error: "No eligible Pages could be connected. Check that you granted pages_show_list, leads_retrieval and pages_manage_metadata permissions, and that the Page is assigned to your account." }, 400);
+        if (!connected.length) {
+          return json({
+            ok: false,
+            error: pageList.length === 0
+              ? "Facebook returned no Pages for this account. Check that the customer selected the correct Facebook account and granted Page access."
+              : "Facebook Pages were found, but none could be connected.",
+            diagnostics: {
+              pagesReturned: pageList.length,
+              grantedPermissions,
+              missingPermissions: ["pages_show_list", "leads_retrieval", "pages_manage_metadata"].filter(p => !grantedPermissions.includes(p)),
+              skippedAlreadyConnected,
+              skippedIncompletePage,
+              subscriptionFailures
+            }
+          }, 400);
+        }
         await logActivity(env, workspace.id, null, connected.length + " Meta Page(s) connected for lead capture");
         return json({ ok: true, pages: connected });
       }
