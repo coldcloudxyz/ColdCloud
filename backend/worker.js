@@ -433,6 +433,8 @@ async function getBusinessInfoForWorkspace(env, workspaceId, userId) {
     .bind(ownerCol === "workspace_id" ? workspaceId : userId).first() || {};
 }
 
+async function getBusinessKnowledge(env,workspaceId){if(!(await tableExists(env,"business_knowledge_sources")))return [];return (await env.DB.prepare("SELECT title,source_type,content_text FROM business_knowledge_sources WHERE workspace_id=? ORDER BY created_at DESC LIMIT 20").bind(workspaceId).all()).results||[];}
+
 const REQUIRED_BUSINESS_FIELDS = ["name","type","description","offer","target","market","problem","difference","goal","tone","rules"];
 
 function missingBusinessFields(info) {
@@ -1758,6 +1760,7 @@ export default {
         }
 
         const model = env.OPENAI_MODEL || "gpt-5.6-luna";
+        const knowledge=await getBusinessKnowledge(env,workspace.id);
         const prompt = [
           "Create five WhatsApp lead-recovery follow-up templates for this business.",
           "These are reusable templates, not messages for one specific person.",
@@ -1773,7 +1776,8 @@ export default {
             name:b.name,type:b.type,description:b.description,offer:b.offer,target:b.target,
             market:b.market,problem:b.problem,difference:b.difference,goal:b.goal,
             tone:b.tone,rules:b.rules,extra:b.extra || ""
-          })
+          }),
+          "APPROVED BUSINESS KNOWLEDGE:", JSON.stringify(knowledge.map(x=>({title:x.title,type:x.source_type,content:x.content_text.slice(0,12000)})))
         ].join("\n");
 
         const aiRes = await fetch("https://api.openai.com/v1/responses", {
@@ -1904,6 +1908,7 @@ export default {
           return json({ok:false,error:"Complete Business Information before using AI reply generation."},400);
         }
 
+        const knowledge=await getBusinessKnowledge(env,workspace.id);
         const context={
           business:{
             name:business.name||"",type:business.type||"",description:business.description||"",
@@ -1916,6 +1921,7 @@ export default {
             status:lead.status||"",notes:lead.notes||""
           },
           conversation:messages.map(m=>({direction:m.direction,text:m.text})),
+          businessKnowledge:knowledge.map(x=>({title:x.title,sourceType:x.source_type,content:x.content_text.slice(0,12000)})),
           instruction
         };
 
@@ -2162,6 +2168,27 @@ export default {
           "SELECT id,email,name,created_at,updated_at FROM users WHERE id=?"
         ).bind(authUser.sub).first();
         return json({ ok: true, user, workspace });
+      }
+
+      if (path[0] === "business" && path[1] === "knowledge") {
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS business_knowledge_sources (id TEXT PRIMARY KEY,workspace_id TEXT NOT NULL,source_type TEXT NOT NULL,title TEXT NOT NULL,source_url TEXT DEFAULT '',content_text TEXT NOT NULL,created_at TEXT NOT NULL,updated_at TEXT NOT NULL)").run();
+        if(req.method==="GET"){const sources=(await env.DB.prepare("SELECT id,source_type,title,source_url,created_at FROM business_knowledge_sources WHERE workspace_id=? ORDER BY created_at DESC LIMIT 100").bind(workspace.id).all()).results||[];return json({ok:true,sources});}
+        if(req.method==="POST"){
+          const body=await read(req),kind=String(body.sourceType||"manual");let title=String(body.title||"Business information").slice(0,240),url="",content=String(body.text||"").trim();
+          if(kind==="website"){
+            let u;try{u=new URL(String(body.url||""));}catch{return json({ok:false,error:"Enter a valid URL."},400);}
+            const host=u.hostname.toLowerCase();if(!["http:","https:"].includes(u.protocol)||u.username||u.password||host==="localhost"||host.endsWith(".local")||host==="127.0.0.1"||host==="0.0.0.0"||host==="::1"||/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host))return json({ok:false,error:"Only public websites can be imported."},400);
+            const res=await fetch(u.toString(),{redirect:"manual",headers:{"user-agent":"ColdCloudImporter/1.0","accept":"text/html,text/plain"}});
+            if(res.status>=300&&res.status<400)return json({ok:false,error:"Website redirected. Enter its final URL."},400);
+            if(!res.ok)return json({ok:false,error:"Website returned HTTP "+res.status},400);
+            const ct=res.headers.get("content-type")||"";if(!ct.includes("text/html")&&!ct.includes("text/plain"))return json({ok:false,error:"URL must return HTML or text."},415);
+            const raw=await res.text();if(raw.length>1000000)return json({ok:false,error:"Website page exceeds 1 MB."},413);
+            content=raw.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi," ").replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi," ").replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/\s+/g," ").trim();url=u.toString();title=host;
+          }
+          if(!["website","document","manual"].includes(kind)||!content)return json({ok:false,error:"No readable text found."},400);
+          if(content.length>60000)return json({ok:false,error:"Source exceeds 60,000 characters."},413);
+          const id=uid(),stamp=now();await env.DB.prepare("INSERT INTO business_knowledge_sources (id,workspace_id,source_type,title,source_url,content_text,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)").bind(id,workspace.id,kind,title,url,content,stamp,stamp).run();return json({ok:true,id,title,characters:content.length});
+        }
       }
 
       if (path[0] === "business") {
