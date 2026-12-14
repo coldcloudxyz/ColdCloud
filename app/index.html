@@ -366,6 +366,85 @@ html,body{background:#f4f6ff;color:var(--cc-ink)}
 #business-info .brain-input-row .brain-button{width:100%!important}
 #business-info .brain-form-footer{align-items:stretch!important;flex-direction:column!important}
 }
+
+/* ColdCloud product typography: DM Sans across the entire app */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700;750&display=swap');
+:root{--cc-font:"DM Sans",Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+html,body,.app,button,input,select,textarea{font-family:var(--cc-font)!important}
+button,input,select,textarea{letter-spacing:inherit}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+/* Business Brain: compact, editorial workspace instead of a generic onboarding form */
+#business-info{background:#f7f8fa}
+#business-info .business-onboarding{max-width:1160px!important;margin:0 auto!important;padding:30px 34px 60px!important}
+#business-info .business-onboarding-head{display:flex!important;align-items:flex-end!important;justify-content:space-between!important;gap:28px!important;padding:0 0 22px!important;margin:0 0 24px!important;border:0!important;border-bottom:1px solid #e8ebf0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+#business-info .business-title-block .eyebrow{font-size:10px!important;letter-spacing:.12em!important;font-weight:700!important;color:#64748b!important}
+#business-info .business-onboarding h1{font-family:var(--cc-font)!important;font-size:30px!important;line-height:1.15!important;letter-spacing:-1.15px!important;font-weight:700!important;color:#111827!important;margin:8px 0 7px!important}
+#business-info .business-onboarding-head .sub{font-size:13px!important;line-height:1.6!important;color:#697586!important;max-width:590px!important}
+#business-info .setup-progress-card{width:235px!important;flex:0 0 235px!important;padding:13px 15px!important;border:1px solid #e7eaf0!important;border-radius:10px!important;background:#fff!important;box-shadow:0 1px 2px rgba(16,24,40,.025)!important}
+#business-info .setup-progress-top{font-size:10px!important;color:#667085!important}
+#business-info .setup-progress-top strong{font-size:12px!important;color:#172033!important}
+#business-info .setup-progress{height:5px!important;background:#edf0f4!important;border-radius:99px!important;margin:9px 0!important}
+#business-info .setup-progress span{background:#315eea!important;border-radius:99px!important}
+#business-info .setup-progress-card .muted{font-size:9px!important;color:#98a2b3!important}
+#business-info .brain-shell{gap:15px!important}
+#business-info .brain-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;padding:0 1px 2px!important}
+#business-info .brain-kicker{font-size:9px!important;letter-spacing:.13em!important;font-weight:700!important;color:#315eea!important}
+#business-info .brain-heading h2{font-family:var(--cc-font)!important;font-size:19px!important;font-weight:700!important;letter-spacing:-.6px!important;color:#172033!important;margin:5px 0 4px!important}
+#business-info .brain-heading p{font-size:12px!important;color:#778195!important}
+#business-info .brain-status{border:1px solid #e6eaf0!important;background:#fff!important;border-radius:7px!important;color:#667085!important;padding:7px 10px!important;font-size:10px!important}
+#business-info .brain-status-dot{width:6px!important;height:6px!important;box-shadow:none!important}
+#business-info .brain-import-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px!important}
+#business-info .brain-import-card{display:flex!important;flex-direction:column!important;align-items:stretch!important;min-height:0!important;padding:17px!important;border:1px solid #e4e8ef!important;border-radius:11px!important;background:#fff!important;box-shadow:0 1px 2px rgba(16,24,40,.025)!important}
+#business-info .brain-card-icon{width:30px!important;height:30px!important;display:grid!important;place-items:center!important;margin:0 0 12px!important;border-radius:8px!important;background:#eef3ff!important;color:#315eea!important;font-size:14px!important;box-shadow:none!important}
+#business-info .brain-card-copy h3{font-family:var(--cc-font)!important;font-size:13px!important;font-weight:700!important;letter-spacing:-.2px!important;color:#202b3c!important;margin:0 0 4px!important}
+#business-info .brain-card-copy p{font-size:11px!important;line-height:1.5!important;color:#7b8494!important;min-height:0!important}
+#business-info .brain-input-row{display:flex!important;gap:8px!important;margin-top:15px!important}
+#business-info .brain-input-row input,#business-info .brain-field input,#business-info .brain-field select,#business-info .brain-field textarea,#business-info .brain-knowledge textarea{font-family:var(--cc-font)!important;font-size:12px!important;color:#202b3c!important;border:1px solid #dfe4eb!important;border-radius:8px!important;background:#fff!important;box-shadow:none!important;padding:10px 11px!important;transition:border-color .15s,box-shadow .15s}
+#business-info .brain-input-row input:focus,#business-info .brain-field input:focus,#business-info .brain-field select:focus,#business-info .brain-field textarea:focus,#business-info .brain-knowledge textarea:focus{border-color:#8aa7f8!important;box-shadow:0 0 0 3px rgba(49,94,234,.09)!important;outline:none!important}
+#business-info .brain-button{font-family:var(--cc-font)!important;font-size:11px!important;font-weight:650!important;letter-spacing:0!important;border-radius:8px!important;padding:10px 13px!important;box-shadow:none!important;transform:none!important}
+#business-info .brain-button-dark{background:#315eea!important;color:#fff!important}
+#business-info .brain-button-dark:hover{background:#244bc4!important}
+#business-info .brain-button-light{background:#f8f9fb!important;color:#344054!important;border:1px solid #e5e9ef!important}
+#business-info .brain-button-light:hover{background:#f0f3f7!important}
+#business-info .brain-dropzone{display:flex!important;align-items:center!important;gap:10px!important;margin-top:14px!important;padding:10px 11px!important;border:1px dashed #cbd3df!important;border-radius:8px!important;background:#fafbfc!important}
+#business-info .brain-upload-icon{width:28px!important;height:28px!important;border-radius:7px!important;background:#eef3ff!important;color:#315eea!important}
+#business-info .brain-dropzone span{font-family:var(--cc-font)!important;font-size:10px!important;color:#596579!important}
+#business-info .brain-dropzone strong{color:#315eea!important}
+#business-info .brain-dropzone small{font-size:9px!important;color:#98a2b3!important}
+#business-info #bi-upload-documents{margin-top:7px!important}
+#business-info .brain-divider{margin:3px 0!important;color:#98a2b3!important;font-size:9px!important;letter-spacing:.12em!important}
+#business-info .brain-divider:before,#business-info .brain-divider:after{background:#e7eaf0!important}
+#business-info .brain-profile-form{padding:20px!important;border:1px solid #e4e8ef!important;border-radius:11px!important;background:#fff!important;box-shadow:0 1px 2px rgba(16,24,40,.025)!important}
+#business-info .brain-profile-heading,#business-info .brain-knowledge-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;margin-bottom:15px!important}
+#business-info .brain-profile-heading h3,#business-info .brain-knowledge-heading h3{font-family:var(--cc-font)!important;font-size:13px!important;font-weight:700!important;letter-spacing:-.2px!important;color:#202b3c!important}
+#business-info .brain-profile-heading p,#business-info .brain-knowledge-heading p{font-size:10px!important;color:#8992a1!important}
+#business-info .brain-step{font-size:9px!important;color:#667085!important}
+#business-info .brain-fields{display:grid!important;grid-template-columns:1fr 1fr!important;gap:13px 16px!important}
+#business-info .brain-field{display:flex!important;flex-direction:column!important;gap:6px!important;min-width:0!important}
+#business-info .brain-field label{font-family:var(--cc-font)!important;font-size:10px!important;font-weight:650!important;color:#475467!important}
+#business-info .brain-field label span{font-size:9px!important;color:#98a2b3!important}
+#business-info .brain-field input,#business-info .brain-field select{height:37px!important}
+#business-info .brain-field textarea{min-height:64px!important;line-height:1.5!important;resize:vertical!important}
+#business-info .brain-field-wide{grid-column:1/-1!important}
+#business-info .brain-knowledge{margin-top:17px!important;padding:15px!important;border:1px solid #e7eaf0!important;border-radius:9px!important;background:#fafbfc!important}
+#business-info .brain-library-icon{width:28px!important;height:28px!important;border-radius:8px!important;background:#eef3ff!important;color:#315eea!important}
+#business-info .brain-knowledge textarea{min-height:72px!important}
+#business-info .brain-knowledge-actions{margin-top:9px!important}
+#business-info .brain-inline-status{font-size:10px!important;color:#7b8494!important}
+#business-info .brain-source-list .setting-row{border:1px solid #e7eaf0!important;border-radius:8px!important;background:#fff!important;box-shadow:none!important}
+#business-info .brain-form-footer{margin-top:16px!important;padding-top:14px!important;border-top:1px solid #edf0f3!important}
+#business-info .brain-form-footer .saved-state{font-family:var(--cc-font)!important;font-size:10px!important;color:#667085!important}
+@media(max-width:760px){
+#business-info .business-onboarding{padding:22px 16px 48px!important}
+#business-info .business-onboarding-head{align-items:stretch!important;flex-direction:column!important;gap:14px!important}
+#business-info .setup-progress-card{width:100%!important;flex:initial!important}
+#business-info .brain-heading{align-items:flex-start!important;flex-direction:column!important}
+#business-info .brain-import-grid,#business-info .brain-fields{grid-template-columns:1fr!important}
+#business-info .brain-field-wide{grid-column:auto!important}
+#business-info .brain-input-row{flex-direction:column!important}
+#business-info .brain-input-row .brain-button{width:100%!important}
+#business-info .brain-form-footer{align-items:stretch!important;flex-direction:column!important}
+}
 </style>
 </head>
 <body>
