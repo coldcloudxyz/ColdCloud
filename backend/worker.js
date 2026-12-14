@@ -525,6 +525,17 @@ function isColdCloudAIConfigured(env) {
     : !!String(env.OPENAI_API_KEY || "").trim();
 }
 
+function sanitizeGeminiSchema(schema) {
+  if (Array.isArray(schema)) return schema.map(sanitizeGeminiSchema);
+  if (!schema || typeof schema !== "object") return schema;
+  const allowed = new Set(["type","format","description","nullable","enum","items","properties","required"]);
+  const clean = {};
+  for (const [key, value] of Object.entries(schema)) {
+    if (allowed.has(key)) clean[key] = sanitizeGeminiSchema(value);
+  }
+  return clean;
+}
+
 function normalizeGeminiResponse(data) {
   const parts = data?.candidates?.[0]?.content?.parts || [];
   const text = parts.map(part => part.text || "").join("").trim();
@@ -578,7 +589,7 @@ async function callColdCloudAI(env, init = {}) {
       const schema = payload.text?.format?.type === "json_schema" ? payload.text.format.schema : null;
       if (schema) {
         generationConfig.responseMimeType = "application/json";
-        generationConfig.responseSchema = schema;
+        generationConfig.responseSchema = sanitizeGeminiSchema(schema);
       }
       const geminiPayload = { contents, generationConfig };
       if (systemParts.length) geminiPayload.systemInstruction = { parts: [{ text: systemParts.join("\n\n") }] };
