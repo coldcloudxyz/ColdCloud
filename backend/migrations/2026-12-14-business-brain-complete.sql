@@ -31,3 +31,14 @@ CREATE TABLE IF NOT EXISTS business_source_reviews (
   UNIQUE(workspace_id,source_id)
 );
 CREATE INDEX IF NOT EXISTS idx_business_source_reviews_workspace ON business_source_reviews(workspace_id,status);
+
+CREATE TABLE IF NOT EXISTS business_knowledge_chunks (
+  id TEXT PRIMARY KEY,
+  workspace_id TEXT NOT NULL,
+  source_id TEXT NOT NULL,
+  chunk_index INTEGER NOT NULL,
+  content_text TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  UNIQUE(workspace_id,source_id,chunk_index)
+);
+CREATE INDEX IF NOT EXISTS idx_business_chunks_workspace_source ON business_knowledge_chunks(workspace_id,source_id,chunk_index);
