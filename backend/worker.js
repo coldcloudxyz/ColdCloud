@@ -2323,8 +2323,10 @@ export default {
         if(req.method==="POST" && !path[2]){
           const body=await read(req),name=String(body.name||"").trim().slice(0,180),kind=body.kind==="service"?"service":"product";
           if(!name)return json({ok:false,error:"Product or service name is required."},400);
+          const sku=String(body.sku||"").trim().slice(0,80);
+          if(sku&&await env.DB.prepare("SELECT id FROM business_products WHERE workspace_id=? AND sku=? LIMIT 1").bind(workspace.id,sku).first())return json({ok:false,error:"That SKU is already used by another catalog item."},409);
           const stamp=now(),id=uid();
-          const data={id,workspace_id:workspace.id,kind,name,sku:String(body.sku||"").trim().slice(0,80),description:String(body.description||"").trim().slice(0,4000),price_amount:String(body.priceAmount??"").trim().slice(0,40),currency:String(body.currency||"INR").trim().toUpperCase().slice(0,8),pricing_model:String(body.pricingModel||"fixed").slice(0,30),availability:String(body.availability||"available").slice(0,30),features_json:JSON.stringify(cleanStringArray(body.features)),restrictions_json:JSON.stringify(cleanStringArray(body.restrictions)),terms:String(body.terms||"").trim().slice(0,4000),variants_json:JSON.stringify(cleanVariants(body.variants)),active:body.active===false?0:1,created_at:stamp,updated_at:stamp};
+          const data={id,workspace_id:workspace.id,kind,name,sku,description:String(body.description||"").trim().slice(0,4000),price_amount:String(body.priceAmount??"").trim().slice(0,40),currency:String(body.currency||"INR").trim().toUpperCase().slice(0,8),pricing_model:String(body.pricingModel||"fixed").slice(0,30),availability:String(body.availability||"available").slice(0,30),features_json:JSON.stringify(cleanStringArray(body.features)),restrictions_json:JSON.stringify(cleanStringArray(body.restrictions)),terms:String(body.terms||"").trim().slice(0,4000),variants_json:JSON.stringify(cleanVariants(body.variants)),active:body.active===false?0:1,created_at:stamp,updated_at:stamp};
           await env.DB.prepare("INSERT INTO business_products (id,workspace_id,kind,name,sku,description,price_amount,currency,pricing_model,availability,features_json,restrictions_json,terms,variants_json,active,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(data.id,data.workspace_id,data.kind,data.name,data.sku,data.description,data.price_amount,data.currency,data.pricing_model,data.availability,data.features_json,data.restrictions_json,data.terms,data.variants_json,data.active,data.created_at,data.updated_at).run();
           return json({ok:true,product:{...data,features:parseJsonArray(data.features_json),restrictions:parseJsonArray(data.restrictions_json),variants:parseJsonArray(data.variants_json)}},201);
         }
@@ -2347,6 +2349,7 @@ export default {
             active:body.active===undefined?existing.active:(body.active?1:0),updated_at:now()
           };
           if(!data.name)return json({ok:false,error:"Product or service name is required."},400);
+          if(data.sku&&await env.DB.prepare("SELECT id FROM business_products WHERE workspace_id=? AND sku=? AND id<>? LIMIT 1").bind(workspace.id,data.sku,path[2]).first())return json({ok:false,error:"That SKU is already used by another catalog item."},409);
           await env.DB.prepare("UPDATE business_products SET kind=?,name=?,sku=?,description=?,price_amount=?,currency=?,pricing_model=?,availability=?,features_json=?,restrictions_json=?,terms=?,variants_json=?,active=?,updated_at=? WHERE id=? AND workspace_id=?").bind(data.kind,data.name,data.sku,data.description,data.price_amount,data.currency,data.pricing_model,data.availability,data.features_json,data.restrictions_json,data.terms,data.variants_json,data.active,data.updated_at,path[2],workspace.id).run();
           return json({ok:true,product:{...data,id:path[2],workspace_id:workspace.id,features:parseJsonArray(data.features_json),restrictions:parseJsonArray(data.restrictions_json),variants:parseJsonArray(data.variants_json)}});
         }
@@ -2361,14 +2364,14 @@ export default {
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS business_source_reviews (id TEXT PRIMARY KEY,workspace_id TEXT NOT NULL,source_id TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'needs_review',reviewed_at TEXT,updated_at TEXT NOT NULL,UNIQUE(workspace_id,source_id))").run();
         const profile=await getBusinessInfoForWorkspace(env,workspace.id,authUser.sub);
         const missing=missingBusinessFields(profile);
-        const products=(await env.DB.prepare("SELECT id,name,kind,description,price_amount,availability,active FROM business_products WHERE workspace_id=?").bind(workspace.id).all()).results||[];
+        const products=(await env.DB.prepare("SELECT id,name,kind,description,price_amount,pricing_model,availability,active FROM business_products WHERE workspace_id=?").bind(workspace.id).all()).results||[];
         const sources=(await env.DB.prepare("SELECT s.id,s.title,s.source_type,COALESCE(r.status,'needs_review') AS review_status FROM business_knowledge_sources s LEFT JOIN business_source_reviews r ON r.source_id=s.id AND r.workspace_id=s.workspace_id WHERE s.workspace_id=?").bind(workspace.id).all()).results||[];
         const facts=(await env.DB.prepare("SELECT id,category,fact_key,fact_value FROM business_facts WHERE workspace_id=?").bind(workspace.id).all()).results||[];
         const issues=[];
         for(const field of missing)issues.push({severity:"info",type:"profile",message:"Business profile is missing: "+field});
         for(const product of products.filter(p=>p.active)){
           if(!String(product.description||"").trim())issues.push({severity:"warning",type:"product",id:product.id,message:product.name+" needs a description."});
-          if(!String(product.price_amount||"").trim())issues.push({severity:"warning",type:"product",id:product.id,message:product.name+" has no confirmed price."});
+          if(!String(product.price_amount||"").trim()&&!["free","quote"].includes(String(product.pricing_model||"fixed")))issues.push({severity:"warning",type:"product",id:product.id,message:product.name+" has no confirmed price."});
           if(!String(product.availability||"").trim())issues.push({severity:"warning",type:"product",id:product.id,message:product.name+" needs availability information."});
         }
         const needsReview=sources.filter(x=>x.review_status!=="reviewed");
