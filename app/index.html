@@ -2968,4 +2968,27 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElement
   #business-info .brain-step{white-space:nowrap}
 }
 
+
+/* Business Info final alignment correction: match profile and modules edges */
+#business-info .business-onboarding{
+  width:100%!important;
+  max-width:1160px!important;
+  margin:0 auto!important;
+  padding:30px 0 20px!important;
+}
+#business-info .business-onboarding-head,
+#business-info .brain-shell{
+  width:100%!important;
+  max-width:none!important;
+}
+#business-info #business-brain-modules{
+  width:100%!important;
+  max-width:1160px!important;
+  margin:18px auto 0!important;
+}
+@media(max-width:760px){
+  #business-info .business-onboarding{padding:20px 0 16px!important}
+  #business-info #business-brain-modules{margin-top:14px!important}
+}
+
 </style>
