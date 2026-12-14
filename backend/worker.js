@@ -1913,7 +1913,9 @@ export default {
         return json({
           ok:true,
           ai:{
-            configured:isColdCloudAIConfigured(env),\n            provider:String(env.AI_PROVIDER||"openai").toLowerCase()==="gemini"?"Google Gemini API":"OpenAI Responses API",\n            model:getColdCloudAIConfig(env).model,
+            configured:isColdCloudAIConfigured(env),
+            provider:String(env.AI_PROVIDER||"openai").toLowerCase()==="gemini"?"Google Gemini API":"OpenAI Responses API",
+            model:getColdCloudAIConfig(env).model,
             modelEditableInBackend:true,
             productDirection:"sales",
             autonomy:"autonomous",
@@ -1944,7 +1946,8 @@ export default {
       }
 
       if (path[0] === "ai" && path[1] === "followups" && req.method === "POST") {
-        if (!isColdCloudAIConfigured(env)) {\n          return json({ ok:false, error:"AI is not configured. Set AI_PROVIDER and its matching API key on the ColdCloud Worker." },503);
+        if (!isColdCloudAIConfigured(env)) {
+          return json({ ok:false, error:"AI is not configured. Set AI_PROVIDER and its matching API key on the ColdCloud Worker." },503);
         }
         const body = await read(req);
         const b = body.businessInfo || {};
