@@ -468,7 +468,10 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 #business-info .brain-empty-sources{padding:12px;border:1px dashed #d8dee8;border-radius:8px;color:#8a94a3;font-size:10px}
 #business-info button:disabled{opacity:.6;cursor:wait;transform:none!important}
 </style>
-</head>
+<style id="business-brain-save-confirmation">
+#business-info .brain-save-confirmed{color:#087a52!important;font-weight:700!important}
+#business-info #save-business-info:disabled{opacity:.65;cursor:wait}
+</style></head>
 <body>
 
 <div id="coldcloud-auth" class="auth-screen">
@@ -2069,29 +2072,23 @@ document.getElementById("business-info-form").onsubmit=async e=>{
  const ids=["name","type","description","offer","target","market","problem","difference","goal","tone","rules"];
  const data={};ids.forEach(k=>data[k]=document.getElementById("bi-"+k).value.trim());data.extra=document.getElementById("bi-extra").value.trim();
  const missing=ids.filter(k=>!data[k]);
- const err=document.getElementById("business-info-error");
- if(missing.length){err.textContent="Please complete all required business information before saving.";err.classList.add("open");return}
+ const err=document.getElementById("business-info-error"),status=document.getElementById("business-info-status"),button=document.getElementById("save-business-info");
+ if(missing.length){err.textContent="Please complete all required business information before saving.";err.classList.add("open");if(status)status.textContent="Not saved · "+missing.length+" required fields missing";return;}
  err.classList.remove("open");
-
- // Save locally first so a temporary API/auth/network problem cannot erase the form.
- state.businessInfo=data;
- save();
- renderBusinessInfo();
-
- if(getApiToken()){
+ if(!getApiToken()){if(status)status.textContent="Not synced · sign in again to save this profile to your workspace.";ccAlert("Your profile has not been saved to the workspace. Your sign-in session is missing. Please sign in again and retry.");return;}
+ button.disabled=true;button.textContent="Saving to workspace…";if(status)status.textContent="Saving…";
+ try{
   const remote=await apiRequest("/api/business",{method:"PUT",body:JSON.stringify(data)});
-  if(!remote){
-   const status=document.getElementById("business-info-status");
-   if(status)status.textContent="✓ Saved locally (workspace sync will retry when available)";
-   ccAlert("Business information is saved on this browser. Workspace sync failed: "+(apiLastError||"unknown error"));
-   return;
-  }
+  if(!remote?.ok){if(status)status.textContent="Save failed · "+(apiLastError||remote?.error||"Workspace did not confirm the save.");ccAlert("Business profile was NOT confirmed as saved. "+(apiLastError||remote?.error||"Please retry."));return;}
+  state.businessInfo=data;save();renderBusinessInfo();
+  if(status){status.className="saved-state brain-save-confirmed";status.textContent="✓ Saved to your ColdCloud workspace · "+new Date().toLocaleTimeString();}
+  log("Business information updated");
+ }catch(error){
+  if(status)status.textContent="Save failed · "+(error?.message||"Unexpected error");
+  ccAlert("Business profile was not confirmed as saved. Please retry.");
+ }finally{
+  button.disabled=false;button.innerHTML='Save business profile <span>→</span>';
  }
- const status=document.getElementById("business-info-status");
- if(status)status.textContent="✓ Business information saved";
- renderBusinessInfo();
- log("Business information updated");
- setTimeout(()=>showView("dashboard"),250);
 };
 function renderSettings(){
  try{
