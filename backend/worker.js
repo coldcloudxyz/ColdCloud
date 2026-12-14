@@ -516,6 +516,33 @@ function parseLeadPlan(row) {
   try { const plan = JSON.parse(row.sequence_plan); return Array.isArray(plan) ? plan : []; } catch { return []; }
 }
 
+// Central AI gateway: every ColdCloud AI feature uses the same provider,
+// model selection, timeout, and safe error boundary.
+async function callColdCloudAI(env, init = {}) {
+  if (!String(env.OPENAI_API_KEY || "").trim()) {
+    throw new Error("ColdCloud AI is not configured. Add OPENAI_API_KEY to the API Worker.");
+  }
+  const headers = new Headers(init.headers || {});
+  headers.set("content-type", "application/json");
+  headers.set("authorization", "Bearer " + env.OPENAI_API_KEY);
+  let payload = {};
+  try { payload = JSON.parse(init.body || "{}"); } catch {}
+  payload.model = env.OPENAI_MODEL || payload.model || "gpt-5.6-luna";
+  if (payload.store === undefined) payload.store = false;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 45000);
+  try {
+    return await fetch("https://api.openai.com/v1/responses", {
+      ...init, headers, body: JSON.stringify(payload), signal: controller.signal
+    });
+  } catch (error) {
+    if (error?.name === "AbortError") throw new Error("ColdCloud AI request timed out. Please retry.");
+    throw new Error("ColdCloud AI provider request failed. Please retry.");
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 async function generateAutomaticReply(env, workspaceId, lead, businessInfo, step) {
   if (!env.OPENAI_API_KEY) throw new Error("AI is not configured");
   const messages = (await env.DB.prepare(
@@ -644,7 +671,7 @@ async function generateConversationDecision(env,workspaceId,lead,businessInfo) {
     "RECENT CONVERSATION:",JSON.stringify(messages.reverse())
   ].join("\n");
 
-  const res=await fetch("https://api.openai.com/v1/responses",{
+  const res=await callColdCloudAI(env,{
     method:"POST",
     headers:{"content-type":"application/json","authorization":"Bearer "+env.OPENAI_API_KEY},
     body:JSON.stringify({
@@ -1791,7 +1818,19 @@ export default {
           ok:true,
           ai:{
             configured:!!env.OPENAI_API_KEY,
+            provider:"OpenAI Responses API",
             model:env.OPENAI_MODEL||"gpt-5.6-luna",
+            productDirection:"sales",
+            autonomy:"autonomous",
+            centralGateway:true,
+            capabilities:{
+              inboundSalesConversations:true,
+              leadIntentAndSentiment:true,
+              automaticHandoff:true,
+              optOutProtection:true,
+              aiFollowupGeneration:true,
+              businessKnowledgeRetrieval:true
+            },
             businessReady:business.missing.length===0,
             missingBusinessFields:business.missing,
             whatsappConnected:!!(whatsapp&&whatsapp.status==="connected"),
@@ -1988,7 +2027,7 @@ export default {
           instruction
         };
 
-        const aiRes=await fetch("https://api.openai.com/v1/responses",{
+        const aiRes=await callColdCloudAI(env,{
           method:"POST",
           headers:{"content-type":"application/json","authorization":"Bearer "+env.OPENAI_API_KEY},
           body:JSON.stringify({
