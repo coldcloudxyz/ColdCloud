@@ -531,7 +531,9 @@ function sanitizeGeminiSchema(schema) {
   const allowed = new Set(["type","format","description","nullable","enum","items","properties","required"]);
   const clean = {};
   for (const [key, value] of Object.entries(schema)) {
-    if (allowed.has(key)) clean[key] = sanitizeGeminiSchema(value);
+    if (!allowed.has(key)) continue;
+    if (key === "type" && typeof value === "string") clean[key] = value.toUpperCase();
+    else clean[key] = sanitizeGeminiSchema(value);
   }
   return clean;
 }
