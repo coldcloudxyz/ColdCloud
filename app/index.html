@@ -568,8 +568,8 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
         </article>
         <article class="brain-import-card">
           <div class="brain-card-icon">▤</div><div class="brain-card-copy"><h3>Upload your documents</h3><p>Bring in brochures, price lists, FAQs and service documents.</p></div>
-          <label class="brain-dropzone" for="bi-documents"><span class="brain-upload-icon">↑</span><span><strong>Choose files</strong> or drop them here</span><small>PDF, TXT, MD, CSV · Up to 5 MB each</small></label>
-          <input id="bi-documents" class="brain-file-input" type="file" accept=".pdf,.txt,.md,.csv" multiple>
+          <label class="brain-dropzone" for="bi-documents"><span class="brain-upload-icon">↑</span><span><strong>Choose files</strong> or drop them here</span><small>PDF, DOCX, TXT, MD, CSV · Up to 5 MB each</small></label>
+          <input id="bi-documents" class="brain-file-input" type="file" accept=".pdf,.docx,.txt,.md,.csv" multiple>
           <button type="button" class="brain-button brain-button-light" id="bi-upload-documents">Add selected documents</button>
         </article>
       </div>
@@ -1877,6 +1877,11 @@ document.getElementById("bi-upload-documents")?.addEventListener("click",async()
   if(file.size>5*1024*1024){ccAlert(file.name+" exceeds 5 MB.");continue;}
   let text="";
   if(/\.(txt|md|csv)$/i.test(file.name))text=await file.text();
+  else if(/\.docx$/i.test(file.name)){
+   if(!window.mammoth)await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js";s.onload=resolve;s.onerror=reject;document.head.appendChild(s)}).catch(()=>{});
+   if(!window.mammoth){ccAlert("DOCX reader unavailable. Try exporting the document as PDF or TXT.");continue;}
+   const result=await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});text=String(result.value||"");
+  }
   else if(/\.pdf$/i.test(file.name)){
    if(!window.pdfjsLib)await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";s.onload=resolve;s.onerror=reject;document.head.appendChild(s)}).catch(()=>{});
    if(!window.pdfjsLib){ccAlert("PDF reader unavailable. Try TXT or CSV.");continue;}
@@ -1884,7 +1889,7 @@ document.getElementById("bi-upload-documents")?.addEventListener("click",async()
    const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,pages=[];
    for(let n=1;n<=pdf.numPages;n++){const p=await pdf.getPage(n),c=await p.getTextContent();pages.push(c.items.map(i=>i.str).join(" "));}text=pages.join("\n");
   }else{ccAlert("Unsupported file: "+file.name);continue;}
-  if(!text.trim()){ccAlert("No selectable text in "+file.name+". Scanned PDFs need OCR.");continue;}
+  if(!text.trim()){ccAlert("No readable text found in "+file.name+". Scanned PDFs need OCR.");continue;}
   await addBusinessKnowledge({sourceType:"document",title:file.name,text});
  }input.value="";
 });

@@ -2176,14 +2176,39 @@ export default {
         if(req.method==="POST"){
           const body=await read(req),kind=String(body.sourceType||"manual");let title=String(body.title||"Business information").slice(0,240),url="",content=String(body.text||"").trim();
           if(kind==="website"){
-            let u;try{u=new URL(String(body.url||""));}catch{return json({ok:false,error:"Enter a valid URL."},400);}
-            const host=u.hostname.toLowerCase();if(!["http:","https:"].includes(u.protocol)||u.username||u.password||host==="localhost"||host.endsWith(".local")||host==="127.0.0.1"||host==="0.0.0.0"||host==="::1"||/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host))return json({ok:false,error:"Only public websites can be imported."},400);
-            const res=await fetch(u.toString(),{redirect:"manual",headers:{"user-agent":"ColdCloudImporter/1.0","accept":"text/html,text/plain"}});
-            if(res.status>=300&&res.status<400)return json({ok:false,error:"Website redirected. Enter its final URL."},400);
-            if(!res.ok)return json({ok:false,error:"Website returned HTTP "+res.status},400);
-            const ct=res.headers.get("content-type")||"";if(!ct.includes("text/html")&&!ct.includes("text/plain"))return json({ok:false,error:"URL must return HTML or text."},415);
+            const isPublicWebUrl=value=>{
+              let u;try{u=new URL(value);}catch{return false;}
+              const host=u.hostname.toLowerCase().replace(/^\[|\]$/g,"");
+              if(!["http:","https:"].includes(u.protocol)||u.username||u.password||!host||host==="localhost"||host.endsWith(".localhost")||host.endsWith(".local")||host.endsWith(".internal")||host.endsWith(".test"))return false;
+              if(/^(127\.|10\.|192\.168\.|169\.254\.|0\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host))return false;
+              if(host==="::1"||host==="::"||host.startsWith("fc")||host.startsWith("fd")||host.startsWith("fe80:"))return false;
+              if(/^\d+(\.\d+){0,3}$/.test(host))return false;
+              return true;
+            };
+            let current;try{current=new URL(String(body.url||"").trim());}catch{return json({ok:false,error:"Enter a valid website URL, including https://."},400);}
+            if(!isPublicWebUrl(current.toString()))return json({ok:false,error:"Only public HTTP or HTTPS websites can be imported."},400);
+            let res=null;
+            for(let hop=0;hop<=5;hop++){
+              res=await fetch(current.toString(),{redirect:"manual",headers:{"user-agent":"ColdCloudImporter/1.0","accept":"text/html,text/plain"}});
+              if(res.status>=300&&res.status<400){
+                const location=res.headers.get("location");
+                if(!location)return json({ok:false,error:"Website returned a redirect without a destination."},400);
+                if(hop===5)return json({ok:false,error:"Website redirected too many times."},400);
+                const next=new URL(location,current);
+                if(!isPublicWebUrl(next.toString()))return json({ok:false,error:"Website redirected to a non-public or unsupported address."},400);
+                current=next;continue;
+              }
+              break;
+            }
+            if(!res?.ok)return json({ok:false,error:"Website returned HTTP "+(res?.status||"unknown")+". Check that the page is public."},400);
+            const ct=(res.headers.get("content-type")||"").toLowerCase();
+            if(!ct.includes("text/html")&&!ct.includes("text/plain"))return json({ok:false,error:"This URL does not return a web page. Use a public HTML or text page."},415);
             const raw=await res.text();if(raw.length>1000000)return json({ok:false,error:"Website page exceeds 1 MB."},413);
-            content=raw.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi," ").replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi," ").replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/\s+/g," ").trim();url=u.toString();title=host;
+            const pageTitle=(raw.match(/<title[^>]*>([\s\S]*?)<\/title>/i)||[])[1]||current.hostname;
+            const decodeEntities=value=>value.replace(/&nbsp;|&#160;/gi," ").replace(/&amp;/gi,"&").replace(/&quot;|&#34;/gi,'"').replace(/&#39;|&apos;/gi,"'").replace(/&lt;/gi,"<").replace(/&gt;/gi,">").replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Math.min(0x10ffff,Number(n)))).replace(/&#x([0-9a-f]+);/gi,(_,n)=>String.fromCodePoint(Math.min(0x10ffff,parseInt(n,16))));
+            const plain=ct.includes("text/plain")?raw:raw.replace(/<!--[\s\S]*?-->/g," ").replace(/<(script|style|noscript|svg|iframe|form)\b[^>]*>[\s\S]*?<\/\1>/gi," ").replace(/<(nav|footer)\b[^>]*>[\s\S]*?<\/\1>/gi," ").replace(/<br\s*\/?\s*>|<\/(p|div|li|h[1-6]|section|article|tr)>/gi,"\n").replace(/<[^>]+>/g," ");
+            content=decodeEntities(plain).replace(/[ \t]+/g," ").replace(/\n\s*\n+/g,"\n").replace(/\s{2,}/g," ").trim();
+            url=current.toString();title=decodeEntities(pageTitle.replace(/<[^>]+>/g," ")).trim().slice(0,240)||current.hostname;
           }
           if(!["website","document","manual"].includes(kind)||!content)return json({ok:false,error:"No readable text found."},400);
           if(content.length>60000)return json({ok:false,error:"Source exceeds 60,000 characters."},413);
