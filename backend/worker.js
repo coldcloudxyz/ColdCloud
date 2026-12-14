@@ -436,6 +436,10 @@ async function getBusinessInfoForWorkspace(env, workspaceId, userId) {
 async function getBusinessKnowledge(env,workspaceId,query=""){
   if(!(await tableExists(env,"business_knowledge_sources")))return [];
   const rows=(await env.DB.prepare("SELECT title,source_type,content_text,created_at FROM business_knowledge_sources WHERE workspace_id=? ORDER BY created_at DESC LIMIT 50").bind(workspaceId).all()).results||[];
+  if(await tableExists(env,"business_facts")){
+    const facts=(await env.DB.prepare("SELECT category,fact_key,fact_value,updated_at FROM business_facts WHERE workspace_id=? ORDER BY updated_at DESC LIMIT 200").bind(workspaceId).all()).results||[];
+    for(const fact of facts)rows.push({title:String(fact.category||"Business fact")+": "+String(fact.fact_key||""),source_type:"verified_fact",content_text:String(fact.fact_key||"")+": "+String(fact.fact_value||""),created_at:fact.updated_at});
+  }
   const terms=[...new Set(String(query||"").toLowerCase().match(/[a-z0-9]{3,}/g)||[])];
   const ranked=[];
   for(const row of rows){
@@ -2243,6 +2247,23 @@ export default {
           if(content.length>60000)return json({ok:false,error:"Source exceeds 60,000 characters."},413);
           const id=uid(),stamp=now();await env.DB.prepare("INSERT INTO business_knowledge_sources (id,workspace_id,source_type,title,source_url,content_text,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)").bind(id,workspace.id,kind,title,url,content,stamp,stamp).run();return json({ok:true,id,title,characters:content.length});
         }
+      }
+
+      if (path[0] === "business" && path[1] === "facts") {
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS business_facts (id TEXT PRIMARY KEY,workspace_id TEXT NOT NULL,category TEXT NOT NULL,fact_key TEXT NOT NULL,fact_value TEXT NOT NULL,source TEXT NOT NULL DEFAULT 'manual',verified INTEGER NOT NULL DEFAULT 1,created_at TEXT NOT NULL,updated_at TEXT NOT NULL,UNIQUE(workspace_id,category,fact_key))").run();
+        if(req.method==="GET"){
+          const facts=(await env.DB.prepare("SELECT id,category,fact_key,fact_value,source,verified,created_at,updated_at FROM business_facts WHERE workspace_id=? ORDER BY category,fact_key").bind(workspace.id).all()).results||[];
+          return json({ok:true,facts});
+        }
+        if(req.method==="POST"){
+          const body=await read(req),category=String(body.category||"general").trim().slice(0,60),key=String(body.key||"").trim().slice(0,120),value=String(body.value||"").trim().slice(0,4000);
+          if(!key||!value)return json({ok:false,error:"A fact name and value are required."},400);
+          const stamp=now(),id=uid();
+          await env.DB.prepare("INSERT INTO business_facts (id,workspace_id,category,fact_key,fact_value,source,verified,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(workspace_id,category,fact_key) DO UPDATE SET fact_value=excluded.fact_value,source=excluded.source,verified=excluded.verified,updated_at=excluded.updated_at").bind(id,workspace.id,category,key,value,"manual",1,stamp,stamp).run();
+          const saved=await env.DB.prepare("SELECT id,category,fact_key,fact_value,source,verified,created_at,updated_at FROM business_facts WHERE workspace_id=? AND category=? AND fact_key=?").bind(workspace.id,category,key).first();
+          return json({ok:true,fact:saved});
+        }
+        return json({ok:false,error:"Method not allowed."},405);
       }
 
       if (path[0] === "business") {
