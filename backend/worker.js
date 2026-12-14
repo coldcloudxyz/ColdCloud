@@ -646,7 +646,6 @@ async function generateAutomaticReply(env, workspaceId, lead, businessInfo, step
   const messages = (await env.DB.prepare(
     "SELECT direction,body,created_at FROM messages WHERE workspace_id=? AND lead_id=? ORDER BY created_at DESC LIMIT 12"
   ).bind(workspaceId, lead.id).all()).results || [];
-  const model = env.OPENAI_MODEL || "gpt-5.6-luna";
   const knowledge = await getBusinessKnowledge(env,workspaceId,[lead.interest,lead.notes,lead.business_type,...messages.slice(-4).map(m=>m.body)].join(" "));
   const input = [
     "Write the next ColdCloud lead-recovery WhatsApp message.",
@@ -745,7 +744,6 @@ async function generateConversationDecision(env,workspaceId,lead,businessInfo) {
   const messages=(await env.DB.prepare(
     "SELECT direction,body,created_at FROM messages WHERE workspace_id=? AND lead_id=? ORDER BY created_at DESC LIMIT 24"
   ).bind(workspaceId,lead.id).all()).results||[];
-  const model=env.OPENAI_MODEL||"gpt-5.6-luna";
   const prompt=[
     "Decide the best next action in this active WhatsApp sales conversation and, only when appropriate, write the reply.",
     "The newest inbound message is the customer's current message.",
