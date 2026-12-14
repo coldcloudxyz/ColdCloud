@@ -2257,7 +2257,9 @@ export default {
           }
           if(!["website","document","manual","video_transcript"].includes(kind)||!content)return json({ok:false,error:"No readable text found."},400);
           if(content.length>60000)return json({ok:false,error:"Source exceeds 60,000 characters."},413);
-          if(kind!=="website"&&body.url){try{const ref=new URL(String(body.url));if(!["http:","https:"].includes(ref.protocol))throw new Error();url=ref.toString().slice(0,1000);}catch{return json({ok:false,error:"Enter a valid HTTP or HTTPS reference URL."},400);}}\n          const id=uid(),stamp=now();await env.DB.prepare("INSERT INTO business_knowledge_sources (id,workspace_id,source_type,title,source_url,content_text,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)").bind(id,workspace.id,kind,title,url,content,stamp,stamp).run();
+          if(kind!=="website"&&body.url){try{const ref=new URL(String(body.url));if(!["http:","https:"].includes(ref.protocol))throw new Error();url=ref.toString().slice(0,1000);}catch{return json({ok:false,error:"Enter a valid HTTP or HTTPS reference URL."},400);}}
+          const id=uid(),stamp=now();await env.DB.prepare("INSERT INTO business_knowledge_sources (id,workspace_id,source_type,title,source_url,content_text,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)").bind(id,workspace.id,kind,title,url,content,stamp,stamp).run();
+          await syncBusinessKnowledgeChunks(env,workspace.id,id,content);
           return json({ok:true,id,title,characters:content.length});
         }
         if(path[2] && req.method==="GET"){
