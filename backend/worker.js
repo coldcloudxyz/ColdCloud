@@ -2360,6 +2360,7 @@ export default {
       }
 
       if (path[0] === "business" && path[1] === "quality" && req.method==="GET") {
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS business_knowledge_sources (id TEXT PRIMARY KEY,workspace_id TEXT NOT NULL,source_type TEXT NOT NULL,title TEXT NOT NULL,source_url TEXT DEFAULT '',content_text TEXT NOT NULL,created_at TEXT NOT NULL,updated_at TEXT NOT NULL)").run();
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS business_facts (id TEXT PRIMARY KEY,workspace_id TEXT NOT NULL,category TEXT NOT NULL,fact_key TEXT NOT NULL,fact_value TEXT NOT NULL,source TEXT NOT NULL DEFAULT 'manual',verified INTEGER NOT NULL DEFAULT 1,created_at TEXT NOT NULL,updated_at TEXT NOT NULL,UNIQUE(workspace_id,category,fact_key))").run();
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS business_source_reviews (id TEXT PRIMARY KEY,workspace_id TEXT NOT NULL,source_id TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'needs_review',reviewed_at TEXT,updated_at TEXT NOT NULL,UNIQUE(workspace_id,source_id))").run();
         const profile=await getBusinessInfoForWorkspace(env,workspace.id,authUser.sub);
