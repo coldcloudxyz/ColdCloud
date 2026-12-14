@@ -518,11 +518,18 @@ function parseLeadPlan(row) {
 
 // Central AI gateway: every ColdCloud AI feature uses the same provider,
 // model selection, timeout, and safe error boundary.
-function isColdCloudAIConfigured(env) {
-  const provider = String(env.AI_PROVIDER || "openai").toLowerCase();
-  return provider === "gemini"
+function getColdCloudAIConfig(env) {
+  const provider = String(env.AI_PROVIDER || "openai").trim().toLowerCase();
+  const model = String(env.AI_MODEL || (provider === "gemini" ? env.GEMINI_FLASH_MODEL : env.OPENAI_MODEL) || (provider === "gemini" ? "gemini-3.5-flash" : "gpt-5.6-luna")).trim();
+  const supported = provider === "gemini" || provider === "openai";
+  const configured = supported && (provider === "gemini"
     ? !!String(env.GEMINI_API_KEY || "").trim()
-    : !!String(env.OPENAI_API_KEY || "").trim();
+    : !!String(env.OPENAI_API_KEY || "").trim());
+  return { provider, model, supported, configured };
+}
+
+function isColdCloudAIConfigured(env) {
+  return getColdCloudAIConfig(env).configured;
 }
 
 function sanitizeGeminiSchema(schema) {
@@ -551,7 +558,8 @@ function normalizeGeminiResponse(data) {
 
 // Central AI gateway: provider selection, model routing, timeout and response normalization.
 async function callColdCloudAI(env, init = {}) {
-  const provider = String(env.AI_PROVIDER || "openai").toLowerCase();
+  const aiConfig = getColdCloudAIConfig(env);
+  const provider = aiConfig.provider;
   const isGemini = provider === "gemini";
   const apiKey = isGemini ? String(env.GEMINI_API_KEY || "").trim() : String(env.OPENAI_API_KEY || "").trim();
   if (!apiKey) {
@@ -565,9 +573,7 @@ async function callColdCloudAI(env, init = {}) {
 
   let payload = {};
   try { payload = JSON.parse(init.body || "{}"); } catch {}
-  const model = isGemini
-    ? (env.GEMINI_FLASH_MODEL || "gemini-3.5-flash")
-    : (env.OPENAI_MODEL || payload.model || "gpt-5.6-luna");
+  const model = aiConfig.model;
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 45000);
 
@@ -1909,7 +1915,8 @@ export default {
         return json({
           ok:true,
           ai:{
-            configured:isColdCloudAIConfigured(env),\n            provider:String(env.AI_PROVIDER||"openai").toLowerCase()==="gemini"?"Google Gemini API":"OpenAI Responses API",\n            model:String(env.AI_PROVIDER||"openai").toLowerCase()==="gemini"?(env.GEMINI_FLASH_MODEL||"gemini-3.5-flash"):(env.OPENAI_MODEL||"gpt-5.6-luna"),
+            configured:isColdCloudAIConfigured(env),\n            provider:String(env.AI_PROVIDER||"openai").toLowerCase()==="gemini"?"Google Gemini API":"OpenAI Responses API",\n            model:getColdCloudAIConfig(env).model,
+            modelEditableInBackend:true,
             productDirection:"sales",
             autonomy:"autonomous",
             centralGateway:true,
@@ -1949,7 +1956,7 @@ export default {
           return json({ ok:false, error:"Complete Business Information before generating follow-ups.", missing },400);
         }
 
-        const model = env.OPENAI_MODEL || "gpt-5.6-luna";
+        const model = getColdCloudAIConfig(env).model;
         const knowledge=await getBusinessKnowledge(env,workspace.id,[b.name,b.offer,b.description,b.target].join(" "));
         const prompt = [
           "Create five WhatsApp lead-recovery follow-up templates for this business.",
@@ -2120,7 +2127,7 @@ export default {
           method:"POST",
           headers:{"content-type":"application/json","authorization":"Bearer "+env.OPENAI_API_KEY},
           body:JSON.stringify({
-            model:env.OPENAI_MODEL||"gpt-5.6-luna",
+            model:getColdCloudAIConfig(env).model,
             input:[
               {
                 role:"system",
@@ -2137,7 +2144,7 @@ export default {
         const reply=String(aiJson.output_text||"").trim() ||
           String((aiJson.output||[]).flatMap(x=>x.content||[]).find(x=>x.type==="output_text")?.text||"").trim();
         if(!reply) return json({ok:false,error:"AI returned an empty reply."},502);
-        return json({ok:true,model:String(env.AI_PROVIDER||"openai").toLowerCase()==="gemini"?(env.GEMINI_FLASH_MODEL||"gemini-3.5-flash"):(env.OPENAI_MODEL||"gpt-5.6-luna"),reply});
+        return json({ok:true,model:getColdCloudAIConfig(env).model,reply});
       }
 
       if (path[0] === "templates" && req.method === "GET") {
