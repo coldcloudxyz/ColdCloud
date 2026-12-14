@@ -539,8 +539,18 @@ function sanitizeGeminiSchema(schema) {
   const clean = {};
   for (const [key, value] of Object.entries(schema)) {
     if (!allowed.has(key)) continue;
-    if (key === "type" && typeof value === "string") clean[key] = value.toUpperCase();
-    else clean[key] = sanitizeGeminiSchema(value);
+    if (key === "type" && typeof value === "string") {
+      clean[key] = value.toUpperCase();
+    } else if (key === "properties" && value && typeof value === "object") {
+      clean.properties = Object.fromEntries(
+        Object.entries(value).map(([name, propertySchema]) => [
+          name,
+          sanitizeGeminiSchema(propertySchema)
+        ])
+      );
+    } else {
+      clean[key] = sanitizeGeminiSchema(value);
+    }
   }
   return clean;
 }
@@ -602,19 +612,29 @@ async function callColdCloudAI(env, init = {}) {
       const geminiPayload = { contents, generationConfig };
       if (systemParts.length) geminiPayload.systemInstruction = { parts: [{ text: systemParts.join("\n\n") }] };
 
-      const response = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey),
-        {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify(geminiPayload),
-          signal: controller.signal
+      let response;
+      let data = {};
+      for (let attempt = 0; attempt < 3; attempt++) {
+        response = await fetch(
+          "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey),
+          {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify(geminiPayload),
+            signal: controller.signal
+          }
+        );
+        data = await response.json().catch(() => ({}));
+        if (response.ok) break;
+
+        const retryable = [429, 500, 502, 503, 504].includes(response.status);
+        if (!retryable) {
+          throw new Error(data?.error?.message || "Gemini provider request failed.");
         }
-      );
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        const message = data?.error?.message || "Gemini provider request failed.";
-        throw new Error(message);
+        if (attempt === 2) {
+          throw new Error("AI is temporarily busy. Please try again shortly.");
+        }
+        await new Promise(resolve => setTimeout(resolve, 800 * (attempt + 1)));
       }
       return new Response(JSON.stringify(normalizeGeminiResponse(data)), {
         status: 200,
