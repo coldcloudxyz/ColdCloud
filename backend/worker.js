@@ -1776,7 +1776,7 @@ export default {
             name:b.name,type:b.type,description:b.description,offer:b.offer,target:b.target,
             market:b.market,problem:b.problem,difference:b.difference,goal:b.goal,
             tone:b.tone,rules:b.rules,extra:b.extra || ""
-          })
+          }),
           "APPROVED BUSINESS KNOWLEDGE:", JSON.stringify(knowledge.map(x=>({title:x.title,type:x.source_type,content:x.content_text.slice(0,12000)})))
         ].join("\n");
 
