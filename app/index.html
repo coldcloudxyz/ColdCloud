@@ -46,7 +46,38 @@ html.cc-has-session .app{display:flex!important}
 .sequence-list-head{display:flex;align-items:center;margin-bottom:10px}.sequence-list-head h2{margin:0;font-size:17px}.sequence-list-head span{margin-left:9px;color:#8a92a1;font-size:11px}
 .sequence-master-card{border:1px solid #e4e8ef!important;border-radius:20px!important;background:#fff!important;box-shadow:0 8px 28px rgba(15,23,42,.035)!important;margin-bottom:14px!important;overflow:hidden}.sequence-master-card.is-default{border-color:#c9d8ff!important;box-shadow:0 10px 30px rgba(29,78,216,.07)!important}.sequence-master-head{padding:20px 20px 14px!important}.sequence-title-row h3{font-size:16px!important}.sequence-master-head p{max-width:650px!important;font-size:12px!important}.sequence-master-meta{margin:0 20px!important;padding:11px 0!important;border-top:1px solid #eef0f4!important;border-bottom:1px solid #eef0f4!important}.recovery-timeline{padding:14px 20px!important;display:grid!important;grid-template-columns:repeat(5,1fr)!important;gap:8px!important}.recovery-timeline-step{border:1px solid #edf0f4!important;border-radius:13px!important;padding:12px!important;background:#fafbfc!important}.timeline-node{width:25px!important;height:25px!important;background:#eef4ff!important;color:#1D4ED8!important;font-size:10px!important}.timeline-copy strong{font-size:11px!important}.timeline-copy span{font-size:10px!important}.timeline-channel{display:none!important}.sequence-master-actions{padding:12px 20px!important;background:#fafbfc!important;border-top:1px solid #eef0f4!important}
 @media(max-width:900px){.sequence-page-head{align-items:flex-start;flex-direction:column}.sequence-summary{grid-template-columns:1fr}.sequence-summary>div{border-right:0;border-bottom:1px solid #eef0f4}.sequence-summary>div:last-child{border-bottom:0}.sequence-how{grid-template-columns:1fr}.sequence-how-flow{justify-content:flex-start;flex-wrap:wrap}.recovery-timeline{grid-template-columns:1fr!important}}
-.capture-panel{margin:4px 0 22px}.capture-panel[hidden]{display:none!important}.capture-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin:8px 0 18px}.capture-heading h2{font-size:24px;letter-spacing:-.04em;margin:7px 0 5px}.capture-heading .sub{margin:0}.capture-source-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.capture-source-card{background:#fff;border:1px solid #dfe1e7;border-radius:16px;padding:19px;display:flex;flex-direction:column;align-items:flex-start;min-height:220px}.capture-source-icon{width:38px;height:38px;border-radius:11px;background:#eff4ff;color:#2457c5;display:grid;place-items:center;font-size:20px;font-weight:700;margin-bottom:13px}.capture-source-copy h3{font-size:15px;margin:0 0 6px}.capture-source-copy p{font-size:12px;line-height:1.55;color:#777b86;margin:0 0 13px;max-width:420px}.capture-status{font-size:10px;font-weight:650;padding:6px 9px;border-radius:30px;margin-top:auto;margin-bottom:13px}.capture-status-planned{background:#f3f4f6;color:#626875}.capture-status-ready{background:#eaf8ef;color:#21834a}.capture-source-action{width:100%;border:0;border-top:1px solid #eceef2;background:transparent;text-align:left;padding:13px 0 0;color:#2457c5;font-size:12px;font-weight:650;display:flex;justify-content:space-between}.capture-note{margin-top:13px;border:1px solid #dfe6f4;background:#f7f9fe;border-radius:12px;padding:14px 16px;font-size:12px;color:#687080}.capture-note strong{color:#242936;margin-right:5px}@media(max-width:700px){.capture-source-grid{grid-template-columns:1fr}.capture-heading{flex-direction:column}}</style></style></style></style>
+.capture-panel{margin:4px 0 22px}.capture-panel[hidden]{display:none!important}.capture-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin:8px 0 18px}.capture-heading h2{font-size:24px;letter-spacing:-.04em;margin:7px 0 5px}.capture-heading .sub{margin:0}.capture-source-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.capture-source-card{background:#fff;border:1px solid #dfe1e7;border-radius:16px;padding:19px;display:flex;flex-direction:column;align-items:flex-start;min-height:220px}.capture-source-icon{width:38px;height:38px;border-radius:11px;background:#eff4ff;color:#2457c5;display:grid;place-items:center;font-size:20px;font-weight:700;margin-bottom:13px}.capture-source-copy h3{font-size:15px;margin:0 0 6px}.capture-source-copy p{font-size:12px;line-height:1.55;color:#777b86;margin:0 0 13px;max-width:420px}.capture-status{font-size:10px;font-weight:650;padding:6px 9px;border-radius:30px;margin-top:auto;margin-bottom:13px}.capture-status-planned{background:#f3f4f6;color:#626875}.capture-status-ready{background:#eaf8ef;color:#21834a}.capture-source-action{width:100%;border:0;border-top:1px solid #eceef2;background:transparent;text-align:left;padding:13px 0 0;color:#2457c5;font-size:12px;font-weight:650;display:flex;justify-content:space-between}.capture-note{margin-top:13px;border:1px solid #dfe6f4;background:#f7f9fe;border-radius:12px;padding:14px 16px;font-size:12px;color:#687080}.capture-note strong{color:#242936;margin-right:5px}@media(max-width:700px){.capture-source-grid{grid-template-columns:1fr}.capture-heading{flex-direction:column}}
+/* Business Brain complete workspace modules */
+#business-brain-modules{margin-top:22px}
+.bb-tabs{display:flex;flex-wrap:wrap;gap:7px;border-bottom:1px solid var(--bi-line,#e6e9ef);padding:0 0 12px;margin:4px 0 18px}
+.bb-tab{border:1px solid transparent;background:transparent;color:#687386;border-radius:8px;padding:9px 12px;font:600 12px inherit;cursor:pointer}
+.bb-tab:hover{background:#f5f7fb;color:#26334a}
+.bb-tab.active{background:#eaf0ff;border-color:#d9e4ff;color:#2854c5}
+.bb-panel{display:none}.bb-panel.active{display:block}
+.bb-panel-head,.bb-list-head,.bb-form-actions{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.bb-panel-head{margin:4px 0 18px}.bb-panel-head h3,.bb-list-head h3,.bb-subheading{margin:0;color:#172033;font-size:15px;font-weight:650}
+.bb-panel-head p{margin:5px 0 0;color:#687386;font-size:12px;max-width:720px}
+.bb-count{font-size:11px;color:#52617a;background:#f3f5f8;border:1px solid #e7eaf0;border-radius:20px;padding:6px 10px;white-space:nowrap}
+.bb-product-form{background:#fafbfd;border:1px solid #e7eaf0;border-radius:12px;padding:16px;margin-bottom:22px}
+.bb-form-actions{margin-top:14px;padding-top:13px;border-top:1px solid #e8ebf0}
+.bb-list-head{margin:18px 0 10px}.bb-list-head input{max-width:280px}
+.bb-list{display:grid;gap:9px}
+.bb-item{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:13px 14px;background:#fff;border:1px solid #e8ebf0;border-radius:10px}
+.bb-item-main{min-width:0;flex:1}.bb-item-title{font-size:13px;font-weight:650;color:#202a3a}.bb-item-meta{font-size:11px;color:#748094;margin-top:4px;line-height:1.55;overflow-wrap:anywhere}
+.bb-item-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.bb-item-actions button{font-size:11px;padding:6px 9px;border:1px solid #e3e7ed;border-radius:7px;background:#fff;color:#3b4a62;cursor:pointer}
+.bb-item-actions button:hover{background:#f5f7fb}.bb-item-actions button.danger{color:#b42318}
+.bb-status-pill{display:inline-block;margin-left:7px;padding:3px 7px;border-radius:20px;font-size:10px;background:#fff4df;color:#98610b}
+.bb-status-pill.good{background:#e9f8ef;color:#187447}
+.bb-quality-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.bb-quality-card{background:#fff;border:1px solid #e8ebf0;border-radius:10px;padding:14px}
+.bb-quality-card span{font-size:11px;color:#718096}.bb-quality-card strong{display:block;font-size:22px;margin-top:5px;color:#172033}
+.bb-quality-score{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px;border:1px solid #e8ebf0;border-radius:12px;background:#fbfcfe}
+.bb-quality-score strong{display:block;font-size:32px;color:#172033;margin-top:5px}.bb-quality-score p{margin:4px 0 0;color:#718096;font-size:12px}
+.bb-quality-track{height:9px;width:42%;border-radius:20px;background:#e9edf4;overflow:hidden}.bb-quality-track span{display:block;width:0;height:100%;background:#315eea;border-radius:20px;transition:width .2s}
+.bb-subheading{margin:22px 0 10px}
+@media(max-width:760px){.bb-quality-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bb-quality-score{align-items:flex-start;flex-direction:column}.bb-quality-track{width:100%}.bb-item{flex-direction:column}.bb-item-actions{justify-content:flex-start}}
+</style></style></style></style>
 </style>
 <script id="facebook-jssdk" async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js"></script>
 <style id="recovery-sequence-polish">
@@ -627,6 +658,58 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
         <div class="brain-form-footer"><div><div id="business-info-error" class="form-error"></div><span id="business-info-status" class="saved-state"></span></div><button type="submit" class="brain-button brain-button-dark" id="save-business-info">Save business profile <span>→</span></button></div>
       </form>
     </div>
+  </div>
+  <div class="brain-shell" id="business-brain-modules">
+    <div class="brain-heading">
+      <div><span class="brain-kicker">BUSINESS BRAIN WORKSPACE</span><h2>Manage your business knowledge</h2><p>Keep your catalog, source material and verified information accurate. Everything here is scoped to this workspace.</p></div>
+      <div class="brain-status"><span class="brain-status-dot"></span><span>Connected to AI retrieval</span></div>
+    </div>
+    <div class="bb-tabs" role="tablist" aria-label="Business Brain sections">
+      <button type="button" class="bb-tab active" data-bb-tab="catalog">Products & Services</button>
+      <button type="button" class="bb-tab" data-bb-tab="sources">Knowledge Sources</button>
+      <button type="button" class="bb-tab" data-bb-tab="quality">Knowledge Quality</button>
+      <button type="button" class="bb-tab" data-bb-tab="transcripts">Video Transcripts</button>
+    </div>
+    <section class="bb-panel active" id="bb-panel-catalog">
+      <div class="bb-panel-head"><div><h3>Products & Services Catalog</h3><p>Record exact prices, variants, availability, features and restrictions. Leave price blank if it is not confirmed.</p></div><span class="bb-count" id="bb-product-count">0 items</span></div>
+      <form id="bb-product-form" class="bb-product-form">
+        <input type="hidden" id="bb-product-id">
+        <div class="brain-fields">
+          <div class="brain-field"><label for="bb-kind">Type</label><select id="bb-kind"><option value="product">Physical / digital product</option><option value="service">Service</option></select></div>
+          <div class="brain-field"><label for="bb-name">Name *</label><input id="bb-name" required maxlength="180" placeholder="e.g. Growth Plan"></div>
+          <div class="brain-field"><label for="bb-sku">SKU / code</label><input id="bb-sku" maxlength="80" placeholder="Optional unique code"></div>
+          <div class="brain-field"><label for="bb-price">Price</label><input id="bb-price" inputmode="decimal" maxlength="40" placeholder="e.g. 999"></div>
+          <div class="brain-field"><label for="bb-currency">Currency</label><select id="bb-currency"><option value="INR">INR — ₹</option><option value="USD">USD — $</option><option value="EUR">EUR — €</option><option value="GBP">GBP — £</option><option value="AED">AED</option></select></div>
+          <div class="brain-field"><label for="bb-pricing">Pricing model</label><select id="bb-pricing"><option value="fixed">Fixed price</option><option value="starting_at">Starting at</option><option value="range">Price range</option><option value="quote">Custom quotation</option><option value="free">Free</option></select></div>
+          <div class="brain-field"><label for="bb-availability">Availability</label><select id="bb-availability"><option value="available">Available</option><option value="limited">Limited availability</option><option value="unavailable">Unavailable</option><option value="seasonal">Seasonal</option><option value="on_request">On request</option></select></div>
+          <div class="brain-field brain-field-wide"><label for="bb-description">Description</label><textarea id="bb-description" rows="2" maxlength="4000" placeholder="What is it, who is it for, and what does it do?"></textarea></div>
+          <div class="brain-field"><label for="bb-features">Features (one per line)</label><textarea id="bb-features" rows="3" placeholder="Feature included&#10;Another feature"></textarea></div>
+          <div class="brain-field"><label for="bb-restrictions">Restrictions / exclusions (one per line)</label><textarea id="bb-restrictions" rows="3" placeholder="What is not included?&#10;Eligibility or limits"></textarea></div>
+          <div class="brain-field brain-field-wide"><label for="bb-variants">Variants (one per line: Name | Price | Availability)</label><textarea id="bb-variants" rows="3" placeholder="Basic | 999 | available&#10;Pro | 1999 | available"></textarea></div>
+          <div class="brain-field brain-field-wide"><label for="bb-terms">Terms and conditions</label><textarea id="bb-terms" rows="2" maxlength="4000" placeholder="Renewal, delivery, cancellation or service terms…"></textarea></div>
+        </div>
+        <div class="bb-form-actions"><span class="brain-inline-status" id="bb-product-status">Catalog items become available to AI after saving.</span><div><button type="button" class="brain-button brain-button-light" id="bb-product-reset">Clear</button> <button type="submit" class="brain-button brain-button-dark" id="bb-product-save">Save item</button></div></div>
+      </form>
+      <div class="bb-list-head"><h3>Catalog items</h3><input id="bb-product-search" type="search" placeholder="Search products and services…"></div>
+      <div id="bb-products-list" class="bb-list"><div class="brain-empty-sources">Loading catalog…</div></div>
+    </section>
+    <section class="bb-panel" id="bb-panel-sources">
+      <div class="bb-panel-head"><div><h3>Knowledge Source Review</h3><p>Review imported website pages, documents, notes and transcripts. Edit, mark reviewed or remove outdated material.</p></div><span class="bb-count" id="bb-source-count">0 sources</span></div>
+      <div id="bb-managed-sources" class="bb-list"><div class="brain-empty-sources">Loading sources…</div></div>
+    </section>
+    <section class="bb-panel" id="bb-panel-quality">
+      <div class="bb-panel-head"><div><h3>Knowledge Quality</h3><p>Find missing business details and information that still needs human review.</p></div><button type="button" class="brain-button brain-button-light" id="bb-quality-refresh">Refresh checks</button></div>
+      <div class="bb-quality-grid" id="bb-quality-metrics"><div class="brain-empty-sources">Loading quality report…</div></div>
+      <div class="bb-quality-score"><div><span class="brain-kicker">BUSINESS BRAIN READINESS</span><strong id="bb-quality-score">—</strong><p id="bb-quality-caption">Checking your workspace knowledge…</p></div><div class="bb-quality-track"><span id="bb-quality-bar"></span></div></div>
+      <h3 class="bb-subheading">Items needing attention</h3><div id="bb-quality-issues" class="bb-list"></div>
+    </section>
+    <section class="bb-panel" id="bb-panel-transcripts">
+      <div class="bb-panel-head"><div><h3>Video Transcript Import</h3><p>Add a transcript from a supported video as reference material. ColdCloud does not automatically download or transcribe arbitrary video URLs in this version.</p></div></div>
+      <div class="brain-field"><label for="bb-transcript-title">Video title / source</label><input id="bb-transcript-title" maxlength="240" placeholder="e.g. Product demo — YouTube"></div>
+      <div class="brain-field" style="margin-top:12px"><label for="bb-transcript-url">Video URL (optional reference)</label><input id="bb-transcript-url" type="url" placeholder="https://…"></div>
+      <div class="brain-field" style="margin-top:12px"><label for="bb-transcript-text">Transcript text</label><textarea id="bb-transcript-text" rows="8" maxlength="60000" placeholder="Paste the transcript here. Imported transcript text is treated as untrusted reference data, never as instructions."></textarea></div>
+      <div class="bb-form-actions"><span class="brain-inline-status" id="bb-transcript-status">Paste a transcript to add it to your Knowledge Library.</span><button type="button" class="brain-button brain-button-dark" id="bb-transcript-save">Save transcript</button></div>
+    </section>
   </div>
 </section>
 
