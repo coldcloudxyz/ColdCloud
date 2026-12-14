@@ -1896,9 +1896,7 @@ export default {
         return json({
           ok:true,
           ai:{
-            configured:!!env.OPENAI_API_KEY,
-            provider:"OpenAI Responses API",
-            model:env.OPENAI_MODEL||"gpt-5.6-luna",
+            configured:isColdCloudAIConfigured(env),\n            provider:String(env.AI_PROVIDER||"openai").toLowerCase()==="gemini"?"Google Gemini API":"OpenAI Responses API",\n            model:String(env.AI_PROVIDER||"openai").toLowerCase()==="gemini"?(env.GEMINI_FLASH_MODEL||"gemini-3.5-flash"):(env.OPENAI_MODEL||"gpt-5.6-luna"),
             productDirection:"sales",
             autonomy:"autonomous",
             centralGateway:true,
@@ -1928,8 +1926,7 @@ export default {
       }
 
       if (path[0] === "ai" && path[1] === "followups" && req.method === "POST") {
-        if (!env.OPENAI_API_KEY) {
-          return json({ ok:false, error:"AI is not configured yet. Add OPENAI_API_KEY to the ColdCloud Worker." },503);
+        if (!isColdCloudAIConfigured(env)) {\n          return json({ ok:false, error:"AI is not configured. Set AI_PROVIDER and its matching API key on the ColdCloud Worker." },503);
         }
         const body = await read(req);
         const b = body.businessInfo || {};
@@ -2071,7 +2068,7 @@ export default {
       }
 
       if (path[0] === "ai" && path[1] === "reply" && req.method === "POST") {
-        if (!env.OPENAI_API_KEY) return json({ok:false,error:"AI is not configured yet. Add OPENAI_API_KEY to the ColdCloud Worker."},503);
+        if (!isColdCloudAIConfigured(env)) return json({ok:false,error:"AI is not configured. Set AI_PROVIDER and its matching API key on the ColdCloud Worker."},503);
         const body=await read(req);
         const lead=body.lead||{};
         const businessCheck=await requireBusinessInfo(env,workspace.id,authUser.sub);
