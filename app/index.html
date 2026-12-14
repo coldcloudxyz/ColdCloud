@@ -615,6 +615,14 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
           <textarea id="bi-knowledge-text" rows="3" placeholder="Add prices, FAQs, delivery details, return policy, offers or anything else…"></textarea>
           <div class="brain-knowledge-actions"><span id="bi-knowledge-status" class="brain-inline-status">Your sources stay in this workspace.</span><button type="button" class="brain-button brain-button-light" id="bi-save-knowledge">+ Add notes</button></div>
           <div id="bi-knowledge-sources" class="brain-source-list"></div>
+          <div class="brain-knowledge-heading" style="margin-top:18px"><div><h3>Verified business facts</h3><p>Store exact details the AI must rely on, such as prices, policies and availability.</p></div></div>
+          <div class="brain-fields" style="margin-top:12px">
+            <div class="brain-field"><label for="bi-fact-category">Category</label><select id="bi-fact-category"><option value="product">Product / service</option><option value="pricing">Pricing</option><option value="policy">Policy</option><option value="operations">Operations</option><option value="sales">Sales</option><option value="general">General</option></select></div>
+            <div class="brain-field"><label for="bi-fact-key">Fact name</label><input id="bi-fact-key" maxlength="120" placeholder="e.g. Standard delivery time"></div>
+            <div class="brain-field brain-field-wide"><label for="bi-fact-value">Exact answer / value</label><textarea id="bi-fact-value" rows="2" maxlength="4000" placeholder="e.g. Orders are normally delivered within 3–5 working days."></textarea></div>
+          </div>
+          <div class="brain-knowledge-actions"><span id="bi-facts-status" class="brain-inline-status">Manually confirmed facts are saved to this workspace.</span><button type="button" class="brain-button brain-button-light" id="bi-save-fact">+ Save verified fact</button></div>
+          <div id="bi-facts-list" class="brain-source-list"></div>
         </div>
         <div class="brain-form-footer"><div><div id="business-info-error" class="form-error"></div><span id="business-info-status" class="saved-state"></span></div><button type="submit" class="brain-button brain-button-dark" id="save-business-info">Save business profile <span>→</span></button></div>
       </form>
@@ -1888,6 +1896,31 @@ async function addBusinessKnowledge(payload,feedbackId="bi-knowledge-status"){
  if(status){status.className="brain-import-feedback success";status.textContent=loaded?"✓ Saved to this workspace · "+(r.characters||"")+(r.characters?" characters":""):"Saved, but the source list could not refresh.";}
  return true;
 }
+async function loadBusinessFacts(){
+ const box=document.getElementById("bi-facts-list");if(!box)return false;
+ const r=await apiRequest("/api/business/facts");
+ if(!r?.ok){box.innerHTML='<div class="brain-import-feedback error">Could not load verified facts: '+esc(apiLastError||"Please try again.")+'</div>';return false;}
+ const facts=r.facts||[];
+ box.innerHTML=facts.length?facts.map(x=>'<div class="setting-row brain-source-item"><div class="brain-source-main"><span class="brain-source-check">✓</span><div><div class="setting-label">'+esc(x.fact_key)+'</div><div class="setting-help">'+esc(String(x.category||"general").toUpperCase())+' · '+esc(x.fact_value)+'</div></div></div><span class="brain-source-saved">Verified</span></div>').join(""):'<div class="brain-empty-sources">No verified facts yet. Add exact prices, policies, product details and operating rules.</div>';
+ return true;
+}
+document.getElementById("bi-save-fact")?.addEventListener("click",async()=>{
+ const category=document.getElementById("bi-fact-category")?.value||"general";
+ const key=document.getElementById("bi-fact-key")?.value.trim()||"";
+ const value=document.getElementById("bi-fact-value")?.value.trim()||"";
+ const status=document.getElementById("bi-facts-status"),button=document.getElementById("bi-save-fact");
+ if(!key||!value){if(status)status.textContent="Enter both a fact name and its exact value.";return;}
+ button.disabled=true;if(status)status.textContent="Saving verified fact…";
+ try{
+  const r=await apiRequest("/api/business/facts",{method:"POST",body:JSON.stringify({category,key,value})});
+  if(!r?.ok){if(status)status.textContent="Not saved · "+(apiLastError||r?.error||"Unknown error");return;}
+  document.getElementById("bi-fact-key").value="";
+  document.getElementById("bi-fact-value").value="";
+  await loadBusinessFacts();
+  if(status)status.textContent="✓ Verified fact saved to this workspace and available to AI.";
+ }catch(err){if(status)status.textContent="Not saved · "+(err?.message||"Unexpected error");}
+ finally{button.disabled=false;}
+});
 const websiteButton=document.getElementById("bi-import-website");
 websiteButton?.addEventListener("click",async()=>{
  const input=document.getElementById("bi-website-url"),feedback=document.getElementById("bi-website-status");
@@ -1961,6 +1994,7 @@ function updateBusinessProgress(){
 }
 function renderBusinessInfo(){
  loadBusinessKnowledge();
+ loadBusinessFacts();
  const b=state.businessInfo||{};
  BUSINESS_PROFILE_FIELDS.concat(["extra"]).forEach(k=>{const el=document.getElementById("bi-"+k);if(el)el.value=b[k]||""});
  updateBusinessProgress();
