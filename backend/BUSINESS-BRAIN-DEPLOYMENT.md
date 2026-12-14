@@ -7,11 +7,11 @@ This feature adds workspace-scoped catalog records, reviewed-source metadata and
 Run these commands from the `backend` directory after this branch is merged into `main`:
 
 ```powershell
-npx wrangler d1 migrations apply coldcloud --remote
+npx wrangler d1 execute coldcloud --remote --file=migrations/2026-12-14-business-brain-complete.sql
 npx wrangler deploy --keep-vars
 ```
 
-The migration must be applied before deploying the Worker because the new API routes use `business_products`, `business_source_reviews` and `business_knowledge_chunks`.
+Use this one idempotent migration file directly. Do not run the entire historical migrations folder against a database initialized from `schema.sql`, because some older migrations repeat columns already present in that baseline. The migration must be applied before deploying the Worker because the new API routes use `business_products`, `business_source_reviews` and `business_knowledge_chunks`.
 
 Then deploy the frontend Worker from the repository root:
 
