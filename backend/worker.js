@@ -455,7 +455,7 @@ async function getBusinessKnowledge(env,workspaceId,query=""){
   if(!(await tableExists(env,"business_knowledge_sources")))return [];
   let rows=[];
   if(await tableExists(env,"business_knowledge_chunks")){
-    rows=(await env.DB.prepare("SELECT s.title,s.source_type,c.content_text,s.created_at FROM business_knowledge_chunks c JOIN business_knowledge_sources s ON s.id=c.source_id AND s.workspace_id=c.workspace_id WHERE c.workspace_id=? ORDER BY s.created_at DESC,c.chunk_index LIMIT 250").bind(workspaceId).all()).results||[];
+    rows=(await env.DB.prepare("SELECT s.title,s.source_type,COALESCE(c.content_text,s.content_text) AS content_text,s.created_at FROM business_knowledge_sources s LEFT JOIN business_knowledge_chunks c ON c.source_id=s.id AND c.workspace_id=s.workspace_id WHERE s.workspace_id=? AND (c.id IS NOT NULL OR NOT EXISTS (SELECT 1 FROM business_knowledge_chunks z WHERE z.source_id=s.id AND z.workspace_id=s.workspace_id)) ORDER BY s.created_at DESC,c.chunk_index LIMIT 250").bind(workspaceId).all()).results||[];
   }else{
     rows=(await env.DB.prepare("SELECT title,source_type,content_text,created_at FROM business_knowledge_sources WHERE workspace_id=? ORDER BY created_at DESC LIMIT 50").bind(workspaceId).all()).results||[];
   }
@@ -2353,6 +2353,8 @@ export default {
       }
 
       if (path[0] === "business" && path[1] === "quality" && req.method==="GET") {
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS business_facts (id TEXT PRIMARY KEY,workspace_id TEXT NOT NULL,category TEXT NOT NULL,fact_key TEXT NOT NULL,fact_value TEXT NOT NULL,source TEXT NOT NULL DEFAULT 'manual',verified INTEGER NOT NULL DEFAULT 1,created_at TEXT NOT NULL,updated_at TEXT NOT NULL,UNIQUE(workspace_id,category,fact_key))").run();
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS business_source_reviews (id TEXT PRIMARY KEY,workspace_id TEXT NOT NULL,source_id TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'needs_review',reviewed_at TEXT,updated_at TEXT NOT NULL,UNIQUE(workspace_id,source_id))").run();
         const profile=await getBusinessInfoForWorkspace(env,workspace.id,authUser.sub);
         const missing=missingBusinessFields(profile);
         const products=(await env.DB.prepare("SELECT id,name,kind,description,price_amount,availability,active FROM business_products WHERE workspace_id=?").bind(workspace.id).all()).results||[];
