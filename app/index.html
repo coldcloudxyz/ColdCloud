@@ -446,6 +446,14 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 #business-info .brain-form-footer{align-items:stretch!important;flex-direction:column!important}
 }
 </style>
+
+<style id="business-brain-live-progress">
+#business-info .setup-progress{height:6px;overflow:hidden;background:#edf0f4;border-radius:99px}
+#business-info #business-progress-bar{display:block;height:100%;width:0;background:#315eea;border-radius:99px;transition:width .22s ease}
+#business-info #business-progress-text{font-variant-numeric:tabular-nums}
+#business-info #business-progress-note{transition:color .15s}
+#business-info .business-nav em{font-variant-numeric:tabular-nums}
+</style>
 </head>
 <body>
 
@@ -1881,21 +1889,33 @@ document.getElementById("bi-upload-documents")?.addEventListener("click",async()
  }input.value="";
 });
 
+const BUSINESS_PROFILE_FIELDS=["name","type","description","offer","target","market","problem","difference","goal","tone","rules"];
+function updateBusinessProgress(){
+ const filled=BUSINESS_PROFILE_FIELDS.filter(k=>String(document.getElementById("bi-"+k)?.value||"").trim()).length;
+ const total=BUSINESS_PROFILE_FIELDS.length,percent=Math.round((filled/total)*100),complete=filled===total;
+ const bar=document.getElementById("business-progress-bar");
+ if(bar){bar.style.width=percent+"%";bar.setAttribute("role","progressbar");bar.setAttribute("aria-valuemin","0");bar.setAttribute("aria-valuemax","100");bar.setAttribute("aria-valuenow",String(percent));}
+ const pct=document.getElementById("business-progress-text");if(pct)pct.textContent=percent+"%";
+ const note=document.getElementById("business-progress-note");
+ if(note)note.textContent=complete?"All business essentials complete. Your AI context is ready.":filled+" of "+total+" essentials completed · "+(total-filled)+" remaining";
+ const nav=document.querySelector(".business-nav"),navStatus=document.getElementById("business-nav-status");
+ if(nav)nav.classList.toggle("complete",complete);
+ if(navStatus){navStatus.textContent=complete?"Ready":percent+"%";}
+ const status=document.getElementById("business-info-status");
+ if(status&&!complete)status.textContent=filled?"Draft progress · "+filled+"/"+total+" essentials":"Add your business essentials to get started";
+ return {filled,total,percent,complete};
+}
 function renderBusinessInfo(){
  loadBusinessKnowledge();
  const b=state.businessInfo||{};
- const required=["name","type","description","offer","target","market","problem","difference","goal","tone","rules"];
- const filled=required.filter(k=>String(b[k]||"").trim()).length;
- const percent=Math.round((filled/required.length)*100);
- required.concat(["extra"]).forEach(k=>{const el=document.getElementById("bi-"+k);if(el)el.value=b[k]||""});
- const status=document.getElementById("business-info-status");
- if(status)status.textContent=businessInfoComplete()?"✓ Business information saved":"Complete the required fields to unlock your workspace";
- const bar=document.getElementById("business-progress-bar");if(bar)bar.style.width=percent+"%";
- const pct=document.getElementById("business-progress-text");if(pct)pct.textContent=percent+"%";
- const note=document.getElementById("business-progress-note");if(note)note.textContent=businessInfoComplete()?"Your AI context is ready. ColdCloud is unlocked.":(required.length-filled)+" required "+((required.length-filled)===1?"field":"fields")+" remaining";
- const nav=document.querySelector(".business-nav");const navStatus=document.getElementById("business-nav-status");
- if(nav)nav.classList.toggle("complete",businessInfoComplete());
- if(navStatus){navStatus.textContent=businessInfoComplete()?"Ready":"Required";}
+ BUSINESS_PROFILE_FIELDS.concat(["extra"]).forEach(k=>{const el=document.getElementById("bi-"+k);if(el)el.value=b[k]||""});
+ updateBusinessProgress();
+ const form=document.getElementById("business-info-form");
+ if(form&&!form.dataset.progressBound){
+  form.dataset.progressBound="true";
+  form.addEventListener("input",updateBusinessProgress);
+  form.addEventListener("change",updateBusinessProgress);
+ }
 }
 async function loadBusinessInfo(){
  const local={...(state.businessInfo||{})};
