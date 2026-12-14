@@ -433,9 +433,32 @@ async function getBusinessInfoForWorkspace(env, workspaceId, userId) {
     .bind(ownerCol === "workspace_id" ? workspaceId : userId).first() || {};
 }
 
+function parseJsonArray(value){try{const parsed=JSON.parse(value||"[]");return Array.isArray(parsed)?parsed:[]}catch{return[]}}
+function cleanStringArray(value){return Array.isArray(value)?value.map(item=>String(item||"").trim().slice(0,500)).filter(Boolean).slice(0,40):[]}
+function cleanVariants(value){return Array.isArray(value)?value.slice(0,40).map(item=>({name:String(item?.name||"").trim().slice(0,120),sku:String(item?.sku||"").trim().slice(0,80),priceAmount:String(item?.priceAmount??"").trim().slice(0,40),availability:String(item?.availability||"available").slice(0,30),attributes:cleanStringArray(item?.attributes)})).filter(item=>item.name):[]}
+
+async function syncBusinessKnowledgeChunks(env,workspaceId,sourceId,content){
+  await env.DB.prepare("DELETE FROM business_knowledge_chunks WHERE workspace_id=? AND source_id=?").bind(workspaceId,sourceId).run();
+  const text=String(content||"").trim();if(!text)return;
+  const paragraphs=text.split(/\n+/).map(x=>x.trim()).filter(Boolean);
+  const chunks=[];let current="";
+  for(const paragraph of paragraphs){
+    if(paragraph.length>1800){if(current){chunks.push(current);current="";}for(let offset=0;offset<paragraph.length;offset+=1500)chunks.push(paragraph.slice(Math.max(0,offset-120),offset+1500));continue;}
+    if(current&&current.length+paragraph.length+1>1800){chunks.push(current);current=paragraph;}else current+=(current?"\n":"")+paragraph;
+  }
+  if(current)chunks.push(current);
+  const stamp=now();
+  for(let index=0;index<chunks.length;index++)await env.DB.prepare("INSERT INTO business_knowledge_chunks (id,workspace_id,source_id,chunk_index,content_text,created_at) VALUES (?,?,?,?,?,?)").bind(uid(),workspaceId,sourceId,index,chunks[index],stamp).run();
+}
+
 async function getBusinessKnowledge(env,workspaceId,query=""){
   if(!(await tableExists(env,"business_knowledge_sources")))return [];
-  const rows=(await env.DB.prepare("SELECT title,source_type,content_text,created_at FROM business_knowledge_sources WHERE workspace_id=? ORDER BY created_at DESC LIMIT 50").bind(workspaceId).all()).results||[];
+  let rows=[];
+  if(await tableExists(env,"business_knowledge_chunks")){
+    rows=(await env.DB.prepare("SELECT s.title,s.source_type,c.content_text,s.created_at FROM business_knowledge_chunks c JOIN business_knowledge_sources s ON s.id=c.source_id AND s.workspace_id=c.workspace_id WHERE c.workspace_id=? ORDER BY s.created_at DESC,c.chunk_index LIMIT 250").bind(workspaceId).all()).results||[];
+  }else{
+    rows=(await env.DB.prepare("SELECT title,source_type,content_text,created_at FROM business_knowledge_sources WHERE workspace_id=? ORDER BY created_at DESC LIMIT 50").bind(workspaceId).all()).results||[];
+  }
   if(await tableExists(env,"business_facts")){
     const facts=(await env.DB.prepare("SELECT category,fact_key,fact_value,updated_at FROM business_facts WHERE workspace_id=? ORDER BY updated_at DESC LIMIT 200").bind(workspaceId).all()).results||[];
     for(const fact of facts)rows.push({title:String(fact.category||"Business fact")+": "+String(fact.fact_key||""),source_type:"verified_fact",content_text:String(fact.fact_key||"")+": "+String(fact.fact_value||""),created_at:fact.updated_at});
@@ -444,17 +467,16 @@ async function getBusinessKnowledge(env,workspaceId,query=""){
     const products=(await env.DB.prepare("SELECT name,kind,sku,description,price_amount,currency,pricing_model,availability,features_json,restrictions_json,terms,variants_json FROM business_products WHERE workspace_id=? AND active=1 ORDER BY updated_at DESC LIMIT 100").bind(workspaceId).all()).results||[];
     for(const product of products){
       const features=parseJsonArray(product.features_json),restrictions=parseJsonArray(product.restrictions_json),variants=parseJsonArray(product.variants_json);
-      const detail=[product.name+" ("+product.kind+")",product.sku?"SKU: "+product.sku:"",product.description,product.price_amount?"Price: "+product.price_amount+" "+product.currency+" ("+product.pricing_model+")":"Price: not provided", "Availability: "+product.availability,features.length?"Features: "+features.join("; "):"",restrictions.length?"Restrictions: "+restrictions.join("; "):"",product.terms?"Terms: "+product.terms:"",variants.length?"Variants: "+variants.map(v=>v.name+(v.priceAmount?" — "+v.priceAmount+" "+product.currency:"")+(v.availability?" — "+v.availability:"")).join("; "):""].filter(Boolean).join("\n");
+      const detail=[product.name+" ("+product.kind+")",product.sku?"SKU: "+product.sku:"",product.description,product.price_amount?"Price: "+product.price_amount+" "+product.currency+" ("+product.pricing_model+")":"Price: not provided","Availability: "+product.availability,features.length?"Features: "+features.join("; "):"",restrictions.length?"Restrictions: "+restrictions.join("; "):"",product.terms?"Terms: "+product.terms:"",variants.length?"Variants: "+variants.map(v=>v.name+(v.priceAmount?" — "+v.priceAmount+" "+product.currency:"")+(v.availability?" — "+v.availability:"")).join("; "):""].filter(Boolean).join("\n");
       rows.push({title:"Catalog: "+product.name,source_type:"catalog_product",content_text:detail,created_at:null});
     }
   }
   const terms=[...new Set(String(query||"").toLowerCase().match(/[a-z0-9]{2,}/g)||[])];
   const stop=new Set(["the","and","for","with","that","this","you","your","are","was","how","what","can","does","from","have","has","our","about","please","price","cost"]);
-  const useful=terms.filter(term=>!stop.has(term));
-  const ranked=[];
+  const useful=terms.filter(term=>!stop.has(term)),ranked=[];
   for(const row of rows){
     const text=String(row.content_text||"").slice(0,60000);
-    const paragraphs=text.split(/(?<=[.!?])\\s+|\\n+/).map(x=>x.trim()).filter(Boolean);
+    const paragraphs=text.split(/(?<=[.!?])\s+|\n+/).map(x=>x.trim()).filter(Boolean);
     const scored=paragraphs.map((content,index)=>{
       const lower=content.toLowerCase();
       const score=useful.reduce((n,term)=>n+(lower.includes(term)?1+Math.min(3,lower.split(term).length-1):0),0);
@@ -470,6 +492,7 @@ async function getBusinessKnowledge(env,workspaceId,query=""){
   for(const row of ranked){if(budget<=0)break;const content=row.content_text.slice(0,budget);if(content){result.push({...row,content_text:content});budget-=content.length;}}
   return result;
 }
+
 
 const REQUIRED_BUSINESS_FIELDS = ["name","type","description","offer","target","market","problem","difference","goal","tone","rules"];
 
@@ -2219,7 +2242,7 @@ export default {
         if(req.method==="POST" && !path[2]){
           const body=await read(req),kind=String(body.sourceType||"manual");let title=String(body.title||"Business information").slice(0,240),url="",content=String(body.text||"").trim();
           if(kind==="website"){
-            const isPublicWebUrl=value=>{let u;try{u=new URL(value);}catch{return false;}const host=u.hostname.toLowerCase().replace(/^\\[|\\]$/g,"");if(!["http:","https:"].includes(u.protocol)||u.username||u.password||!host||host==="localhost"||host.endsWith(".localhost")||host.endsWith(".local")||host.endsWith(".internal")||host.endsWith(".test"))return false;if(/^(127\\.|10\\.|192\\.168\\.|169\\.254\\.|0\\.|172\\.(1[6-9]|2\\d|3[01])\\.)/.test(host))return false;if(host==="::1"||host==="::"||host.startsWith("fc")||host.startsWith("fd")||host.startsWith("fe80:"))return false;if(/^\\d+(\\.\\d+){0,3}$/.test(host))return false;return true;};
+            const isPublicWebUrl=value=>{let u;try{u=new URL(value);}catch{return false;}const host=u.hostname.toLowerCase().replace(/^\[|\]$/g,"");if(!["http:","https:"].includes(u.protocol)||u.username||u.password||!host||host==="localhost"||host.endsWith(".localhost")||host.endsWith(".local")||host.endsWith(".internal")||host.endsWith(".test"))return false;if(/^(127\.|10\.|192\.168\.|169\.254\.|0\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host))return false;if(host==="::1"||host==="::"||host.startsWith("fc")||host.startsWith("fd")||host.startsWith("fe80:"))return false;if(/^\d+(\.\d+){0,3}$/.test(host))return false;return true;};
             let current;try{current=new URL(String(body.url||"").trim());}catch{return json({ok:false,error:"Enter a valid website URL, including https://."},400);}
             if(!isPublicWebUrl(current.toString()))return json({ok:false,error:"Only public HTTP or HTTPS websites can be imported."},400);
             let res=null;
@@ -2227,14 +2250,14 @@ export default {
             if(!res?.ok)return json({ok:false,error:"Website returned HTTP "+(res?.status||"unknown")+". Check that the page is public."},400);
             const ct=(res.headers.get("content-type")||"").toLowerCase();if(!ct.includes("text/html")&&!ct.includes("text/plain"))return json({ok:false,error:"This URL does not return a web page. Use a public HTML or text page."},415);
             const raw=await res.text();if(raw.length>1000000)return json({ok:false,error:"Website page exceeds 1 MB."},413);
-            const pageTitle=(raw.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i)||[])[1]||current.hostname;
-            const decodeEntities=value=>value.replace(/&nbsp;|&#160;/gi," ").replace(/&amp;/gi,"&").replace(/&quot;|&#34;/gi,'"').replace(/&#39;|&apos;/gi,"'").replace(/&lt;/gi,"<").replace(/&gt;/gi,">").replace(/&#(\\d+);/g,(_,n)=>String.fromCodePoint(Math.min(0x10ffff,Number(n)))).replace(/&#x([0-9a-f]+);/gi,(_,n)=>String.fromCodePoint(Math.min(0x10ffff,parseInt(n,16))));
-            const plain=ct.includes("text/plain")?raw:raw.replace(/<!--[\\s\\S]*?-->/g," ").replace(/<(script|style|noscript|svg|iframe|form)\\b[^>]*>[\\s\\S]*?<\\/\\1>/gi," ").replace(/<(nav|footer)\\b[^>]*>[\\s\\S]*?<\\/\\1>/gi," ").replace(/<br\\s*\\/?\\s*>|<\\/(p|div|li|h[1-6]|section|article|tr)>/gi,"\\n").replace(/<[^>]+>/g," ");
-            content=decodeEntities(plain).replace(/[ \\t]+/g," ").replace(/\\n\\s*\\n+/g,"\\n").replace(/\\s{2,}/g," ").trim();url=current.toString();title=decodeEntities(pageTitle.replace(/<[^>]+>/g," ")).trim().slice(0,240)||current.hostname;
+            const pageTitle=(raw.match(/<title[^>]*>([\s\S]*?)<\/title>/i)||[])[1]||current.hostname;
+            const decodeEntities=value=>value.replace(/&nbsp;|&#160;/gi," ").replace(/&amp;/gi,"&").replace(/&quot;|&#34;/gi,'"').replace(/&#39;|&apos;/gi,"'").replace(/&lt;/gi,"<").replace(/&gt;/gi,">").replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Math.min(0x10ffff,Number(n)))).replace(/&#x([0-9a-f]+);/gi,(_,n)=>String.fromCodePoint(Math.min(0x10ffff,parseInt(n,16))));
+            const plain=ct.includes("text/plain")?raw:raw.replace(/<!--[\s\S]*?-->/g," ").replace(/<(script|style|noscript|svg|iframe|form)\b[^>]*>[\s\S]*?<\/\1>/gi," ").replace(/<(nav|footer)\b[^>]*>[\s\S]*?<\/\1>/gi," ").replace(/<br\s*\/?\s*>|<\/(p|div|li|h[1-6]|section|article|tr)>/gi,"\n").replace(/<[^>]+>/g," ");
+            content=decodeEntities(plain).replace(/[ \t]+/g," ").replace(/\n\s*\n+/g,"\n").replace(/\s{2,}/g," ").trim();url=current.toString();title=decodeEntities(pageTitle.replace(/<[^>]+>/g," ")).trim().slice(0,240)||current.hostname;
           }
           if(!["website","document","manual","video_transcript"].includes(kind)||!content)return json({ok:false,error:"No readable text found."},400);
           if(content.length>60000)return json({ok:false,error:"Source exceeds 60,000 characters."},413);
-          const id=uid(),stamp=now();await env.DB.prepare("INSERT INTO business_knowledge_sources (id,workspace_id,source_type,title,source_url,content_text,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)").bind(id,workspace.id,kind,title,url,content,stamp,stamp).run();
+          if(kind!=="website"&&body.url){try{const ref=new URL(String(body.url));if(!["http:","https:"].includes(ref.protocol))throw new Error();url=ref.toString().slice(0,1000);}catch{return json({ok:false,error:"Enter a valid HTTP or HTTPS reference URL."},400);}}\n          const id=uid(),stamp=now();await env.DB.prepare("INSERT INTO business_knowledge_sources (id,workspace_id,source_type,title,source_url,content_text,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)").bind(id,workspace.id,kind,title,url,content,stamp,stamp).run();
           return json({ok:true,id,title,characters:content.length});
         }
         if(path[2] && req.method==="GET"){
@@ -2248,14 +2271,14 @@ export default {
           if(title!==undefined&&!title)return json({ok:false,error:"Source title is required."},400);
           if(content!==undefined&&!content)return json({ok:false,error:"Source content is required."},400);
           if(content!==undefined&&content.length>60000)return json({ok:false,error:"Source exceeds 60,000 characters."},413);
-          if(title!==undefined||content!==undefined)await updateDynamic(env,"business_knowledge_sources",{title,content_text:content,updated_at:now()},"id=? AND workspace_id=?",[path[2],workspace.id]);
+          if(title!==undefined||content!==undefined)await updateDynamic(env,"business_knowledge_sources",{title,content_text:content,updated_at:now()},"id=? AND workspace_id=?",[path[2],workspace.id]);\n          if(content!==undefined)await syncBusinessKnowledgeChunks(env,workspace.id,path[2],content);
           if(body.reviewStatus==="reviewed"||body.reviewStatus==="needs_review"){
             await env.DB.prepare("INSERT INTO business_source_reviews (id,workspace_id,source_id,status,reviewed_at,updated_at) VALUES (?,?,?,?,?,?) ON CONFLICT(workspace_id,source_id) DO UPDATE SET status=excluded.status,reviewed_at=excluded.reviewed_at,updated_at=excluded.updated_at").bind(uid(),workspace.id,path[2],body.reviewStatus,body.reviewStatus==="reviewed"?now():null,now()).run();
           }
           return json({ok:true});
         }
         if(path[2] && req.method==="DELETE"){
-          const result=await env.DB.prepare("DELETE FROM business_knowledge_sources WHERE id=? AND workspace_id=?").bind(path[2],workspace.id).run();
+          await env.DB.prepare("DELETE FROM business_knowledge_chunks WHERE source_id=? AND workspace_id=?").bind(path[2],workspace.id).run();\n          const result=await env.DB.prepare("DELETE FROM business_knowledge_sources WHERE id=? AND workspace_id=?").bind(path[2],workspace.id).run();
           await env.DB.prepare("DELETE FROM business_source_reviews WHERE source_id=? AND workspace_id=?").bind(path[2],workspace.id).run();
           return json({ok:true,deleted:Number(result.meta?.changes||0)>0});
         }
