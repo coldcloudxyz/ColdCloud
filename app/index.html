@@ -454,6 +454,20 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 #business-info #business-progress-note{transition:color .15s}
 #business-info .business-nav em{font-variant-numeric:tabular-nums}
 </style>
+
+<style id="business-brain-import-feedback">
+#business-info .brain-import-feedback{display:block;min-height:18px;margin-top:9px;font-size:10px;line-height:1.5;color:#7b8494;overflow-wrap:anywhere}
+#business-info .brain-import-feedback.pending{color:#315eea}
+#business-info .brain-import-feedback.success{color:#087a52;font-weight:650}
+#business-info .brain-import-feedback.error{color:#b42318;font-weight:600}
+#business-info .brain-selected-files{font-size:10px;color:#475467;margin-top:8px;overflow-wrap:anywhere;line-height:1.5}
+#business-info .brain-source-item{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#business-info .brain-source-main{display:flex;align-items:center;gap:10px;min-width:0}
+#business-info .brain-source-check{display:grid;place-items:center;width:22px;height:22px;flex:0 0 22px;border-radius:50%;background:#e8f7ef;color:#087a52;font-weight:700}
+#business-info .brain-source-saved{font-size:9px;font-weight:700;color:#087a52;white-space:nowrap}
+#business-info .brain-empty-sources{padding:12px;border:1px dashed #d8dee8;border-radius:8px;color:#8a94a3;font-size:10px}
+#business-info button:disabled{opacity:.6;cursor:wait;transform:none!important}
+</style>
 </head>
 <body>
 
@@ -565,12 +579,15 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
         <article class="brain-import-card brain-website-card">
           <div class="brain-card-icon">↗</div><div class="brain-card-copy"><h3>Import your website</h3><p>Pull your business details, products and policies from a public website.</p></div>
           <div class="brain-input-row"><input id="bi-website-url" type="url" placeholder="https://yourbusiness.com"><button type="button" class="brain-button brain-button-dark" id="bi-import-website">Import site <span>↗</span></button></div>
+          <div id="bi-website-status" class="brain-import-feedback" role="status" aria-live="polite">Paste a public website URL to import its content.</div>
         </article>
         <article class="brain-import-card">
           <div class="brain-card-icon">▤</div><div class="brain-card-copy"><h3>Upload your documents</h3><p>Bring in brochures, price lists, FAQs and service documents.</p></div>
           <label class="brain-dropzone" for="bi-documents"><span class="brain-upload-icon">↑</span><span><strong>Choose files</strong> or drop them here</span><small>PDF, DOCX, TXT, MD, CSV · Up to 5 MB each</small></label>
           <input id="bi-documents" class="brain-file-input" type="file" accept=".pdf,.docx,.txt,.md,.csv" multiple>
-          <button type="button" class="brain-button brain-button-light" id="bi-upload-documents">Add selected documents</button>
+          <div id="bi-selected-files" class="brain-selected-files">No files selected</div>
+          <button type="button" class="brain-button brain-button-light" id="bi-upload-documents">Upload and save documents</button>
+          <div id="bi-document-status" class="brain-import-feedback" role="status" aria-live="polite">Choose files to see their names and upload status.</div>
         </article>
       </div>
       <div class="brain-divider"><span>OR ADD THE DETAILS YOURSELF</span></div>
@@ -1853,45 +1870,74 @@ function businessInfoComplete(){
  return ["name","type","description","offer","target","market","problem","difference","goal","tone","rules"].every(k=>String(b[k]||"").trim());
 }
 async function loadBusinessKnowledge(){
- const box=document.getElementById("bi-knowledge-sources");if(!box)return;
- const r=await apiRequest("/api/business/knowledge"),items=r?.sources||[];
- box.innerHTML=items.length?items.map(x=>'<div class="setting-row"><div><div class="setting-label">'+esc(x.title)+'</div><div class="setting-help">'+esc(x.source_type)+' · '+new Date(x.created_at).toLocaleDateString()+'</div></div></div>').join(""):'<div class="muted">No sources added yet.</div>';
+ const box=document.getElementById("bi-knowledge-sources");if(!box)return false;
+ const r=await apiRequest("/api/business/knowledge");
+ if(!r?.ok){box.innerHTML='<div class="brain-import-feedback error">Could not load saved sources: '+esc(apiLastError||"Please sign in and try again.")+'</div>';return false;}
+ const items=r.sources||[];
+ box.innerHTML=items.length?items.map(x=>'<div class="setting-row brain-source-item"><div class="brain-source-main"><span class="brain-source-check">✓</span><div><div class="setting-label">'+esc(x.title)+'</div><div class="setting-help">'+esc(String(x.source_type||"").toUpperCase())+' · Saved '+new Date(x.created_at).toLocaleString()+'</div></div></div><span class="brain-source-saved">Saved</span></div>').join(""):'<div class="brain-empty-sources">No sources saved yet. Imported websites and documents will appear here.</div>';
+ return true;
 }
-async function addBusinessKnowledge(payload){
- const status=document.getElementById("bi-knowledge-status");if(status)status.textContent="Importing…";
+async function addBusinessKnowledge(payload,feedbackId="bi-knowledge-status"){
+ const status=document.getElementById(feedbackId);if(status){status.className="brain-import-feedback pending";status.textContent="Processing and saving to your workspace…";}
  const r=await apiRequest("/api/business/knowledge",{method:"POST",body:JSON.stringify(payload)});
- if(!r?.ok){if(status)status.textContent="Import failed: "+(apiLastError||r?.error||"Unknown error");return false;}
- if(status)status.textContent="Added to Business Brain.";await loadBusinessKnowledge();return true;
+ if(!r?.ok){const message=apiLastError||r?.error||"Unknown error";if(status){status.className="brain-import-feedback error";status.textContent="Not saved · "+message;}return false;}
+ const loaded=await loadBusinessKnowledge();
+ if(status){status.className="brain-import-feedback success";status.textContent=loaded?"✓ Saved to this workspace · "+(r.characters||"")+(r.characters?" characters":""):"Saved, but the source list could not refresh.";}
+ return true;
 }
-document.getElementById("bi-import-website")?.addEventListener("click",async()=>{
- const url=document.getElementById("bi-website-url").value.trim();if(!url)return ccAlert("Enter a website URL.");
- await addBusinessKnowledge({sourceType:"website",url,title:url});
+const websiteButton=document.getElementById("bi-import-website");
+websiteButton?.addEventListener("click",async()=>{
+ const input=document.getElementById("bi-website-url"),feedback=document.getElementById("bi-website-status");
+ let url=input.value.trim();if(!url){feedback.className="brain-import-feedback error";feedback.textContent="Enter a public website URL.";input.focus();return;}
+ if(!/^https?:\/\//i.test(url))url="https://"+url;
+ try{new URL(url)}catch{feedback.className="brain-import-feedback error";feedback.textContent="That URL doesn't look valid. Check it and try again.";return;}
+ websiteButton.disabled=true;websiteButton.textContent="Importing…";
+ try{const ok=await addBusinessKnowledge({sourceType:"website",url,title:url},"bi-website-status");if(ok)input.value=url;}
+ catch(err){feedback.className="brain-import-feedback error";feedback.textContent="Import failed · "+(err?.message||"Unexpected error");}
+ finally{websiteButton.disabled=false;websiteButton.innerHTML='Import site <span>↗</span>';}
 });
 document.getElementById("bi-save-knowledge")?.addEventListener("click",async()=>{
  const el=document.getElementById("bi-knowledge-text"),text=el.value.trim();if(!text)return ccAlert("Enter information first.");
  if(await addBusinessKnowledge({sourceType:"manual",title:"Manual business notes",text}))el.value="";
 });
+const documentInput=document.getElementById("bi-documents");
+documentInput?.addEventListener("change",()=>{
+ const names=Array.from(documentInput.files||[]).map(f=>f.name);
+ const label=document.getElementById("bi-selected-files");
+ if(label)label.textContent=names.length?names.length+" selected · "+names.join(", "):"No files selected";
+ const status=document.getElementById("bi-document-status");
+ if(status){status.className="brain-import-feedback";status.textContent=names.length?"Ready to import "+names.length+" file(s).":"Choose PDF, DOCX, TXT, Markdown or CSV files.";}
+});
 document.getElementById("bi-upload-documents")?.addEventListener("click",async()=>{
- const input=document.getElementById("bi-documents"),files=Array.from(input.files||[]);if(!files.length)return ccAlert("Choose files first.");
- for(const file of files){
-  if(file.size>5*1024*1024){ccAlert(file.name+" exceeds 5 MB.");continue;}
-  let text="";
-  if(/\.(txt|md|csv)$/i.test(file.name))text=await file.text();
-  else if(/\.docx$/i.test(file.name)){
-   if(!window.mammoth)await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js";s.onload=resolve;s.onerror=reject;document.head.appendChild(s)}).catch(()=>{});
-   if(!window.mammoth){ccAlert("DOCX reader unavailable. Try exporting the document as PDF or TXT.");continue;}
-   const result=await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});text=String(result.value||"");
+ const input=document.getElementById("bi-documents"),files=Array.from(input.files||[]),button=document.getElementById("bi-upload-documents"),status=document.getElementById("bi-document-status");
+ if(!files.length){status.className="brain-import-feedback error";status.textContent="Choose one or more files first.";return;}
+ button.disabled=true;let succeeded=0,failed=0;
+ try{
+  for(const file of files){
+   status.className="brain-import-feedback pending";status.textContent="Reading "+file.name+"…";
+   try{
+    if(file.size>5*1024*1024)throw new Error("File exceeds the 5 MB limit.");
+    let text="";
+    if(/\.(txt|md|csv)$/i.test(file.name))text=await file.text();
+    else if(/\.docx$/i.test(file.name)){
+     if(!window.mammoth)await new Promise((resolve,reject)=>{const el=document.createElement("script");el.src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js";el.onload=resolve;el.onerror=()=>reject(new Error("Could not load the DOCX reader."));document.head.appendChild(el)});
+     const result=await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});text=String(result.value||"");
+    }else if(/\.pdf$/i.test(file.name)){
+     if(!window.pdfjsLib)await new Promise((resolve,reject)=>{const el=document.createElement("script");el.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";el.onload=resolve;el.onerror=()=>reject(new Error("Could not load the PDF reader."));document.head.appendChild(el)});
+     pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+     const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,pages=[];
+     for(let n=1;n<=pdf.numPages;n++){const page=await pdf.getPage(n),content=await page.getTextContent();pages.push(content.items.map(i=>i.str).join(" "));}
+     text=pages.join("\n");
+    }else throw new Error("Unsupported file type.");
+    if(!text.trim())throw new Error("No readable text. Scanned PDFs need OCR.");
+    const ok=await addBusinessKnowledge({sourceType:"document",title:file.name,text},"bi-document-status");
+    if(!ok)throw new Error(document.getElementById("bi-document-status")?.textContent||"Upload failed.");
+    succeeded++;
+   }catch(err){failed++;status.className="brain-import-feedback error";status.textContent=file.name+" · "+(err?.message||"Import failed");}
   }
-  else if(/\.pdf$/i.test(file.name)){
-   if(!window.pdfjsLib)await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";s.onload=resolve;s.onerror=reject;document.head.appendChild(s)}).catch(()=>{});
-   if(!window.pdfjsLib){ccAlert("PDF reader unavailable. Try TXT or CSV.");continue;}
-   pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-   const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,pages=[];
-   for(let n=1;n<=pdf.numPages;n++){const p=await pdf.getPage(n),c=await p.getTextContent();pages.push(c.items.map(i=>i.str).join(" "));}text=pages.join("\n");
-  }else{ccAlert("Unsupported file: "+file.name);continue;}
-  if(!text.trim()){ccAlert("No readable text found in "+file.name+". Scanned PDFs need OCR.");continue;}
-  await addBusinessKnowledge({sourceType:"document",title:file.name,text});
- }input.value="";
+  if(succeeded){status.className=failed?"brain-import-feedback pending":"brain-import-feedback success";status.textContent=succeeded+" of "+files.length+" file(s) saved to your workspace"+(failed?" · "+failed+" failed":" · verified in Knowledge library");}
+  if(!failed){input.value="";const label=document.getElementById("bi-selected-files");if(label)label.textContent="No files selected";}
+ }finally{button.disabled=false;}
 });
 
 const BUSINESS_PROFILE_FIELDS=["name","type","description","offer","target","market","problem","difference","goal","tone","rules"];
