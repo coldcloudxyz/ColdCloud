@@ -1174,6 +1174,87 @@ async function processMetaWebhook(req, env) {
   return json({ ok: true });
 }
 
+async function handleContactSubmission(req, env) {
+  const origin = req.headers.get("Origin") || "";
+  const allowedOrigins = String(
+    env.ALLOWED_ORIGINS || env.ALLOWED_ORIGIN || "https://thecoldcloud.xyz,https://usecoldcloud.xyz"
+  ).split(",").map(value => value.trim()).filter(Boolean);
+
+  if (origin && !allowedOrigins.includes(origin)) {
+    return json({ ok: false, error: "Origin not allowed" }, 403);
+  }
+  if (req.method !== "POST") {
+    return json({ ok: false, error: "Method not allowed" }, 405);
+  }
+  if (!env.APPS_SCRIPT_URL) {
+    return json({ ok: false, error: "Contact service is not configured" }, 503);
+  }
+
+  let data;
+  try {
+    const length = Number(req.headers.get("Content-Length") || 0);
+    if (length > 12000) return json({ ok: false, error: "Request too large" }, 413);
+    data = await req.json();
+  } catch {
+    return json({ ok: false, error: "Invalid JSON" }, 400);
+  }
+
+  // Honeypot: silently ignore automated form submissions.
+  if (String(data.fax_number || "").trim()) return json({ ok: true });
+
+  const required = ["name", "email", "company", "message"];
+  for (const key of required) {
+    if (!String(data[key] || "").trim()) {
+      return json({ ok: false, error: `Missing ${key}` }, 400);
+    }
+  }
+
+  if (
+    String(data.name).length > 120 ||
+    String(data.email).length > 254 ||
+    String(data.company).length > 160 ||
+    String(data.website || "").length > 500 ||
+    String(data.message).length > 5000
+  ) {
+    return json({ ok: false, error: "One or more fields are too long" }, 400);
+  }
+
+  const email = String(data.email).trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return json({ ok: false, error: "Please enter a valid email address" }, 400);
+  }
+
+  const payload = {
+    name: String(data.name).trim(),
+    email,
+    company: String(data.company).trim(),
+    website: String(data.website || "").trim(),
+    message: String(data.message).trim(),
+    fax_number: ""
+  };
+
+  try {
+    const upstream = await fetch(env.APPS_SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload),
+      redirect: "follow"
+    });
+    if (!upstream.ok) {
+      console.error("Google Sheets returned HTTP", upstream.status);
+      return json({ ok: false, error: "Could not save your inquiry" }, 502);
+    }
+    const result = await upstream.json().catch(() => null);
+    if (!result || result.ok !== true) {
+      return json({ ok: false, error: "Could not save your inquiry" }, 502);
+    }
+    return json({ ok: true });
+  } catch (error) {
+    console.error("Google Sheets forwarding failed:", error?.message || error);
+    return json({ ok: false, error: "Contact service temporarily unavailable" }, 502);
+  }
+}
+
 export default {
   async scheduled(event, env, ctx) { ctx.waitUntil(runRecoveryScheduler(env)); },
 
@@ -1193,6 +1274,11 @@ export default {
           return new Response("Forbidden", { status: 403 });
         }
         if (req.method === "POST") return await processMetaWebhook(req, env);
+      }
+
+      // Public website contact form -> Google Apps Script -> Google Sheets.
+      if (path.join("/") === "contact" && req.method === "POST") {
+        return await handleContactSubmission(req, env);
       }
 
       if (path.join("/") === "health") {
