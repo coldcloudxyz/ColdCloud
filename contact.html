@@ -1698,6 +1698,9 @@ header.is-scrolled {
           <textarea name="message" rows="5" placeholder="Tell us what you're looking for..." required></textarea>
         </label>
       </div>
+      <div class="cc-hp-field" aria-hidden="true">
+        <label>Leave this field empty<input type="text" name="fax_number" tabindex="-1" autocomplete="off"></label>
+      </div>
       <button class="contact-submit" type="submit">Send inquiry</button>
       <p class="contact-form-note">By submitting this form, you agree to be contacted about your enquiry.</p>
       <p class="contact-form-success" id="contact-form-success" role="status" hidden>Thanks for reaching out. We'll get back to you shortly.</p>
@@ -1833,9 +1836,50 @@ img,svg,video,iframe{max-width:100%}
 (function(){
   var form=document.getElementById('coldcloud-contact-form');
   if(!form)return;
-  form.addEventListener('submit',function(event){
+  var endpoint='https://api.usecoldcloud.xyz/api/contact';
+  var button=form.querySelector('button[type="submit"]');
+  var success=document.getElementById('contact-form-success');
+  var note=form.querySelector('.contact-form-note');
+  var status=document.createElement('p');
+  status.className='contact-form-success';
+  status.setAttribute('role','status');
+  status.hidden=true;
+  form.appendChild(status);
+  form.addEventListener('submit',async function(event){
     event.preventDefault();
-    document.getElementById('contact-form-success').hidden=false;
+    if(!form.reportValidity())return;
+    if(form.elements.fax_number && form.elements.fax_number.value)return;
+    if(!endpoint || endpoint.indexOf('PASTE_YOUR_')===0){
+      status.textContent='The form connection is not configured yet. Please try again shortly.';
+      status.hidden=false;
+      return;
+    }
+    var payload={
+      name:form.elements.name.value.trim(),
+      email:form.elements.email.value.trim(),
+      company:form.elements.company.value.trim(),
+      website:form.elements.website.value.trim(),
+      message:form.elements.message.value.trim(),
+      fax_number:form.elements.fax_number.value
+    };
+    button.disabled=true;
+    button.textContent='Sending…';
+    status.hidden=true;
+    try{
+      var response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+      var result=await response.json().catch(function(){return {};});
+      if(!response.ok || !result.ok)throw new Error(result.error || 'Submission failed');
+      form.reset();
+      status.textContent='Thanks for reaching out. Your inquiry has been submitted.';
+      status.hidden=false;
+      if(note)note.hidden=true;
+    }catch(error){
+      status.textContent='We couldn’t submit your inquiry. Please try again or email us directly.';
+      status.hidden=false;
+    }finally{
+      button.disabled=false;
+      button.textContent='Send inquiry';
+    }
   });
 })();
 </script>
@@ -2720,3 +2764,7 @@ body:has(.contact-page) .contact-field textarea:focus {
 </style>
 
 </body></html>
+<style id="coldcloud-contact-honeypot">
+.cc-hp-field{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important}
+.contact-submit:disabled{opacity:.65;cursor:wait}
+</style>
