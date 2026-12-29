@@ -1,4 +1,14 @@
-﻿**/node_modules/**
+﻿
+.env*
+**/.env*
+**/node_modules/**
 backend/**
 .git/**
 .wrangler/**
+.gitignore
+wrangler.toml
+frontend-worker.js
+README.md
+docs/**
+landing/README.txt
+landing/LOGO-README.txt
