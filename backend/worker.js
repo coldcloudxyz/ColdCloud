@@ -1286,6 +1286,42 @@ export default {
         return json({ ok: true, service: "coldcloud-api", database: dbOk });
       }
 
+      // Internal ColdCloud admin overview. Access is restricted to one
+      // explicitly configured, verified account; never trust a client-supplied role.
+      if (path[0] === "admin" && path[1] === "overview" && req.method === "GET") {
+        const authUser = await userFrom(req, env);
+        if (!authUser?.sub) return json({ ok: false, error: "Unauthorized" }, 401);
+        const adminEmail = String(env.COLDCLOUD_ADMIN_EMAIL || "").trim().toLowerCase();
+        if (!adminEmail) return json({ ok: false, error: "Admin access is not configured" }, 503);
+        const admin = await env.DB.prepare("SELECT id,email,name,email_verified FROM users WHERE id=? LIMIT 1").bind(authUser.sub).first();
+        if (!admin || String(admin.email || "").toLowerCase() !== adminEmail || Number(admin.email_verified || 0) !== 1) {
+          return json({ ok: false, error: "Forbidden" }, 403);
+        }
+        if (!(await tableExists(env, "workspaces"))) return json({ ok: false, error: "Workspace storage is unavailable" }, 503);
+        const workspaces = (await env.DB.prepare(
+          "SELECT w.id,w.name,w.created_at,w.updated_at,u.name AS owner_name,u.email AS owner_email " +
+          "FROM workspaces w LEFT JOIN users u ON u.id=w.owner_user_id ORDER BY w.created_at DESC LIMIT 200"
+        ).all()).results || [];
+        const countTable = async (table) => {
+          if (!(await tableExists(env, table))) return 0;
+          const row = await env.DB.prepare("SELECT COUNT(*) AS total FROM " + table).first();
+          return Number(row?.total || 0);
+        };
+        const [users, leads, conversations, messages] = await Promise.all([
+          countTable("users"), countTable("leads"), countTable("conversations"), countTable("messages")
+        ]);
+        return json({
+          ok: true,
+          admin: { name: admin.name || "", email: admin.email },
+          metrics: { clients: workspaces.length, users, leads, conversations, messages },
+          clients: workspaces.map(w => ({
+            id: w.id, name: w.name || "Unnamed workspace",
+            ownerName: w.owner_name || "—", ownerEmail: w.owner_email || "—",
+            createdAt: w.created_at || null, updatedAt: w.updated_at || null
+          }))
+        });
+      }
+
       if (path[0] === "auth" && path[1] === "verify-email" && req.method === "POST") {
         const body = await read(req);
         const token = String(body.token || "").trim();
