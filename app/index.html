@@ -639,8 +639,9 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
   <div class="brain-shell" id="business-brain-modules">
     <div class="brain-heading">
       <div><span class="brain-kicker">BUSINESS BRAIN WORKSPACE</span><h2>Manage your business knowledge</h2><p>Keep your catalog, source material and verified information accurate. Everything here is scoped to this workspace.</p></div>
-      <div class="brain-status"><span class="brain-status-dot"></span><span>Connected to AI retrieval</span></div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div class="brain-status"><span class="brain-status-dot"></span><span>Connected to AI retrieval</span></div><button type="button" class="brain-button brain-button-dark" id="bi-build-brain">Build AI Brain ↗</button></div>
     </div>
+    <div id="bi-brain-result" class="notice" style="display:none;margin:0 0 16px;line-height:1.6"></div>
     <div class="bb-tabs" role="tablist" aria-label="Business Brain sections">
       <button type="button" class="bb-tab active" data-bb-tab="catalog">Products & Services</button>
       <button type="button" class="bb-tab" data-bb-tab="sources">Knowledge Sources</button>
@@ -2051,7 +2052,20 @@ document.getElementById("bi-save-fact")?.addEventListener("click",async()=>{
  }catch(err){if(status)status.textContent="Not saved · "+(err?.message||"Unexpected error");}
  finally{button.disabled=false;}
 });
-const websiteButton=document.getElementById("bi-import-website");
+const buildBrainButton=document.getElementById("bi-build-brain");
+ buildBrainButton?.addEventListener("click",async()=>{
+  const resultBox=document.getElementById("bi-brain-result");
+  buildBrainButton.disabled=true;buildBrainButton.textContent="Building…";
+  resultBox.style.display="block";resultBox.textContent="ColdCloud is analysing your saved business profile, sources, products and verified facts…";
+  try{
+   const result=await apiRequest("/api/business/brain/build",{method:"POST",body:JSON.stringify({})});
+   if(!result?.ok)throw new Error(apiLastError||result?.error||"Business Brain could not be built.");
+   const c=result.config||{},missing=Array.isArray(c.missing_information)?c.missing_information:[],questions=Array.isArray(c.questions_for_owner)?c.questions_for_owner:[],tasks=Array.isArray(c.supported_tasks)?c.supported_tasks:[];
+   resultBox.innerHTML='<div style="font-weight:750;font-size:14px;margin-bottom:6px">Business Brain generated · Draft configuration</div><div style="font-size:12px;margin-bottom:8px">'+esc(c.business_summary||"Business profile analysed.")+'</div><div style="font-size:11px;color:#52617a;margin-bottom:8px"><b>Agent role:</b> '+esc(c.role||"Not specified")+'</div><div style="font-size:11px;color:#52617a;margin-bottom:8px"><b>Tasks identified:</b> '+tasks.map(esc).join(" · ")+'</div><div style="font-size:11px;color:#52617a"><b>Information to confirm:</b> '+(missing.length?missing.map(x=>esc(typeof x==="string"?x:(x.fact||x.item||JSON.stringify(x)))).join(" · "):"No major gaps detected from the supplied information.")+'</div>'+(questions.length?'<div style="font-size:11px;margin-top:8px"><b>Questions for the business:</b> '+questions.map(esc).join(" · ")+'</div>':"")+'<div style="font-size:10px;color:#778196;margin-top:10px">Saved as a draft. Review and test it before enabling customer-facing actions.</div>';
+  }catch(err){resultBox.textContent="Build failed · "+(err?.message||"Please retry.");}
+  finally{buildBrainButton.disabled=false;buildBrainButton.textContent="Rebuild AI Brain ↗";}
+ });
+ const websiteButton=document.getElementById("bi-import-website");
 websiteButton?.addEventListener("click",async()=>{
  const input=document.getElementById("bi-website-url"),feedback=document.getElementById("bi-website-status");
  let url=input.value.trim();if(!url){feedback.className="brain-import-feedback error";feedback.textContent="Enter a public website URL.";input.focus();return;}
