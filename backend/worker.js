@@ -2923,6 +2923,47 @@ export default {
         return json({ok:true,endpoint,embedCode:embed,fields:["name","phone","email","company","interest"]});
       }
 
+      // Customer memory is workspace-scoped and can be reviewed, corrected, or forgotten by the business.
+      if (path[0] === "customer-memory" && req.method === "GET") {
+        if (!(await tableExists(env, "customer_memory"))) return json({ ok: true, memories: [] });
+        const leadId = String(url.searchParams.get("leadId") || "").trim();
+        if (leadId && !(await getWorkspaceLead(env, workspace.id, leadId))) return json({ ok: false, error: "Lead not found" }, 404);
+        const rows = (await env.DB.prepare(
+          "SELECT id,lead_id,memory_type,memory_text,confidence,source_message_id,created_at,updated_at FROM customer_memory WHERE workspace_id=? AND active=1 " +
+          (leadId ? "AND lead_id=? " : "") + "ORDER BY updated_at DESC LIMIT 200"
+        ).bind(...(leadId ? [workspace.id, leadId] : [workspace.id])).all()).results || [];
+        return json({ ok: true, memories: rows });
+      }
+
+      if (path[0] === "customer-memory" && path[1] && req.method === "PATCH") {
+        if (!(await tableExists(env, "customer_memory"))) return json({ ok: false, error: "Customer memory is unavailable" }, 503);
+        const existing = await env.DB.prepare(
+          "SELECT * FROM customer_memory WHERE id=? AND workspace_id=? AND active=1 LIMIT 1"
+        ).bind(path[1], workspace.id).first();
+        if (!existing) return json({ ok: false, error: "Memory not found" }, 404);
+        const body = await read(req);
+        const memoryType = body.type === undefined ? existing.memory_type : String(body.type);
+        const memoryText = body.text === undefined ? existing.memory_text : String(body.text).trim();
+        if (!CUSTOMER_MEMORY_TYPES.has(memoryType)) return json({ ok: false, error: "Unsupported memory type" }, 400);
+        if (!isSafeCustomerMemoryText(memoryText)) return json({ ok: false, error: "Memory text is empty, too long, or contains information that should not be stored." }, 400);
+        await env.DB.prepare(
+          "UPDATE customer_memory SET memory_type=?,memory_text=?,updated_at=? WHERE id=? AND workspace_id=?"
+        ).bind(memoryType, memoryText, now(), path[1], workspace.id).run();
+        return json({ ok: true, memory: { id: path[1], lead_id: existing.lead_id, memory_type: memoryType, memory_text: memoryText, confidence: existing.confidence, source_message_id: existing.source_message_id } });
+      }
+
+      if (path[0] === "customer-memory" && path[1] && req.method === "DELETE") {
+        if (!(await tableExists(env, "customer_memory"))) return json({ ok: false, error: "Customer memory is unavailable" }, 503);
+        const existing = await env.DB.prepare(
+          "SELECT id FROM customer_memory WHERE id=? AND workspace_id=? AND active=1 LIMIT 1"
+        ).bind(path[1], workspace.id).first();
+        if (!existing) return json({ ok: false, error: "Memory not found" }, 404);
+        await env.DB.prepare(
+          "UPDATE customer_memory SET active=0,updated_at=? WHERE id=? AND workspace_id=?"
+        ).bind(now(), path[1], workspace.id).run();
+        return json({ ok: true });
+      }
+
       if (path[0] === "leads" && req.method === "GET" && !path[1]) {
         const rows = (await env.DB.prepare(
           "SELECT * FROM leads WHERE workspace_id=? ORDER BY created_at DESC"
