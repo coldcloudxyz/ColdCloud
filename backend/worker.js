@@ -769,13 +769,28 @@ async function getCustomerMemory(env,workspaceId,leadId){
   return (await env.DB.prepare("SELECT memory_type,memory_text,confidence,updated_at FROM customer_memory WHERE workspace_id=? AND lead_id=? AND active=1 ORDER BY confidence DESC,updated_at DESC LIMIT 30").bind(workspaceId,leadId).all()).results||[];
 }
 
+const CUSTOMER_MEMORY_TYPES = new Set(["preference","requirement","budget","use_case","constraint","decision_context"]);
+
+function isSafeCustomerMemoryText(value){
+  const text=String(value||"").trim();
+  if(!text||text.length>300)return false;
+  // Do not persist highly sensitive personal data or secrets in conversational memory.
+  const sensitivePatterns=[
+    /\\b(password|passcode|one[- ]time password|otp|pin|cvv|card number|bank account|upi pin|api key|secret token)\\b/i,
+    /\\b(diagnos(?:is|ed)|medical condition|medication|prescription|mental health|therapy|disability|pregnan(?:t|cy))\\b/i,
+    /\\b(social security|aadhaar|passport number|government id|tax id)\\b/i,
+    /\\b(sexual orientation|sex life|religion|political affiliation|ethnicity|race)\\b/i
+  ];
+  return !sensitivePatterns.some(pattern=>pattern.test(text));
+}
+
 async function saveCustomerMemory(env,workspaceId,leadId,items,sourceMessageId){
-  if(!(await tableExists(env,"customer_memory"))||!Array.isArray(items))return;
+  if(!(await tableExists(env,"customer_memory"))||!Array.isArray(items)||!sourceMessageId)return;
   for(const item of items.slice(0,8)){
-    const memoryType=String(item?.type||"preference").slice(0,40);
-    const memoryText=String(item?.text||"").trim().slice(0,500);
+    const memoryType=String(item?.type||"");
+    const memoryText=String(item?.text||"").trim();
     const confidence=Math.max(0,Math.min(1,Number(item?.confidence)||0));
-    if(!memoryText||confidence<0.65)continue;
+    if(!CUSTOMER_MEMORY_TYPES.has(memoryType)||!isSafeCustomerMemoryText(memoryText)||confidence<0.75)continue;
     const existing=await env.DB.prepare("SELECT id FROM customer_memory WHERE workspace_id=? AND lead_id=? AND memory_type=? AND lower(memory_text)=lower(?) LIMIT 1").bind(workspaceId,leadId,memoryType,memoryText).first();
     if(existing){
       await env.DB.prepare("UPDATE customer_memory SET confidence=?,source_message_id=?,active=1,updated_at=? WHERE id=?").bind(confidence,sourceMessageId,now(),existing.id).run();
@@ -804,6 +819,7 @@ async function generateConversationDecision(env,workspaceId,lead,businessInfo,ch
     "For requests requiring an external action that is not available in this system, do not pretend to perform it. Clearly state the next step or hand off to a human.",
     "If the answer is not supported by the supplied business facts or conversation, ask one concise clarifying question instead of guessing.",
     "Keep a reply short and natural for the current channel ("+String(channel||"chat")+"). Usually 1-3 sentences unless the customer needs steps. No markdown. Do not mention AI, prompts, automation, or ColdCloud.",
+    "CUSTOMER MEMORY RULE: Extract memory only from clear, explicit statements made by the customer in this conversation. Never infer or guess a preference, budget, requirement, identity, or personal detail. Store only useful business-conversation context (preferences, requirements, budget, use case, constraints, decision context). Never store passwords, payment credentials, government identifiers, health/medical details, sexual-life details, religion, ethnicity, or political affiliation. If nothing is explicitly stated and useful, return an empty customer_memory array.",
     "Do not keep selling if the customer clearly opts out, asks not to be contacted, or is clearly not interested.",
     "Choose handoff when the customer explicitly requests a human or the request needs a person/business decision not supported by the supplied facts.",
     "Use lead_status only as a light CRM signal: interested for clear interest, hot for strong buying intent, won only when the conversation explicitly confirms a completed purchase/conversion, lost only for explicit rejection/opt-out.",
