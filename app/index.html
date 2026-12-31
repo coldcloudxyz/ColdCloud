@@ -2046,13 +2046,24 @@ document.getElementById("bi-save-fact")?.addEventListener("click",async()=>{
 const buildBrainButton=document.getElementById("bi-build-brain");
  buildBrainButton?.addEventListener("click",async()=>{
   const resultBox=document.getElementById("bi-brain-result");
-  buildBrainButton.disabled=true;buildBrainButton.textContent="Building…";
-  resultBox.style.display="block";resultBox.textContent="ColdCloud is analysing your saved business profile, sources, products and verified facts…";
+  buildBrainButton.disabled=true;buildBrainButton.textContent="Analysing…";
+  resultBox.style.display="block";resultBox.textContent="ColdCloud is mapping business knowledge, checking source evidence, identifying conflicts and preparing agent boundaries…";
   try{
    const result=await apiRequest("/api/business/brain/build",{method:"POST",body:JSON.stringify({})});
    if(!result?.ok)throw new Error(apiLastError||result?.error||"Business Brain could not be built.");
-   const c=result.config||{},missing=Array.isArray(c.missing_information)?c.missing_information:[],questions=Array.isArray(c.questions_for_owner)?c.questions_for_owner:[],tasks=Array.isArray(c.supported_tasks)?c.supported_tasks:[];
-   resultBox.innerHTML='<div style="font-weight:750;font-size:14px;margin-bottom:6px">Business Brain generated · Draft configuration</div><div style="font-size:12px;margin-bottom:8px">'+esc(c.business_summary||"Business profile analysed.")+'</div><div style="font-size:11px;color:#52617a;margin-bottom:8px"><b>Agent role:</b> '+esc(c.role||"Not specified")+'</div><div style="font-size:11px;color:#52617a;margin-bottom:8px"><b>Tasks identified:</b> '+tasks.map(esc).join(" · ")+'</div><div style="font-size:11px;color:#52617a"><b>Information to confirm:</b> '+(missing.length?missing.map(x=>esc(typeof x==="string"?x:(x.fact||x.item||JSON.stringify(x)))).join(" · "):"No major gaps detected from the supplied information.")+'</div>'+(questions.length?'<div style="font-size:11px;margin-top:8px"><b>Questions for the business:</b> '+questions.map(esc).join(" · ")+'</div>':"")+'<div style="font-size:10px;color:#778196;margin-top:10px">Saved as a draft. Review and test it before enabling customer-facing actions.</div>';
+   const c=result.config||{},arr=k=>Array.isArray(c[k])?c[k]:[],missing=arr("missing_information"),questions=arr("questions_for_owner"),tasks=arr("supported_tasks"),map=arr("knowledge_map"),sources=arr("source_inventory"),conflicts=arr("conflicts"),intents=arr("customer_intents"),bounds=arr("decision_boundaries"),checks=arr("evaluation_checks");
+   const list=(items,render,empty)=>items.length?'<ul style="margin:7px 0 0;padding-left:18px">'+items.map(render).join("")+'</ul>':'<p style="margin:7px 0 0;color:#778196">'+empty+'</p>';
+   const card=(heading,body)=>'<section style="border:1px solid #e5e9f0;border-radius:10px;padding:12px;margin-top:10px"><b style="font-size:12px">'+heading+'</b>'+body+'</section>';
+   resultBox.innerHTML='<div style="font-weight:750;font-size:14px;margin-bottom:6px">Business Brain generated · Review draft</div><div style="font-size:12px;margin-bottom:8px">'+esc(c.business_summary||"Business profile analysed.")+'</div><div style="font-size:11px;color:#52617a"><b>Agent role:</b> '+esc(c.role||"Not specified")+' · <b>Readiness:</b> '+esc(String(c.launch_readiness||"needs_information").replaceAll("_"," "))+'</div>'+
+   card("Knowledge map",list(map,x=>'<li><b>'+esc(x.topic||"Topic")+'</b>: '+esc(x.fact||"")+' <span style="color:#778196">('+esc(x.evidence_status||"unclassified")+' · '+esc(x.source||"source not specified")+')</span></li>',"No structured knowledge items returned."))+
+   card("Source inventory",list(sources,x=>'<li><b>'+esc(x.source||"Source")+'</b> — '+esc(x.type||"")+'; '+esc((x.useful_topics||[]).join(", "))+'</li>',"No source inventory returned."))+
+   card("Conflicts to resolve",list(conflicts,x=>'<li><b>'+esc(x.topic||"Conflict")+'</b>: '+esc((x.conflicting_claims||[]).join(" / "))+' <span style="color:#778196">'+esc(x.owner_question||"Owner review required")+'</span></li>',"No conflicts identified from the supplied inputs."))+
+   card("Customer intents",list(intents,x=>'<li><b>'+esc(x.intent||"Intent")+'</b>: '+esc(x.likely_question||"")+' <span style="color:#778196">Next: '+esc(x.safe_next_step||"")+'</span></li>',"No customer intents identified."))+
+   card("Agent permissions",list(bounds,x=>'<li><b>'+esc(x.action||"Action")+'</b> — '+esc(x.permission||"confirm_first")+': '+esc(x.reason||"")+'</li>',"No decision boundaries returned."))+
+   card("Knowledge gaps",list(missing,x=>'<li>'+esc(typeof x==="string"?x:(x.fact||x.item||JSON.stringify(x)))+'</li>',"No material gaps identified."))+
+   card("Owner questions",list(questions,x=>'<li>'+esc(x)+'</li>',"No owner questions generated."))+
+   card("Evaluation scenarios",list(checks,x=>'<li><b>'+esc(x.scenario||"Scenario")+'</b>: '+esc(x.expected_behaviour||"")+'</li>',"No evaluation scenarios returned."))+
+   '<div style="font-size:10px;color:#778196;margin-top:12px">Draft only. Source claims and suggested permissions require owner review. This does not deploy or activate an agent.</div>';
   }catch(err){resultBox.textContent="Build failed · "+(err?.message||"Please retry.");}
   finally{buildBrainButton.disabled=false;buildBrainButton.textContent="Rebuild AI Brain ↗";}
  });
