@@ -553,16 +553,12 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 <aside class="sidebar">
   <div class="brand"><img src="./assets/coldcloud-logo.png" alt="ColdCloud"><span class="brand-wordmark">ColdCloud</span></div>
 
-  <div class="label">Workspace</div>
+  <div class="label">SETUP</div>
   <div class="nav">
-    <button class="active" data-view="dashboard">⌂ <span>Overview</span></button>
-    <button data-view="business-info">▦ <span>Business Brain</span></button>
-    <button data-view="agent-builder">✳ <span>AI Agent</span></button>
-    <button data-view="test-ai">✧ <span>Test AI</span></button>
-    <button data-view="integrations">⌘ <span>Channels</span></button>
-    <button data-view="leads">◉ <span>Conversations</span></button>
-    <button data-view="analytics">▥ <span>Performance</span></button>
-    <button data-view="settings">⚙ <span>Settings</span></button>
+    <button class="active" data-view="business-info">01 <span>Business Information</span></button>
+    <button data-view="integrations">02 <span>Connect Channels</span></button>
+    <button data-view="test-ai">03 <span>Test AI</span></button>
+    <button data-view="go-live">04 <span>Go Live</span></button>
   </div>
 </aside>
 <main class="main">
@@ -737,7 +733,22 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
   </section>
 </section>
 
-<section id="dashboard" class="view active">
+
+<section id="go-live" class="view">
+  <div class="hero">
+    <div><div class="eyebrow">FINAL STEP</div><h1>Go Live</h1><p class="sub">Review your setup before activating ColdCloud for customers.</p></div>
+  </div>
+  <div class="panel" style="max-width:760px;padding:22px">
+    <h2 style="font-size:17px;margin:0 0 8px">Your workspace is ready for launch when:</h2>
+    <div class="step"><strong>Business information</strong><p class="muted">Your business details, knowledge, tone and instructions are saved.</p></div>
+    <div class="step"><strong>Channels</strong><p class="muted">At least one customer channel is connected and verified.</p></div>
+    <div class="step"><strong>AI testing</strong><p class="muted">You have tested representative customer questions and checked the answers.</p></div>
+    <p class="sub" style="margin-top:16px">Activation is not available yet. Complete and verify the launch workflow before enabling customer-facing responses.</p>
+    <button class="primary" type="button" disabled style="opacity:.5;cursor:not-allowed;margin-top:12px">Go live — not enabled yet</button>
+  </div>
+</section>
+
+<section id="dashboard" class="view">
   <div class="dashboard-hero">
     <div class="dashboard-hero-copy">
       <div class="eyebrow">ColdCloud Intelligence</div>
@@ -1423,14 +1434,14 @@ function leadStatus(l){return l.status||"new"}
 function initials(name){return String(name||"?").split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()}
 function statusLabel(s){return ({new:"New",contacted:"Contacted",replied:"Replied",followup:"Follow-up",won:"Won",lost:"Lost"})[s]||s}
 function showView(id){
- if(id!=="business-info"&&!businessInfoComplete()){
+ if(id!=="business-info"&&!businessInfoComplete()&&id!=="go-live"){
   id="business-info";
   if(!window._businessGateNotice){window._businessGateNotice=true;setTimeout(()=>{ccAlert("Complete Business Information","ColdCloud needs your business context before you can use the recovery engine. Complete the required form once, then your workspace will unlock.");window._businessGateNotice=false},80)}
  }
  currentViewId=id;
  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));
  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===id));
- document.getElementById("top-title").textContent=({dashboard:"Overview",leads:"Conversations",analytics:"Performance",settings:"Settings","business-info":"Business Brain","agent-builder":"AI Agent","test-ai":"Test AI",integrations:"Channels"})[id]||id[0].toUpperCase()+id.slice(1);
+ document.getElementById("top-title").textContent=({dashboard:"Overview",leads:"Conversations",analytics:"Performance",settings:"Settings","business-info":"Business Information","agent-builder":"AI Agent","test-ai":"Test AI",integrations:"Connect Channels","go-live":"Go Live"})[id]||id[0].toUpperCase()+id.slice(1);
  if(id==="dashboard")renderDashboard();if(id==="leads")renderLeads();if(id==="automations")renderAutomations();if(id==="templates")renderTemplates();if(id==="sequences")renderSequences();if(id==="activity")renderActivity();if(id==="analytics")renderAnalytics();if(id==="settings")renderSettings();if(id==="business-info")renderBusinessInfo();if(id==="agent-builder")renderAgentBuilder();
 }
 document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>showView(b.dataset.view));
