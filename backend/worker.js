@@ -914,6 +914,7 @@ async function handleInboundConversationAI(env,workspace,lead) {
     if(alreadySent){ await finishAIMessage(env,latest.provider_message_id,"ignored","A newer outbound message already exists"); return; }
 
     const decision=await generateConversationDecision(env,workspace.id,currentLead,business);
+    await saveCustomerMemory(env,workspace.id,currentLead.id,decision.customer_memory,latest.provider_message_id);
 
     const allowedStatuses=new Set(["new","contacted","interested","hot","won","lost"]);
     const updates={sequence_paused:1,next_follow_up_at:null,updated_at:now()};
@@ -1190,6 +1191,7 @@ async function handleMessengerInbound(env, connection, pageToken, pageId, sender
     const business = await getBusinessInfoForWorkspace(env, connection.workspace_id, connection.owner_user_id || connection.workspace_id);
     if (missingBusinessFields(business).length) throw new Error("Business information is incomplete");
     const decision = await generateConversationDecision(env, connection.workspace_id, lead, business);
+    await saveCustomerMemory(env, connection.workspace_id, lead.id, decision.customer_memory, providerMessageId);
     await logAIEvent(env, { workspaceId: connection.workspace_id, leadId: lead.id, providerMessageId, eventType: "conversation", action: decision.action, intent: decision.intent, confidence: decision.confidence, summary: decision.summary, replyText: decision.reply, status: "ok" });
     if (decision.action === "reply" && decision.reply) {
       const sentId = await sendAutomaticMessenger(env, pageToken, pageId, senderId, decision.reply);
