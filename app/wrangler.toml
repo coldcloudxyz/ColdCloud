@@ -7,6 +7,10 @@ directory = "."
 binding = "ASSETS"
 not_found_handling = "single-page-application"
 
+[[routes]]
+pattern = "usecoldcloud.xyz"
+custom_domain = true
+
 [vars]
 ALLOWED_ORIGIN = "https://preview.invalid"
 
