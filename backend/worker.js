@@ -2733,7 +2733,8 @@ export default {
           return json({ok:true});
         }
         if(path[2] && req.method==="DELETE"){
-          await env.DB.prepare("DELETE FROM business_knowledge_embeddings WHERE source_id=? AND workspace_id=?").bind(path[2],workspace.id).run();\n          await env.DB.prepare("DELETE FROM business_knowledge_chunks WHERE source_id=? AND workspace_id=?").bind(path[2],workspace.id).run();
+          await env.DB.prepare("DELETE FROM business_knowledge_embeddings WHERE source_id=? AND workspace_id=?").bind(path[2],workspace.id).run();
+          await env.DB.prepare("DELETE FROM business_knowledge_chunks WHERE source_id=? AND workspace_id=?").bind(path[2],workspace.id).run();
           const result=await env.DB.prepare("DELETE FROM business_knowledge_sources WHERE id=? AND workspace_id=?").bind(path[2],workspace.id).run();
           await env.DB.prepare("DELETE FROM business_source_reviews WHERE source_id=? AND workspace_id=?").bind(path[2],workspace.id).run();
           return json({ok:true,deleted:Number(result.meta?.changes||0)>0});
