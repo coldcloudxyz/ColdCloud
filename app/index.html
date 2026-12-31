@@ -77,6 +77,34 @@ html.cc-has-session .app{display:flex!important}
 .bb-quality-track{height:9px;width:42%;border-radius:20px;background:#e9edf4;overflow:hidden}.bb-quality-track span{display:block;width:0;height:100%;background:#315eea;border-radius:20px;transition:width .2s}
 .bb-subheading{margin:22px 0 10px}
 @media(max-width:760px){.bb-quality-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bb-quality-score{align-items:flex-start;flex-direction:column}.bb-quality-track{width:100%}.bb-item{flex-direction:column}.bb-item-actions{justify-content:flex-start}}
+
+/* Business Information — source-first, progressive onboarding */
+#business-info .brain-shell:first-of-type{gap:18px}
+#business-info .brain-heading h2{font-size:23px;letter-spacing:-.04em}
+#business-info .brain-heading p{max-width:650px;line-height:1.6}
+#business-info .brain-import-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#business-info .brain-import-card{padding:22px;border-radius:16px;min-height:220px}
+#business-info .brain-card-copy h3{font-size:15px}
+#business-info .brain-card-copy p{font-size:12px;line-height:1.55;min-height:38px}
+#business-info .brain-import-feedback{font-size:11px;line-height:1.5}
+#business-info .bi-manual-details,
+#business-info .bi-advanced-details{background:#fff;border:1px solid #e5e5ea;border-radius:14px;overflow:hidden}
+#business-info .bi-manual-details>summary,
+#business-info .bi-advanced-details>summary{list-style:none;cursor:pointer;padding:17px 20px;font-size:12px;font-weight:700;color:#27272a;display:flex;align-items:center;gap:10px}
+#business-info .bi-manual-details>summary::-webkit-details-marker,
+#business-info .bi-advanced-details>summary::-webkit-details-marker{display:none}
+#business-info .bi-manual-details>summary:before,
+#business-info .bi-advanced-details>summary:before{content:"+";display:grid;place-items:center;width:23px;height:23px;border-radius:7px;background:#f4f4f5;color:#52525b;font-size:16px}
+#business-info .bi-manual-details[open]>summary:before,
+#business-info .bi-advanced-details[open]>summary:before{content:"−"}
+#business-info .bi-manual-details>summary span,
+#business-info .bi-advanced-details>summary span{font-size:10px;font-weight:500;color:#8e8e93;margin-left:auto}
+#business-info .bi-manual-details .brain-profile-form{border:0;border-top:1px solid #eee;border-radius:0;box-shadow:none}
+#business-info .bi-advanced-details{margin:22px auto 0;max-width:1160px}
+#business-info .bi-advanced-details #business-brain-modules{border:0;margin:0!important}
+#business-info .bi-advanced-details[open]>summary{border-bottom:1px solid #eee}
+@media(max-width:700px){#business-info .brain-import-grid{grid-template-columns:1fr}#business-info .bi-manual-details>summary,#business-info .bi-advanced-details>summary{align-items:flex-start;flex-wrap:wrap}#business-info .bi-manual-details>summary span,#business-info .bi-advanced-details>summary span{width:100%;margin-left:33px}}
+
 </style></style></style></style>
 </style>
 <script id="facebook-jssdk" async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js"></script>
@@ -581,17 +609,17 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 
     <div class="brain-shell">
       <div class="brain-heading">
-        <div><span class="brain-kicker">YOUR BUSINESS CONTEXT</span><h2>Build your Business Brain</h2><p>Give ColdCloud the context it needs. Import what already exists, then fill only the essentials.</p></div>
+        <div><span class="brain-kicker">STEP 1 · ADD YOUR SOURCES</span><h2>Teach ColdCloud about your business</h2><p>Start with your website or business documents. ColdCloud will extract the useful details so you do not have to write everything manually.</p></div>
         <div class="brain-status"><span class="brain-status-dot"></span><span>Private to your workspace</span></div>
       </div>
       <div class="brain-import-grid">
         <article class="brain-import-card brain-website-card">
-          <div class="brain-card-icon">↗</div><div class="brain-card-copy"><h3>Import your website</h3><p>Pull your business details, products and policies from a public website.</p></div>
+          <div class="brain-card-icon">↗</div><div class="brain-card-copy"><h3>Add your website</h3><p>Paste your website and let ColdCloud import available business information.</p></div>
           <div class="brain-input-row"><input id="bi-website-url" type="url" placeholder="https://yourbusiness.com"><button type="button" class="brain-button brain-button-dark" id="bi-import-website">Import site <span>↗</span></button></div>
           <div id="bi-website-status" class="brain-import-feedback" role="status" aria-live="polite">Paste a public website URL to import its content.</div>
         </article>
         <article class="brain-import-card">
-          <div class="brain-card-icon">▤</div><div class="brain-card-copy"><h3>Upload your documents</h3><p>Bring in brochures, price lists, FAQs and service documents.</p></div>
+          <div class="brain-card-icon">▤</div><div class="brain-card-copy"><h3>Upload business documents</h3><p>Add brochures, price lists, FAQs, menus or service documents.</p></div>
           <label class="brain-dropzone" for="bi-documents"><span class="brain-upload-icon">↑</span><span><strong>Choose files</strong> or drop them here</span><small>PDF, DOCX, TXT, MD, CSV · Up to 5 MB each</small></label>
           <input id="bi-documents" class="brain-file-input" type="file" accept=".pdf,.docx,.txt,.md,.csv" multiple>
           <div id="bi-selected-files" class="brain-selected-files">No files selected</div>
@@ -599,7 +627,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
           <div id="bi-document-status" class="brain-import-feedback" role="status" aria-live="polite">Choose files to see their names and upload status.</div>
         </article>
       </div>
-      <div class="brain-divider"><span>OR ADD THE DETAILS YOURSELF</span></div>
+      <details class="bi-manual-details"><summary> Add or correct business details manually <span>Optional · for anything the sources missed</span></summary>
       <form id="business-info-form" class="brain-profile-form">
         <div class="brain-profile-heading"><div><h3>Business essentials</h3><p>Just the basics. You can add more knowledge anytime.</p></div><span class="brain-step">01 <i>/</i> 03</span></div>
         <div class="brain-fields">
@@ -633,11 +661,13 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
         </div>
         <div class="brain-form-footer"><div><div id="business-info-error" class="form-error"></div><span id="business-info-status" class="saved-state"></span></div><button type="submit" class="brain-button brain-button-dark" id="save-business-info">Save business profile <span>→</span></button></div>
       </form>
+      </details>
     </div>
   </div>
+  <details class="bi-advanced-details"><summary>Advanced knowledge management <span>Products, source quality and transcripts</span></summary>
   <div class="brain-shell" id="business-brain-modules">
     <div class="brain-heading">
-      <div><span class="brain-kicker">BUSINESS BRAIN WORKSPACE</span><h2>Manage your business knowledge</h2><p>Keep your catalog, source material and verified information accurate. Everything here is scoped to this workspace.</p></div>
+      <div><span class="brain-kicker">BUSINESS BRAIN WORKSPACE</span><h2>Review and manage your knowledge</h2><p>These advanced tools are available when you need to maintain your catalog or inspect source quality.</p></div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div class="brain-status"><span class="brain-status-dot"></span><span>Connected to AI retrieval</span></div><button type="button" class="brain-button brain-button-dark" id="bi-build-brain">Build AI Brain ↗</button></div>
     </div>
     <div id="bi-brain-result" class="notice" style="display:none;margin:0 0 16px;line-height:1.6"></div>
@@ -688,6 +718,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
       <div class="bb-form-actions"><span class="brain-inline-status" id="bb-transcript-status">Paste a transcript to add it to your Knowledge Library.</span><button type="button" class="brain-button brain-button-dark" id="bb-transcript-save">Save transcript</button></div>
     </section>
   </div>
+  </details>
 
   
 </section>
