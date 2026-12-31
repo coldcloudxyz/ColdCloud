@@ -1115,6 +1115,69 @@ async function createCapturedLead(env, workspaceId, data) {
   return { created: true, id };
 }
 
+
+async function sendAutomaticMessenger(env, pageToken, pageId, recipientId, text) {
+  const version = env.META_GRAPH_VERSION || "v25.0";
+  const response = await fetch("https://graph.facebook.com/" + version + "/" + encodeURIComponent(pageId) + "/messages", {
+    method: "POST",
+    headers: { "content-type": "application/json", Authorization: "Bearer " + pageToken },
+    body: JSON.stringify({ recipient: { id: recipientId }, messaging_type: "RESPONSE", message: { text: String(text || "").slice(0, 1800) } })
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data?.error?.message || "Messenger could not send the reply");
+  return String(data?.message_id || "");
+}
+
+async function handleMessengerInbound(env, connection, pageToken, pageId, senderId, textBody, providerMessageId) {
+  if (!textBody || !senderId || !providerMessageId) return;
+  const duplicate = await env.DB.prepare("SELECT id FROM messages WHERE provider_message_id=? LIMIT 1").bind(providerMessageId).first().catch(() => null);
+  if (duplicate) return;
+  let lead = await env.DB.prepare("SELECT * FROM leads WHERE workspace_id=? AND source='Messenger' AND notes LIKE ? LIMIT 1")
+    .bind(connection.workspace_id, "%PSID:" + senderId + "%").first();
+  if (!lead) {
+    let senderName = "Messenger contact";
+    try { const profile = await metaGraph(encodeURIComponent(senderId) + "?fields=name", pageToken, env.META_GRAPH_VERSION || "v25.0"); if (profile.name) senderName = String(profile.name).slice(0, 120); } catch {}
+    const id = uid(), createdAt = now();
+    await insertDynamic(env, "leads", {
+      id, workspace_id: connection.workspace_id, name: senderName,
+      phone: "msg:" + (await sha256Hex(senderId)).slice(0, 12), email: "", source: "Messenger", interest: textBody.slice(0, 500),
+      notes: "Messenger contact · PSID:" + senderId, status: "new",
+      whatsapp_opt_in: 0, whatsapp_opt_out: 0, sequence_paused: 1, sequence_id: null,
+      sequence_progress: 0, sequence_plan: "[]", next_follow_up_at: null, created_at: createdAt, updated_at: createdAt
+    });
+    lead = await env.DB.prepare("SELECT * FROM leads WHERE id=? AND workspace_id=? LIMIT 1").bind(id, connection.workspace_id).first();
+    await logActivity(env, connection.workspace_id, id, "New Messenger conversation");
+  }
+  const createdAt = now();
+  await insertDynamic(env, "messages", {
+    id: uid(), workspace_id: connection.workspace_id, user_id: connection.workspace_id, lead_id: lead.id,
+    direction: "in", channel: "Messenger", body: textBody.slice(0, 5000), status: "received",
+    provider_message_id: providerMessageId, created_at: createdAt
+  });
+  await updateDynamic(env, "leads", { last_inbound_at: createdAt, sequence_paused: 1, status: "contacted", next_follow_up_at: null, updated_at: createdAt }, "id=? AND workspace_id=?", [lead.id, connection.workspace_id]);
+  try {
+    const business = await getBusinessInfoForWorkspace(env, connection.workspace_id, connection.owner_user_id || connection.workspace_id);
+    if (missingBusinessFields(business).length) throw new Error("Business information is incomplete");
+    const decision = await generateConversationDecision(env, connection.workspace_id, lead, business);
+    await logAIEvent(env, { workspaceId: connection.workspace_id, leadId: lead.id, providerMessageId, eventType: "conversation", action: decision.action, intent: decision.intent, confidence: decision.confidence, summary: decision.summary, replyText: decision.reply, status: "ok" });
+    if (decision.action === "reply" && decision.reply) {
+      const sentId = await sendAutomaticMessenger(env, pageToken, pageId, senderId, decision.reply);
+      await insertDynamic(env, "messages", {
+        id: uid(), workspace_id: connection.workspace_id, user_id: connection.workspace_id, lead_id: lead.id,
+        direction: "out", channel: "Messenger", body: decision.reply, status: "sent",
+        provider_message_id: sentId || null, created_at: now()
+      });
+      await logActivity(env, connection.workspace_id, lead.id, "AI replied on Messenger · " + decision.intent);
+    } else if (decision.action === "handoff") {
+      await logActivity(env, connection.workspace_id, lead.id, "Messenger conversation needs human handoff");
+    }
+  } catch (err) {
+    await logAIEvent(env, { workspaceId: connection.workspace_id, leadId: lead.id, providerMessageId, eventType: "conversation", action: "error", status: "error", error: String(err?.message || err) });
+    await logActivity(env, connection.workspace_id, lead.id, "Messenger AI reply failed — needs attention");
+    console.warn("Messenger AI handling failed:", err?.message || err);
+  }
+}
+
 async function processMetaWebhook(req, env) {
   const raw = await req.text();
   const signature = req.headers.get("X-Hub-Signature-256") || "";
@@ -1157,25 +1220,8 @@ async function processMetaWebhook(req, env) {
       const textBody = String(messaging.message?.text || "").trim();
       if (!senderId || !textBody || messaging.message?.is_echo) continue;
       try {
-        const existing = await env.DB.prepare("SELECT id FROM leads WHERE workspace_id=? AND source='Messenger' AND notes LIKE ? LIMIT 1")
-          .bind(connection.workspace_id, "%PSID:" + senderId + "%").first();
-        if (existing) {
-          await logActivity(env, connection.workspace_id, existing.id, "Messenger message received: " + textBody.slice(0, 180));
-        } else {
-          let senderName = "Messenger contact";
-          try { const profile = await metaGraph(encodeURIComponent(senderId) + "?fields=name", pageToken, version); if (profile.name) senderName = String(profile.name).slice(0, 120); } catch {}
-          const id = uid(), createdAt = now();
-          await insertDynamic(env, "leads", {
-            id, workspace_id: connection.workspace_id, name: senderName,
-            phone: ("msg:" + (await sha256Hex(senderId)).slice(0, 12)), email: "", source: "Messenger", interest: textBody.slice(0, 500),
-            notes: "Messenger contact · PSID:" + senderId, status: "new",
-            whatsapp_opt_in: 0, whatsapp_opt_out: 0, sequence_paused: 1,
-            sequence_id: null, sequence_progress: 0, sequence_plan: "[]",
-            next_follow_up_at: null, created_at: createdAt, updated_at: createdAt
-          });
-          await logActivity(env, connection.workspace_id, id, "New Messenger conversation");
-        }
-      } catch (err) { console.warn("Messenger lead sync failed:", err?.message || err); }
+        await handleMessengerInbound(env, connection, pageToken, pageId, senderId, textBody, String(messaging.message?.mid || ""));
+      } catch (err) { console.warn("Messenger inbound handling failed:", err?.message || err); }
     }
   }
   return json({ ok: true });
