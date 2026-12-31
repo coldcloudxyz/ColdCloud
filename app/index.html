@@ -105,6 +105,15 @@ html.cc-has-session .app{display:flex!important}
 #business-info .bi-advanced-details[open]>summary{border-bottom:1px solid #eee}
 @media(max-width:700px){#business-info .brain-import-grid{grid-template-columns:1fr}#business-info .bi-manual-details>summary,#business-info .bi-advanced-details>summary{align-items:flex-start;flex-wrap:wrap}#business-info .bi-manual-details>summary span,#business-info .bi-advanced-details>summary span{width:100%;margin-left:33px}}
 
+#customer-memory .customer-memory-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:15px 0;border-bottom:1px solid #f0eeeb}
+#customer-memory .customer-memory-row:last-child{border-bottom:0}
+#customer-memory .customer-memory-copy{min-width:0;flex:1}
+#customer-memory .customer-memory-meta{display:flex;align-items:center;gap:10px;margin-bottom:6px;text-transform:capitalize;font-size:11px}
+#customer-memory .customer-memory-meta strong{font-weight:700;color:#27272a}
+#customer-memory .customer-memory-meta span{color:#71717a}
+#customer-memory .customer-memory-text{font-size:13px;line-height:1.5;margin-bottom:6px;overflow-wrap:anywhere}
+#customer-memory .customer-memory-actions{display:flex;gap:7px;flex-shrink:0}
+@media(max-width:650px){#customer-memory .customer-memory-row{align-items:flex-start;flex-direction:column}#customer-memory .customer-memory-actions{width:100%}}
 </style></style></style></style>
 </style>
 <script id="facebook-jssdk" async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js"></script>
@@ -586,6 +595,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
     <button class="active" data-view="business-info">01 <span>Business Information</span></button>
     <button data-view="integrations">02 <span>Connect Channels</span></button>
     <button data-view="test-ai">03 <span>Test AI</span></button>
+    <button data-view="customer-memory">04 <span>Customer Memory</span></button>
   </div>
 </aside>
 <main class="main">
@@ -943,6 +953,12 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
     <h3>Danger Zone</h3>
     <div class="setting-row"><div><div class="setting-label">Delete account</div><div class="setting-help">Permanently delete your ColdCloud account and workspace data.</div></div><button class="ghost" data-action="delete-account">Delete account</button></div>
   </div>
+</section>
+
+<section id="customer-memory" class="view">
+  <div class="hero"><div><div class="eyebrow">CUSTOMER INTELLIGENCE</div><h1>Customer Memory</h1><p class="sub">Review what ColdCloud remembers from customer conversations. Correct outdated details or remove anything that should no longer be used.</p></div><button class="ghost" id="customer-memory-refresh" type="button">Refresh</button></div>
+  <div class="panel"><div class="panel-head"><span class="panel-title">Stored memories</span><span class="muted" id="customer-memory-count">Loading…</span></div><div class="panel-body" id="customer-memory-list"><div class="empty">Loading customer memories…</div></div></div>
+  <p class="muted" style="margin:12px 2px">Memories are private to this workspace. Removing a memory deactivates it so the AI will no longer use it.</p>
 </section>
 
 </div></main></div>
@@ -1407,6 +1423,7 @@ function refreshUI(){
   if(currentViewId==="sequences")renderSequences();
   if(currentViewId==="activity")renderActivity();
   if(currentViewId==="analytics")renderAnalytics();
+  if(currentViewId==="customer-memory")renderCustomerMemory();
   if(currentViewId==="integrations")renderBusinessInfo();
   if(currentLeadId && document.getElementById("lead-detail")?.classList.contains("open"))openLead(currentLeadId);
  }catch(err){console.error("ColdCloud UI sync error:",err)}
@@ -1456,6 +1473,31 @@ function log(text,leadId=""){state.activity.unshift({id:uid(),text,leadId,time:n
 function leadStatus(l){return l.status||"new"}
 function initials(name){return String(name||"?").split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()}
 function statusLabel(s){return ({new:"New",contacted:"Contacted",replied:"Replied",followup:"Follow-up",won:"Won",lost:"Lost"})[s]||s}
+async function renderCustomerMemory(){
+ const list=document.getElementById("customer-memory-list"),count=document.getElementById("customer-memory-count");
+ if(!list)return;
+ list.innerHTML='<div class="empty">Loading customer memories…</div>';
+ const result=await apiRequest("/api/customer-memory");
+ if(!result?.memories){list.innerHTML='<div class="empty">'+esc(apiLastError||"Could not load customer memories.")+'</div>';if(count)count.textContent="Unavailable";return;}
+ const memories=result.memories||[];
+ if(count)count.textContent=memories.length+" memories";
+ if(!memories.length){list.innerHTML='<div class="empty">No customer memories yet. ColdCloud will add useful, explicitly stated preferences and requirements as conversations happen.</div>';return;}
+ list.innerHTML=memories.map(m=>'<div class="customer-memory-row"><div class="customer-memory-copy"><div class="customer-memory-meta"><strong>'+esc((m.memory_type||"Memory").replace(/_/g," "))+'</strong><span>'+Math.round(Number(m.confidence||0)*100)+'% confidence</span></div><div class="customer-memory-text">'+esc(m.memory_text)+'</div><div class="muted">Lead: '+esc(m.lead_id)+' · Updated '+esc(m.updated_at||"")+'</div></div><div class="customer-memory-actions"><button class="ghost" type="button" data-memory-edit="'+esc(m.id)+'">Edit</button><button class="ghost" type="button" data-memory-delete="'+esc(m.id)+'">Forget</button></div></div>').join("");
+ list.querySelectorAll("[data-memory-edit]").forEach(button=>button.addEventListener("click",async()=>{
+  const row=memories.find(x=>x.id===button.dataset.memoryEdit);if(!row)return;
+  const text=prompt("Correct this customer memory:",row.memory_text);if(text===null)return;
+  const updated=await apiRequest("/api/customer-memory/"+encodeURIComponent(row.id),{method:"PATCH",body:JSON.stringify({text})});
+  if(!updated){ccAlert("Could not update memory",apiLastError||"Please try again.");return;}await renderCustomerMemory();
+ }));
+ list.querySelectorAll("[data-memory-delete]").forEach(button=>button.addEventListener("click",async()=>{
+  const row=memories.find(x=>x.id===button.dataset.memoryDelete);if(!row)return;
+  if(!confirm("Stop ColdCloud from using this memory?"))return;
+  const removed=await apiRequest("/api/customer-memory/"+encodeURIComponent(row.id),{method:"DELETE"});
+  if(!removed){ccAlert("Could not remove memory",apiLastError||"Please try again.");return;}await renderCustomerMemory();
+ }));
+}
+document.getElementById("customer-memory-refresh")?.addEventListener("click",renderCustomerMemory);
+
 function showView(id){
  if(id!=="business-info"&&!businessInfoComplete()){
   id="business-info";
@@ -1464,8 +1506,8 @@ function showView(id){
  currentViewId=id;
  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));
  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===id));
- document.getElementById("top-title").textContent=({dashboard:"Overview",leads:"Conversations",analytics:"Performance",settings:"Settings","business-info":"Business Information","agent-builder":"AI Agent","test-ai":"Test AI",integrations:"Connect Channels","go-live":"Go Live"})[id]||id[0].toUpperCase()+id.slice(1);
- if(id==="dashboard")renderDashboard();if(id==="leads")renderLeads();if(id==="automations")renderAutomations();if(id==="templates")renderTemplates();if(id==="sequences")renderSequences();if(id==="activity")renderActivity();if(id==="analytics")renderAnalytics();if(id==="settings")renderSettings();if(id==="business-info")renderBusinessInfo();if(id==="agent-builder")renderAgentBuilder();
+ document.getElementById("top-title").textContent=({dashboard:"Overview",leads:"Conversations",analytics:"Performance",settings:"Settings","business-info":"Business Information","agent-builder":"AI Agent","test-ai":"Test AI",integrations:"Connect Channels","go-live":"Go Live","customer-memory":"Customer Memory"})[id]||id[0].toUpperCase()+id.slice(1);
+ if(id==="dashboard")renderDashboard();if(id==="leads")renderLeads();if(id==="automations")renderAutomations();if(id==="templates")renderTemplates();if(id==="sequences")renderSequences();if(id==="activity")renderActivity();if(id==="analytics")renderAnalytics();if(id==="settings")renderSettings();if(id==="business-info")renderBusinessInfo();if(id==="customer-memory")renderCustomerMemory();if(id==="agent-builder")renderAgentBuilder();
 }
 document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>showView(b.dataset.view));
 
