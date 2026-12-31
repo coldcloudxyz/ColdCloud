@@ -530,7 +530,8 @@ async function getBusinessKnowledge(env,workspaceId,query=""){
       const lexical=useful.reduce((n,term)=>n+(lower.includes(term)?1+Math.min(2,lower.split(term).length-1):0),0);
       const titleScore=useful.reduce((n,term)=>n+(String(row.title||"").toLowerCase().includes(term)?3:0),0);
       const exactPhrase=String(query||"").trim().length>3&&lower.includes(String(query).toLowerCase().trim())?5:0;
-      const semantic=Number(semanticScores.get(row.chunk_id)||0);\n      return {content,index,score:lexical+titleScore+exactPhrase+Math.max(0,semantic)*8};
+      const semantic=Number(semanticScores.get(row.chunk_id)||0);
+      return {content,index,score:lexical+titleScore+exactPhrase+Math.max(0,semantic)*8};
     });
     const selected=useful.length?scored.filter(x=>x.score>0).sort((x,y)=>y.score-x.score||x.index-y.index).slice(0,10):scored.slice(0,5);
     const content=selected.sort((x,y)=>x.index-y.index).map(x=>x.content).join("\n").slice(0,4500);
