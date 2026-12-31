@@ -437,7 +437,33 @@ function parseJsonArray(value){try{const parsed=JSON.parse(value||"[]");return A
 function cleanStringArray(value){return Array.isArray(value)?value.map(item=>String(item||"").trim().slice(0,500)).filter(Boolean).slice(0,40):[]}
 function cleanVariants(value){return Array.isArray(value)?value.slice(0,40).map(item=>({name:String(item?.name||"").trim().slice(0,120),sku:String(item?.sku||"").trim().slice(0,80),priceAmount:String(item?.priceAmount??"").trim().slice(0,40),availability:String(item?.availability||"available").slice(0,30),attributes:cleanStringArray(item?.attributes)})).filter(item=>item.name):[]}
 
-async function syncBusinessKnowledgeChunks(env,workspaceId,sourceId,content){
+async function generateGeminiEmbedding(env,text,taskType="RETRIEVAL_DOCUMENT",title=""){
+  const apiKey=String(env.GEMINI_API_KEY||"").trim();
+  if(!apiKey||!String(text||"").trim())return null;
+  const model=String(env.GEMINI_EMBEDDING_MODEL||"gemini-embedding-001").trim();
+  const response=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":embedContent?key="+encodeURIComponent(apiKey),{
+    method:"POST",headers:{"content-type":"application/json"},
+    body:JSON.stringify({model:"models/"+model,content:{parts:[{text:String(text).slice(0,7000)}]},taskType,outputDimensionality:768,...(title&&taskType==="RETRIEVAL_DOCUMENT"?{title:String(title).slice(0,200)}:{})})
+  });
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data?.error?.message||"Gemini embedding request failed");
+  const values=data?.embedding?.values;
+  return Array.isArray(values)&&values.length?values:null;
+}
+
+async function indexKnowledgeChunk(env,workspaceId,sourceId,chunkId,content,title=""){
+  if(!(await tableExists(env,"business_knowledge_embeddings")))return false;
+  try{
+    const vector=await generateGeminiEmbedding(env,(title?title+"\n":"")+content,"RETRIEVAL_DOCUMENT",title);
+    if(!vector)return false;
+    await env.DB.prepare("INSERT INTO business_knowledge_embeddings (id,workspace_id,chunk_id,source_id,embedding_model,dimensions,embedding_json,created_at) VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(workspace_id,chunk_id) DO UPDATE SET embedding_model=excluded.embedding_model,dimensions=excluded.dimensions,embedding_json=excluded.embedding_json,created_at=excluded.created_at")
+      .bind(uid(),workspaceId,chunkId,sourceId,String(env.GEMINI_EMBEDDING_MODEL||"gemini-embedding-001"),vector.length,JSON.stringify(vector),now()).run();
+    return true;
+  }catch(error){console.warn("Knowledge embedding skipped:",error?.message||error);return false;}
+}
+
+async function syncBusinessKnowledgeChunks(env,workspaceId,sourceId,content,title=""){
+  await env.DB.prepare("DELETE FROM business_knowledge_embeddings WHERE workspace_id=? AND source_id=?").bind(workspaceId,sourceId).run();
   await env.DB.prepare("DELETE FROM business_knowledge_chunks WHERE workspace_id=? AND source_id=?").bind(workspaceId,sourceId).run();
   const text=String(content||"").trim();if(!text)return;
   const paragraphs=text.split(/\n+/).map(x=>x.trim()).filter(Boolean);
@@ -448,14 +474,18 @@ async function syncBusinessKnowledgeChunks(env,workspaceId,sourceId,content){
   }
   if(current)chunks.push(current);
   const stamp=now();
-  for(let index=0;index<chunks.length;index++)await env.DB.prepare("INSERT INTO business_knowledge_chunks (id,workspace_id,source_id,chunk_index,content_text,created_at) VALUES (?,?,?,?,?,?)").bind(uid(),workspaceId,sourceId,index,chunks[index],stamp).run();
+  for(let index=0;index<chunks.length;index++){
+    const chunkId=uid();
+    await env.DB.prepare("INSERT INTO business_knowledge_chunks (id,workspace_id,source_id,chunk_index,content_text,created_at) VALUES (?,?,?,?,?,?)").bind(chunkId,workspaceId,sourceId,index,chunks[index],stamp).run();
+    await indexKnowledgeChunk(env,workspaceId,sourceId,chunkId,chunks[index],title);
+  }
 }
 
 async function getBusinessKnowledge(env,workspaceId,query=""){
   if(!(await tableExists(env,"business_knowledge_sources")))return [];
   let rows=[];
   if(await tableExists(env,"business_knowledge_chunks")){
-    rows=(await env.DB.prepare("SELECT s.id AS source_id,s.title,s.source_type,s.status,s.updated_at,COALESCE(c.content_text,s.content_text) AS content_text,s.created_at FROM business_knowledge_sources s LEFT JOIN business_knowledge_chunks c ON c.source_id=s.id AND c.workspace_id=s.workspace_id WHERE s.workspace_id=? AND (c.id IS NOT NULL OR NOT EXISTS (SELECT 1 FROM business_knowledge_chunks z WHERE z.source_id=s.id AND z.workspace_id=s.workspace_id)) ORDER BY s.created_at DESC,c.chunk_index LIMIT 300").bind(workspaceId).all()).results||[];
+    rows=(await env.DB.prepare("SELECT s.id AS source_id,c.id AS chunk_id,s.title,s.source_type,s.status,s.updated_at,COALESCE(c.content_text,s.content_text) AS content_text,s.created_at FROM business_knowledge_sources s LEFT JOIN business_knowledge_chunks c ON c.source_id=s.id AND c.workspace_id=s.workspace_id WHERE s.workspace_id=? AND (c.id IS NOT NULL OR NOT EXISTS (SELECT 1 FROM business_knowledge_chunks z WHERE z.source_id=s.id AND z.workspace_id=s.workspace_id)) ORDER BY s.created_at DESC,c.chunk_index LIMIT 300").bind(workspaceId).all()).results||[];
   }else{
     rows=(await env.DB.prepare("SELECT id AS source_id,title,source_type,status,updated_at,content_text,created_at FROM business_knowledge_sources WHERE workspace_id=? ORDER BY created_at DESC LIMIT 60").bind(workspaceId).all()).results||[];
   }
@@ -471,6 +501,24 @@ async function getBusinessKnowledge(env,workspaceId,query=""){
       rows.push({source_id:"catalog:"+product.sku,title:"Catalog: "+product.name,source_type:"catalog_product",status:"active",content_text:detail,updated_at:product.updated_at,created_at:product.updated_at});
     }
   }
+  let semanticScores=new Map();
+  if(String(query||"").trim()&&await tableExists(env,"business_knowledge_embeddings")){
+    try{
+      const queryVector=await generateGeminiEmbedding(env,String(query).slice(0,2000),"RETRIEVAL_QUERY");
+      if(queryVector){
+        const vectors=(await env.DB.prepare("SELECT chunk_id,embedding_json FROM business_knowledge_embeddings WHERE workspace_id=? AND dimensions=? LIMIT 500").bind(workspaceId,queryVector.length).all()).results||[];
+        const norm=Math.sqrt(queryVector.reduce((sum,value)=>sum+value*value,0))||1;
+        for(const item of vectors){
+          let vector;try{vector=JSON.parse(item.embedding_json||"[]");}catch{continue;}
+          if(!Array.isArray(vector)||vector.length!==queryVector.length)continue;
+          let dot=0,otherNorm=0;
+          for(let i=0;i<vector.length;i++){const value=Number(vector[i])||0;dot+=queryVector[i]*value;otherNorm+=value*value;}
+          const score=dot/(norm*(Math.sqrt(otherNorm)||1));
+          if(Number.isFinite(score))semanticScores.set(item.chunk_id,score);
+        }
+      }
+    }catch(error){console.warn("Semantic retrieval fallback:",error?.message||error);}
+  }
   const terms=[...new Set(String(query||"").toLowerCase().match(/[a-z0-9]{2,}/g)||[])];
   const stop=new Set(["the","and","for","with","that","this","you","your","are","was","how","what","can","does","from","have","has","our","about","please","could","would","hello","hi"]);
   const useful=terms.filter(term=>!stop.has(term)),ranked=[];
@@ -482,7 +530,7 @@ async function getBusinessKnowledge(env,workspaceId,query=""){
       const lexical=useful.reduce((n,term)=>n+(lower.includes(term)?1+Math.min(2,lower.split(term).length-1):0),0);
       const titleScore=useful.reduce((n,term)=>n+(String(row.title||"").toLowerCase().includes(term)?3:0),0);
       const exactPhrase=String(query||"").trim().length>3&&lower.includes(String(query).toLowerCase().trim())?5:0;
-      return {content,index,score:lexical+titleScore+exactPhrase};
+      const semantic=Number(semanticScores.get(row.chunk_id)||0);\n      return {content,index,score:lexical+titleScore+exactPhrase+Math.max(0,semantic)*8};
     });
     const selected=useful.length?scored.filter(x=>x.score>0).sort((x,y)=>y.score-x.score||x.index-y.index).slice(0,10):scored.slice(0,5);
     const content=selected.sort((x,y)=>x.index-y.index).map(x=>x.content).join("\n").slice(0,4500);
@@ -2662,7 +2710,7 @@ export default {
           if(content.length>60000)return json({ok:false,error:"Source exceeds 60,000 characters."},413);
           if(kind!=="website"&&body.url){try{const ref=new URL(String(body.url));if(!["http:","https:"].includes(ref.protocol))throw new Error();url=ref.toString().slice(0,1000);}catch{return json({ok:false,error:"Enter a valid HTTP or HTTPS reference URL."},400);}}
           const id=uid(),stamp=now();await env.DB.prepare("INSERT INTO business_knowledge_sources (id,workspace_id,source_type,title,source_url,content_text,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)").bind(id,workspace.id,kind,title,url,content,stamp,stamp).run();
-          await syncBusinessKnowledgeChunks(env,workspace.id,id,content);
+          await syncBusinessKnowledgeChunks(env,workspace.id,id,content,title);
           return json({ok:true,id,title,characters:content.length});
         }
         if(path[2] && req.method==="GET"){
@@ -2677,14 +2725,14 @@ export default {
           if(content!==undefined&&!content)return json({ok:false,error:"Source content is required."},400);
           if(content!==undefined&&content.length>60000)return json({ok:false,error:"Source exceeds 60,000 characters."},413);
           if(title!==undefined||content!==undefined)await updateDynamic(env,"business_knowledge_sources",{title,content_text:content,updated_at:now()},"id=? AND workspace_id=?",[path[2],workspace.id]);
-          if(content!==undefined)await syncBusinessKnowledgeChunks(env,workspace.id,path[2],content);
+          if(content!==undefined)await syncBusinessKnowledgeChunks(env,workspace.id,path[2],content,title||"");
           if(body.reviewStatus==="reviewed"||body.reviewStatus==="needs_review"){
             await env.DB.prepare("INSERT INTO business_source_reviews (id,workspace_id,source_id,status,reviewed_at,updated_at) VALUES (?,?,?,?,?,?) ON CONFLICT(workspace_id,source_id) DO UPDATE SET status=excluded.status,reviewed_at=excluded.reviewed_at,updated_at=excluded.updated_at").bind(uid(),workspace.id,path[2],body.reviewStatus,body.reviewStatus==="reviewed"?now():null,now()).run();
           }
           return json({ok:true});
         }
         if(path[2] && req.method==="DELETE"){
-          await env.DB.prepare("DELETE FROM business_knowledge_chunks WHERE source_id=? AND workspace_id=?").bind(path[2],workspace.id).run();
+          await env.DB.prepare("DELETE FROM business_knowledge_embeddings WHERE source_id=? AND workspace_id=?").bind(path[2],workspace.id).run();\n          await env.DB.prepare("DELETE FROM business_knowledge_chunks WHERE source_id=? AND workspace_id=?").bind(path[2],workspace.id).run();
           const result=await env.DB.prepare("DELETE FROM business_knowledge_sources WHERE id=? AND workspace_id=?").bind(path[2],workspace.id).run();
           await env.DB.prepare("DELETE FROM business_source_reviews WHERE source_id=? AND workspace_id=?").bind(path[2],workspace.id).run();
           return json({ok:true,deleted:Number(result.meta?.changes||0)>0});
