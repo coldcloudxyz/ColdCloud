@@ -1409,7 +1409,7 @@ function showView(id){
  currentViewId=id;
  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));
  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===id));
- document.getElementById("top-title").textContent=id==="business-info"?"Business Info":id==="test-ai"?"Test AI":id[0].toUpperCase()+id.slice(1);
+ document.getElementById("top-title").textContent=({dashboard:"Overview",leads:"Conversations",analytics:"Performance",settings:"Settings","business-info":"Business Brain","test-ai":"Test AI"})[id]||id[0].toUpperCase()+id.slice(1);
  if(id==="dashboard")renderDashboard();if(id==="leads")renderLeads();if(id==="automations")renderAutomations();if(id==="templates")renderTemplates();if(id==="sequences")renderSequences();if(id==="activity")renderActivity();if(id==="analytics")renderAnalytics();if(id==="settings")renderSettings();if(id==="business-info")renderBusinessInfo();
 }
 document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>showView(b.dataset.view));
