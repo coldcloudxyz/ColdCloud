@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ColdCloud — Master Admin</title>
+<style>
+:root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#18181b;background:#f6f7fb;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0}.shell{display:flex;min-height:100vh}.side{width:230px;background:#111827;color:#fff;padding:26px 16px;flex:none}.brand{font-weight:750;font-size:19px;letter-spacing:-.5px;padding:4px 10px 38px}.brand span{color:#93c5fd}.side-label{font-size:10px;letter-spacing:1.5px;color:#94a3b8;padding:0 10px 12px}.nav{display:grid;gap:5px}.nav div{padding:11px 12px;border-radius:9px;color:#cbd5e1;font-size:13px}.nav button{border:0;text-align:left;background:transparent;width:100%;font:inherit;padding:11px 12px;border-radius:9px;color:#cbd5e1;font-size:13px;cursor:pointer}.nav button:hover{background:#1e293b}.nav button.active{background:#253247;color:white}.side-note{margin:36px 10px 0;color:#94a3b8;font-size:11px;line-height:1.6}.main{min-width:0;flex:1}.top{height:66px;background:#fff;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;padding:0 34px}.top small{color:#64748b}.admin-pill{font-size:11px;background:#eff6ff;color:#1d4ed8;border-radius:30px;padding:7px 11px}.content{max-width:1250px;margin:auto;padding:36px}.eyebrow{font-size:10px;font-weight:700;letter-spacing:1.5px;color:#2563eb;margin-bottom:9px}h1{font-size:30px;letter-spacing:-1.2px;margin:0 0 7px}.sub{color:#64748b;font-size:13px;margin:0 0 28px}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:22px}.metric,.panel{background:white;border:1px solid #e5e7eb;border-radius:13px}.metric{padding:18px}.metric-label{font-size:11px;color:#64748b}.metric-value{font-size:27px;font-weight:700;letter-spacing:-1px;margin-top:9px}.panel-head{padding:17px 19px;border-bottom:1px solid #eef0f3;display:flex;justify-content:space-between;align-items:center}.panel-title{font-size:13px;font-weight:700}.panel-head small{color:#94a3b8;font-size:11px}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:650px}th,td{text-align:left;padding:14px 19px;border-bottom:1px solid #f1f3f5;font-size:12px}th{font-size:10px;color:#94a3b8;text-transform:uppercase;letter-spacing:.8px;background:#fafbfc}td{color:#52525b}td strong{color:#18181b}.status{display:inline-block;border-radius:20px;background:#ecfdf5;color:#047857;padding:5px 8px;font-size:10px}.empty,.error{padding:24px;color:#64748b;font-size:12px}.error{color:#b91c1c}.refresh{border:1px solid #dbe1e8;background:white;border-radius:8px;padding:8px 11px;font-size:11px;cursor:pointer}.refresh:hover{background:#f8fafc}.loading{opacity:.6}.foot{color:#94a3b8;font-size:10px;margin-top:15px;line-height:1.5}
+@media(max-width:850px){.side{width:185px}.content{padding:24px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.side{display:none}.top{padding:0 18px}.content{padding:22px 16px}h1{font-size:25px}.metrics{gap:9px}.metric{padding:14px}.metric-value{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="side"><div class="brand">Cold<span>Cloud</span></div><div class="side-label">INTERNAL</div><div class="nav"><button class="active" data-admin-view="overview">▦ &nbsp; Overview</button><button data-admin-view="clients">♙ &nbsp; Clients</button><button data-admin-view="agents">✳ &nbsp; AI Agents</button><button data-admin-view="conversations">☷ &nbsp; Conversations</button><button data-admin-view="integrations">⌁ &nbsp; Integrations</button><button data-admin-view="analytics">◫ &nbsp; Analytics</button></div><div class="side-note">Internal ColdCloud operations. Client workspaces remain separate.</div></aside>
+<main class="main"><header class="top"><small>MASTER ADMIN / OVERVIEW</small><span class="admin-pill">Internal access</span></header><div class="content">
+<div class="eyebrow">OPERATIONS</div><h1>Good to see you.</h1><p class="sub">A central view of the businesses using ColdCloud.</p>
+<section class="metrics" data-admin-panel="overview"><div class="metric"><div class="metric-label">Client workspaces</div><div class="metric-value" id="clients">—</div></div><div class="metric"><div class="metric-label">Registered users</div><div class="metric-value" id="users">—</div></div><div class="metric"><div class="metric-label">Leads</div><div class="metric-value" id="leads">—</div></div><div class="metric"><div class="metric-label">Conversations</div><div class="metric-value" id="conversations">—</div></div></section>
+<section class="panel" data-admin-panel="clients"><div class="panel-head"><div class="panel-title">Client workspaces</div><button class="refresh" id="refresh">Refresh data ↻</button></div><div class="table-wrap"><table><thead><tr><th>Business workspace</th><th>Owner</th><th>Email</th><th>Created</th><th>Status</th></tr></thead><tbody id="client-rows"><tr><td colspan="5" class="empty">Loading client workspaces…</td></tr></tbody></table></div></section>
+<section class="panel admin-placeholder" data-admin-panel="agents" hidden><div class="panel-head"><div class="panel-title">AI agent operations</div><span class="status">Foundation stage</span></div><p>Agent configuration and deployment monitoring will appear here after the agent runtime and deployment records are implemented. Client Business Brain data remains in each client workspace.</p><div class="admin-note">No agent deployment is represented as live until a real deployment record is available.</div></section><section class="panel admin-placeholder" data-admin-panel="conversations" hidden><div class="panel-head"><div class="panel-title">Conversation operations</div><span class="status">Not connected</span></div><p>Central conversation review and human-handoff monitoring are not yet wired to a unified channel inbox. This page will remain empty rather than showing invented activity.</p></section><section class="panel admin-placeholder" data-admin-panel="integrations" hidden><div class="panel-head"><div class="panel-title">Integration operations</div><span class="status">Partial</span></div><p>Technical channel connection health and webhook diagnostics will be added here once channel-level health records are available. Client-facing connection settings remain separate.</p></section><section class="panel admin-placeholder" data-admin-panel="analytics" hidden><div class="panel-head"><div class="panel-title">Platform analytics</div><span class="status">Overview metrics only</span></div><p>Current platform totals are available on Overview. Time-series usage, agent performance and channel breakdowns are not yet recorded as platform analytics.</p></section><p class="foot">Internal ColdCloud operations. Access is controlled by the API verified administrator email allowlist. This dashboard does not expose client secrets or deployment credentials.</p>
+</div></main></div>
+<script>
+const API="https://api.usecoldcloud.xyz";
+const token=localStorage.getItem("cc_token")||sessionStorage.getItem("cc_token")||"";
+const $=id=>document.getElementById(id);
+const fmt=value=>value?new Date(value).toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"}):"—";
+const sectionTitles={overview:"Overview",clients:"Clients",agents:"AI Agents",conversations:"Conversations",integrations:"Integrations",analytics:"Analytics"};
+function showAdminView(id){document.querySelectorAll("[data-admin-panel]").forEach(el=>el.hidden=el.dataset.adminPanel!==id);document.querySelectorAll("[data-admin-view]").forEach(el=>el.classList.toggle("active",el.dataset.adminView===id));document.querySelector(".top small").textContent="MASTER ADMIN / "+(sectionTitles[id]||"OVERVIEW").toUpperCase();}
+document.querySelectorAll("[data-admin-view]").forEach(button=>button.addEventListener("click",()=>showAdminView(button.dataset.adminView)));
+showAdminView("overview");
+async function load(){
+ $("refresh").disabled=true;$("refresh").textContent="Refreshing…";
+ try{
+  if(!token){$("client-rows").innerHTML='<tr><td colspan="5" class="error">Sign in to your ColdCloud account first, then open this page again.</td></tr>';return;}
+  const response=await fetch(API+"/api/admin/overview",{headers:{Authorization:"Bearer "+token}});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||"Could not load admin data");
+  $("clients").textContent=data.metrics.clients??0;$("users").textContent=data.metrics.users??0;$("leads").textContent=data.metrics.leads??0;$("conversations").textContent=data.metrics.conversations??0;
+  $("client-rows").innerHTML=(data.clients||[]).length?data.clients.map(c=>'<tr><td><strong>'+escapeHtml(c.name)+'</strong></td><td>'+escapeHtml(c.ownerName)+'</td><td>'+escapeHtml(c.ownerEmail)+'</td><td>'+fmt(c.createdAt)+'</td><td><span class="status">Workspace exists</span></td></tr>').join(""):'<tr><td colspan="5" class="empty">No client workspaces yet.</td></tr>';
+ }catch(error){$("client-rows").innerHTML='<tr><td colspan="5" class="error">'+escapeHtml(error.message)+'</td></tr>';}
+ finally{$("refresh").disabled=false;$("refresh").textContent="Refresh data ↻";}
+}
+function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+$("refresh").addEventListener("click",load);load();
+</script>
+</body>
+</html>
