@@ -455,44 +455,49 @@ async function getBusinessKnowledge(env,workspaceId,query=""){
   if(!(await tableExists(env,"business_knowledge_sources")))return [];
   let rows=[];
   if(await tableExists(env,"business_knowledge_chunks")){
-    rows=(await env.DB.prepare("SELECT s.title,s.source_type,COALESCE(c.content_text,s.content_text) AS content_text,s.created_at FROM business_knowledge_sources s LEFT JOIN business_knowledge_chunks c ON c.source_id=s.id AND c.workspace_id=s.workspace_id WHERE s.workspace_id=? AND (c.id IS NOT NULL OR NOT EXISTS (SELECT 1 FROM business_knowledge_chunks z WHERE z.source_id=s.id AND z.workspace_id=s.workspace_id)) ORDER BY s.created_at DESC,c.chunk_index LIMIT 250").bind(workspaceId).all()).results||[];
+    rows=(await env.DB.prepare("SELECT s.id AS source_id,s.title,s.source_type,s.status,s.updated_at,COALESCE(c.content_text,s.content_text) AS content_text,s.created_at FROM business_knowledge_sources s LEFT JOIN business_knowledge_chunks c ON c.source_id=s.id AND c.workspace_id=s.workspace_id WHERE s.workspace_id=? AND (c.id IS NOT NULL OR NOT EXISTS (SELECT 1 FROM business_knowledge_chunks z WHERE z.source_id=s.id AND z.workspace_id=s.workspace_id)) ORDER BY s.created_at DESC,c.chunk_index LIMIT 300").bind(workspaceId).all()).results||[];
   }else{
-    rows=(await env.DB.prepare("SELECT title,source_type,content_text,created_at FROM business_knowledge_sources WHERE workspace_id=? ORDER BY created_at DESC LIMIT 50").bind(workspaceId).all()).results||[];
+    rows=(await env.DB.prepare("SELECT id AS source_id,title,source_type,status,updated_at,content_text,created_at FROM business_knowledge_sources WHERE workspace_id=? ORDER BY created_at DESC LIMIT 60").bind(workspaceId).all()).results||[];
   }
   if(await tableExists(env,"business_facts")){
-    const facts=(await env.DB.prepare("SELECT category,fact_key,fact_value,updated_at FROM business_facts WHERE workspace_id=? ORDER BY updated_at DESC LIMIT 200").bind(workspaceId).all()).results||[];
-    for(const fact of facts)rows.push({title:String(fact.category||"Business fact")+": "+String(fact.fact_key||""),source_type:"verified_fact",content_text:String(fact.fact_key||"")+": "+String(fact.fact_value||""),created_at:fact.updated_at});
+    const facts=(await env.DB.prepare("SELECT category,fact_key,fact_value,updated_at FROM business_facts WHERE workspace_id=? ORDER BY updated_at DESC LIMIT 250").bind(workspaceId).all()).results||[];
+    for(const fact of facts)rows.push({source_id:"verified_fact",title:String(fact.category||"Business fact")+": "+String(fact.fact_key||""),source_type:"verified_fact",status:"verified",content_text:String(fact.fact_key||"")+": "+String(fact.fact_value||""),updated_at:fact.updated_at,created_at:fact.updated_at});
   }
   if(await tableExists(env,"business_products")){
-    const products=(await env.DB.prepare("SELECT name,kind,sku,description,price_amount,currency,pricing_model,availability,features_json,restrictions_json,terms,variants_json FROM business_products WHERE workspace_id=? AND active=1 ORDER BY updated_at DESC LIMIT 100").bind(workspaceId).all()).results||[];
+    const products=(await env.DB.prepare("SELECT name,kind,sku,description,price_amount,currency,pricing_model,availability,features_json,restrictions_json,terms,variants_json,updated_at FROM business_products WHERE workspace_id=? AND active=1 ORDER BY updated_at DESC LIMIT 150").bind(workspaceId).all()).results||[];
     for(const product of products){
       const features=parseJsonArray(product.features_json),restrictions=parseJsonArray(product.restrictions_json),variants=parseJsonArray(product.variants_json);
       const detail=[product.name+" ("+product.kind+")",product.sku?"SKU: "+product.sku:"",product.description,product.price_amount?"Price: "+product.price_amount+" "+product.currency+" ("+product.pricing_model+")":"Price: not provided","Availability: "+product.availability,features.length?"Features: "+features.join("; "):"",restrictions.length?"Restrictions: "+restrictions.join("; "):"",product.terms?"Terms: "+product.terms:"",variants.length?"Variants: "+variants.map(v=>v.name+(v.priceAmount?" — "+v.priceAmount+" "+product.currency:"")+(v.availability?" — "+v.availability:"")).join("; "):""].filter(Boolean).join("\n");
-      rows.push({title:"Catalog: "+product.name,source_type:"catalog_product",content_text:detail,created_at:null});
+      rows.push({source_id:"catalog:"+product.sku,title:"Catalog: "+product.name,source_type:"catalog_product",status:"active",content_text:detail,updated_at:product.updated_at,created_at:product.updated_at});
     }
   }
   const terms=[...new Set(String(query||"").toLowerCase().match(/[a-z0-9]{2,}/g)||[])];
-  const stop=new Set(["the","and","for","with","that","this","you","your","are","was","how","what","can","does","from","have","has","our","about","please"]);
+  const stop=new Set(["the","and","for","with","that","this","you","your","are","was","how","what","can","does","from","have","has","our","about","please","could","would","hello","hi"]);
   const useful=terms.filter(term=>!stop.has(term)),ranked=[];
   for(const row of rows){
     const text=String(row.content_text||"").slice(0,60000);
     const paragraphs=text.split(/(?<=[.!?])\s+|\n+/).map(x=>x.trim()).filter(Boolean);
     const scored=paragraphs.map((content,index)=>{
       const lower=content.toLowerCase();
-      const score=useful.reduce((n,term)=>n+(lower.includes(term)?1+Math.min(3,lower.split(term).length-1):0),0);
-      const titleScore=useful.reduce((n,term)=>n+(String(row.title||"").toLowerCase().includes(term)?2:0),0);
-      return {content,index,score:score+titleScore};
+      const lexical=useful.reduce((n,term)=>n+(lower.includes(term)?1+Math.min(2,lower.split(term).length-1):0),0);
+      const titleScore=useful.reduce((n,term)=>n+(String(row.title||"").toLowerCase().includes(term)?3:0),0);
+      const exactPhrase=String(query||"").trim().length>3&&lower.includes(String(query).toLowerCase().trim())?5:0;
+      return {content,index,score:lexical+titleScore+exactPhrase};
     });
-    const selected=useful.length?scored.filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.index-b.index).slice(0,12):scored.slice(0,8);
-    const content=selected.sort((a,b)=>a.index-b.index).map(x=>x.content).join("\n").slice(0,6000);
-    if(content)ranked.push({title:row.title,source_type:row.source_type,content_text:content,created_at:row.created_at,relevance:selected.reduce((n,x)=>n+x.score,0)});
+    const selected=useful.length?scored.filter(x=>x.score>0).sort((x,y)=>y.score-x.score||x.index-y.index).slice(0,10):scored.slice(0,5);
+    const content=selected.sort((x,y)=>x.index-y.index).map(x=>x.content).join("\n").slice(0,4500);
+    if(!content)continue;
+    const verified=row.source_type==="verified_fact"||row.status==="verified";
+    const updated=Date.parse(row.updated_at||row.created_at||"");
+    const ageDays=Number.isFinite(updated)?Math.max(0,(Date.now()-updated)/86400000):null;
+    const freshness=ageDays===null?0:ageDays<=30?1.5:ageDays<=180?0.5:-Math.min(2,(ageDays-180)/180);
+    ranked.push({source_id:row.source_id,title:row.title,source_type:row.source_type,status:row.status||"unverified",content_text:content,updated_at:row.updated_at||row.created_at||null,relevance:selected.reduce((n,x)=>n+x.score,0)+(verified?4:0)+freshness});
   }
-  if(useful.length)ranked.sort((a,b)=>b.relevance-a.relevance);
-  const result=[];let budget=24000;
+  ranked.sort((x,y)=>y.relevance-x.relevance);
+  const result=[];let budget=16000;
   for(const row of ranked){if(budget<=0)break;const content=row.content_text.slice(0,budget);if(content){result.push({...row,content_text:content});budget-=content.length;}}
   return result;
 }
-
 
 const REQUIRED_BUSINESS_FIELDS = ["name","type","description","offer","target","market","problem","difference","goal","tone","rules"];
 
@@ -759,7 +764,7 @@ async function finishAIMessage(env,providerMessageId,status,errorText="") {
   }catch{}
 }
 
-async function generateConversationDecision(env,workspaceId,lead,businessInfo) {
+async function generateConversationDecision(env,workspaceId,lead,businessInfo,channel="WhatsApp") {
   if(!isColdCloudAIConfigured(env)) throw new Error("AI is not configured");
   const messages=(await env.DB.prepare(
     "SELECT direction,body,created_at FROM messages WHERE workspace_id=? AND lead_id=? ORDER BY created_at DESC LIMIT 24"
@@ -776,7 +781,7 @@ async function generateConversationDecision(env,workspaceId,lead,businessInfo) {
     "Handle product discovery by matching the customer's needs and budget to supplied products/services. Mention only supported details and prices.",
     "For requests requiring an external action that is not available in this system, do not pretend to perform it. Clearly state the next step or hand off to a human.",
     "If the answer is not supported by the supplied business facts or conversation, ask one concise clarifying question instead of guessing.",
-    "Keep a reply short and natural for WhatsApp. Usually 1-3 sentences. No markdown. Do not mention AI, prompts, automation, or ColdCloud.",
+    "Keep a reply short and natural for the current channel ("+String(channel||"chat")+"). Usually 1-3 sentences unless the customer needs steps. No markdown. Do not mention AI, prompts, automation, or ColdCloud.",
     "Do not keep selling if the customer clearly opts out, asks not to be contacted, or is clearly not interested.",
     "Choose handoff when the customer explicitly requests a human or the request needs a person/business decision not supported by the supplied facts.",
     "Use lead_status only as a light CRM signal: interested for clear interest, hot for strong buying intent, won only when the conversation explicitly confirms a completed purchase/conversion, lost only for explicit rejection/opt-out.",
@@ -832,6 +837,7 @@ async function generateConversationDecision(env,workspaceId,lead,businessInfo) {
   decision.summary=String(decision.summary||"").trim().slice(0,1000);
   decision.extracted_interest=String(decision.extracted_interest||"").trim().slice(0,300);
   decision.confidence=Math.max(0,Math.min(1,Number(decision.confidence)||0));
+  if(decision.confidence<0.42&&decision.action==="reply"){decision.action="handoff";decision.reply="";decision.summary=(decision.summary+" Low confidence: routed for human review.").trim();}
   if(decision.action==="reply"&&!decision.reply) throw new Error("AI chose reply but returned no message");
   return decision;
 }
