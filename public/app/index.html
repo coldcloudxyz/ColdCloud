@@ -114,6 +114,35 @@ html.cc-has-session .app{display:flex!important}
 #customer-memory .customer-memory-text{font-size:13px;line-height:1.5;margin-bottom:6px;overflow-wrap:anywhere}
 #customer-memory .customer-memory-actions{display:flex;gap:7px;flex-shrink:0}
 @media(max-width:650px){#customer-memory .customer-memory-row{align-items:flex-start;flex-direction:column}#customer-memory .customer-memory-actions{width:100%}}
+
+/* Integration connection cards — branded, guided connection layout */
+.channels-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:1120px}
+.channel-card{min-height:0;border:1px solid #e6e1eb;border-radius:22px;padding:26px 28px 24px;box-shadow:0 8px 28px rgba(38,22,52,.035);background:#fff;display:flex;flex-direction:column}
+.channel-card-top{justify-content:flex-start;gap:14px;margin-bottom:20px}
+.channel-icon{width:58px;height:58px;border-radius:17px;background:#f3eafe;display:grid;place-items:center;padding:13px;flex:none}
+.channel-icon img{display:block;width:31px;height:31px;object-fit:contain}
+.channel-status{margin-left:auto;font-size:11px;padding:7px 11px}
+.channel-card h2{font-size:23px;letter-spacing:-.035em;margin:0 0 7px}
+.channel-card p{font-size:14px;line-height:1.6;margin:0 0 20px;min-height:0;max-width:500px}
+.channel-action{height:54px;border-radius:12px;background:#7922c9;font-size:15px;font-weight:700;margin:0 0 18px;box-shadow:0 5px 13px rgba(121,34,201,.13)}
+.channel-action:hover:not(:disabled){background:#681bb4}
+.channel-action:disabled{background:#eeeaf1;color:#85808a}
+.channel-trust{background:#faf7fc;border:1px solid #f3edf7;border-radius:15px;padding:17px 18px;margin-top:0}
+.channel-trust-head{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:700;color:#24202a}
+.channel-trust-head .trust-shield{width:19px;height:19px;color:#8129c7}
+.channel-trust p{font-size:13px;line-height:1.65;color:#77717d;margin:10px 0 13px;max-width:none}
+.channel-trust-divider{height:1px;background:#e8e1ec;margin:0 0 12px}
+.channel-trust-points{display:flex;flex-wrap:wrap;gap:8px 20px}
+.channel-trust-points span{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#49434e}
+.channel-trust-points i{font-style:normal;color:#16846a;font-size:17px;font-weight:800}
+.channel-troubleshoot{margin-top:14px;border:1px solid #e7e2ea;border-radius:13px;overflow:hidden}
+.channel-troubleshoot summary{cursor:pointer;list-style:none;padding:14px 17px;color:#77717d;font-size:13px}
+.channel-troubleshoot summary::-webkit-details-marker{display:none}
+.channel-troubleshoot summary strong{color:#7922c9}
+.channel-troubleshoot-body{padding:0 17px 15px;color:#77717d;font-size:12px;line-height:1.6}
+.channel-deploy{margin-top:15px;padding-top:13px}
+@media(max-width:850px){.channels-grid{grid-template-columns:1fr;max-width:620px}}
+@media(max-width:650px){.channel-card{padding:21px 19px;border-radius:18px}.channel-card h2{font-size:21px}.channel-trust-points{flex-direction:column;gap:8px}}
 </style></style></style></style>
 </style>
 <script id="facebook-jssdk" async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js"></script>
@@ -931,37 +960,42 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 
 <section id="integrations" class="view">
   <div class="channels-page">
-    <div class="channels-heading"><div><div class="eyebrow">TEST AND DEPLOY</div><h1>Channels</h1><p class="sub">Connect the places where your customers already talk to your business.</p></div></div>
+    <div class="channels-heading"><div><div class="eyebrow">TEST AND DEPLOY</div><h1>Channels & Integrations</h1><p class="sub">Connect the channels your customers use. Your AI agent can work across them from one workspace.</p></div></div>
     <div class="channels-grid">
       <article class="channel-card">
-        <div class="channel-card-top"><span class="channel-icon channel-website">◎</span><span class="channel-status planned">Coming soon</span></div>
-        <h2>Website Chat</h2><p>Engage website visitors with a customizable AI chat experience.</p>
-        <button class="channel-action" type="button" disabled>Coming soon</button>
-        <div class="channel-deploy"><span>Deployment</span><button type="button" disabled>Go Live</button></div>
+        <div class="channel-card-top"><span class="channel-icon channel-website"><img src="https://cdn.simpleicons.org/googlechrome/24202A" alt="Website logo"></span><span class="channel-status planned">Coming soon</span></div>
+        <h2>Website Chat</h2><p>Add ColdCloud to your website and let your AI agent assist visitors, answer questions and capture leads.</p>
+        <button class="channel-action" type="button" disabled>Website chat · Coming soon</button>
+        <div class="channel-trust"><div class="channel-trust-head"><span class="trust-shield">♢</span>Built for your business</div><p>Give visitors a consistent experience with answers grounded in your business knowledge.</p><div class="channel-trust-divider"></div><div class="channel-trust-points"><span><i>✓</i> Customizable chat</span><span><i>✓</i> Lead capture</span></div></div>
+        <details class="channel-troubleshoot"><summary>Need help? <strong>Learn about setup</strong></summary><div class="channel-troubleshoot-body">Website Chat is not available yet. It will be enabled when the website widget is ready to install.</div></details>
       </article>
       <article class="channel-card">
-        <div class="channel-card-top"><span class="channel-icon channel-whatsapp">◉</span><span class="channel-status" id="wa-channel-status">Not connected</span></div>
-        <h2>WhatsApp</h2><p>Connect your WhatsApp Business account through Meta's secure onboarding.</p>
-        <button class="channel-action integration-connect" data-provider="WhatsApp" type="button"><span>Connect</span></button>
-        <div class="channel-deploy"><span>Deployment</span><button type="button" disabled>Go Live</button></div>
+        <div class="channel-card-top"><span class="channel-icon channel-whatsapp"><img src="https://cdn.simpleicons.org/whatsapp/20A66A" alt="WhatsApp logo"></span><span class="channel-status" id="wa-channel-status">Not connected</span></div>
+        <h2>Connect WhatsApp Business</h2><p>Connect your WhatsApp Business account through Meta's official onboarding flow.</p>
+        <button class="channel-action integration-connect" data-provider="WhatsApp" type="button"><span>Continue to WhatsApp Login</span></button>
+        <div class="channel-trust"><div class="channel-trust-head"><span class="trust-shield">♢</span>Official Meta API Integration</div><p>Connect through Meta's official WhatsApp Business Platform. You stay in control of your business account and permissions.</p><div class="channel-trust-divider"></div><div class="channel-trust-points"><span><i>✓</i> Official Meta authorization</span><span><i>✓</i> Secure connection</span></div></div>
+        <details class="channel-troubleshoot"><summary>Having trouble connecting? <strong>Troubleshoot</strong></summary><div class="channel-troubleshoot-body">Make sure you have access to your Meta Business Portfolio and the WhatsApp Business Account you want to connect. Use an account with permission to manage that business.</div></details>
       </article>
       <article class="channel-card">
-        <div class="channel-card-top"><span class="channel-icon channel-telegram">➤</span><span class="channel-status planned">Coming soon</span></div>
-        <h2>Telegram</h2><p>Reach customers through Telegram with automated replies and handoff.</p>
-        <button class="channel-action" type="button" disabled>Coming soon</button>
-        <div class="channel-deploy"><span>Deployment</span><button type="button" disabled>Go Live</button></div>
+        <div class="channel-card-top"><span class="channel-icon channel-telegram"><img src="https://cdn.simpleicons.org/telegram/229ED9" alt="Telegram logo"></span><span class="channel-status planned">Coming soon</span></div>
+        <h2>Telegram</h2><p>Bring Telegram customer conversations into your ColdCloud workspace.</p>
+        <button class="channel-action" type="button" disabled>Telegram · Coming soon</button>
+        <div class="channel-trust"><div class="channel-trust-head"><span class="trust-shield">♢</span>One workspace for conversations</div><p>Manage customer enquiries and AI-assisted replies without switching between tools.</p><div class="channel-trust-divider"></div><div class="channel-trust-points"><span><i>✓</i> Centralized conversations</span><span><i>✓</i> AI-assisted replies</span></div></div>
+        <details class="channel-troubleshoot"><summary>Need help? <strong>Learn about setup</strong></summary><div class="channel-troubleshoot-body">Telegram connection is planned and is not available yet.</div></details>
       </article>
       <article class="channel-card">
-        <div class="channel-card-top"><span class="channel-icon channel-messenger">ϟ</span><span class="channel-status planned">Coming soon</span></div>
-        <h2>Facebook Messenger</h2><p>Manage customer messages from your Facebook business page.</p>
-        <button class="channel-action" type="button" disabled>Coming soon</button>
-        <div class="channel-deploy"><span>Deployment</span><button type="button" disabled>Go Live</button></div>
+        <div class="channel-card-top"><span class="channel-icon channel-messenger"><img src="https://cdn.simpleicons.org/messenger/0866FF" alt="Facebook Messenger logo"></span><span class="channel-status planned">Coming soon</span></div>
+        <h2>Facebook Messenger</h2><p>Connect your Facebook Page and manage customer messages from your workspace.</p>
+        <button class="channel-action" type="button" disabled>Messenger · Coming soon</button>
+        <div class="channel-trust"><div class="channel-trust-head"><span class="trust-shield">♢</span>Connected to your business</div><p>Bring Page enquiries into one place and prepare them for AI-assisted handling.</p><div class="channel-trust-divider"></div><div class="channel-trust-points"><span><i>✓</i> Page-based messaging</span><span><i>✓</i> Unified inbox</span></div></div>
+        <details class="channel-troubleshoot"><summary>Need help? <strong>Learn about setup</strong></summary><div class="channel-troubleshoot-body">Facebook Messenger connection is planned and is not available yet.</div></details>
       </article>
       <article class="channel-card">
-        <div class="channel-card-top"><span class="channel-icon channel-instagram">◎</span><span class="channel-status planned">Coming soon</span></div>
-        <h2>Instagram</h2><p>Bring Instagram Direct Messages into your customer conversations.</p>
-        <button class="channel-action" type="button" disabled>Coming soon</button>
-        <div class="channel-deploy"><span>Deployment</span><button type="button" disabled>Go Live</button></div>
+        <div class="channel-card-top"><span class="channel-icon channel-instagram"><img src="https://cdn.simpleicons.org/instagram/C13584" alt="Instagram logo"></span><span class="channel-status planned">Coming soon</span></div>
+        <h2>Connect Instagram</h2><p>Bring Instagram Direct Messages into your customer conversations with ColdCloud.</p>
+        <button class="channel-action" type="button" disabled>Instagram · Coming soon</button>
+        <div class="channel-trust"><div class="channel-trust-head"><span class="trust-shield">♢</span>Official Meta API Integration</div><p>When available, connect using Meta's official Instagram APIs and authorization process.</p><div class="channel-trust-divider"></div><div class="channel-trust-points"><span><i>✓</i> Official Meta authorization</span><span><i>✓</i> Secure connection</span></div></div>
+        <details class="channel-troubleshoot"><summary>Need help? <strong>Learn about setup</strong></summary><div class="channel-troubleshoot-body">Instagram connection is planned and is not available yet.</div></details>
       </article>
     </div>
   </div>
