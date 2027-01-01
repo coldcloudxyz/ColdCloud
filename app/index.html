@@ -203,6 +203,28 @@ html.cc-has-session .app{display:flex!important}
 @media(max-width:1050px){.channels-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:100%}}@media(max-width:650px){.channels-grid{grid-template-columns:1fr;max-width:620px}}
 @media(max-width:650px){.channel-card{padding:21px 19px;border-radius:18px}.channel-card h2{font-size:21px}.channel-trust-points{flex-direction:column;gap:8px}}
 </style></style></style></style>
+
+/* Version 1 knowledge intake: three simple ways to share business context. */
+#business-info .knowledge-input-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:15px}
+#business-info .knowledge-input-heading h3{font-size:19px;letter-spacing:-.03em;margin:0 0 5px}
+#business-info .knowledge-input-heading p{font-size:12px;line-height:1.55;color:#667085;margin:0;max-width:660px}
+#business-info .knowledge-input-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:0;border:0;background:transparent}
+#business-info .knowledge-input-card{display:flex!important;flex-direction:column;min-width:0;min-height:280px;padding:17px;border:1px solid #e6e1eb;border-radius:15px;background:#fff;box-shadow:0 4px 18px rgba(38,22,52,.035)}
+#business-info .knowledge-input-card .knowledge-pane-intro{align-items:flex-start;margin:0 0 15px}
+#business-info .knowledge-input-card .knowledge-drop-panel{min-height:150px;flex:1;padding:18px}
+#business-info .knowledge-input-card .knowledge-drop-panel strong{font-size:14px}
+#business-info .knowledge-input-card .knowledge-drop-sub{font-size:11px}
+#business-info .knowledge-input-card .knowledge-link-row{margin-top:auto;flex-direction:column}
+#business-info .knowledge-input-card .knowledge-link-row input{width:100%;min-height:43px}
+#business-info .knowledge-input-card .knowledge-link-row button{width:100%}
+#business-info .knowledge-input-card .knowledge-paste{width:100%;min-height:150px;flex:1;resize:vertical;border:1px solid #e3e7ef;border-radius:10px;padding:12px;font:12px/1.55 inherit}
+#business-info .knowledge-input-card .knowledge-pane-actions{margin-top:auto;align-items:stretch;flex-direction:column}
+#business-info .knowledge-input-card .knowledge-pane-actions button{width:100%}
+#business-info .knowledge-library{margin-top:22px}
+#business-info .bi-manual-details{display:none!important}
+@media(max-width:950px){#business-info .knowledge-input-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){#business-info .knowledge-input-grid{grid-template-columns:1fr}#business-info .knowledge-input-heading{align-items:flex-start;flex-direction:column}#business-info .knowledge-input-heading button{width:100%}#business-info .knowledge-input-card{min-height:0}}
+
 </style>
 <script id="facebook-jssdk" async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js"></script>
 <style id="recovery-sequence-polish">
@@ -1112,33 +1134,29 @@ a:hover{color:var(--cc-brand)!important}
         <div><span class="brain-kicker">KNOWLEDGE SOURCES</span><h2>Teach ColdCloud about your business</h2><p>Import a website, upload files or images, or paste information.</p></div>
       </div>
       <div class="knowledge-workspace">
-        <div class="knowledge-input-heading"><div><h3>Drop files or paste a link</h3><p>Add your website, documents, images or business notes.</p></div><span class="knowledge-v1-tag">VERSION 1</span></div>
-        <div class="knowledge-tabs" role="tablist" aria-label="Add knowledge source">
-          <button type="button" class="knowledge-tab active" data-knowledge-tab="files"> <span>↥</span> Files & images</button>
-          <button type="button" class="knowledge-tab" data-knowledge-tab="website"><span>↗</span> Website link</button>
-          <button type="button" class="knowledge-tab" data-knowledge-tab="text"><span>≡</span> Paste text</button>
-        </div>
-        <div class="knowledge-input-stage">
-          <div class="knowledge-pane active" data-knowledge-pane="files">
+        <div class="knowledge-input-heading"><div><h3>Tell ColdCloud about your business</h3><p>Start with whatever information you already have. We’ll organize it and ask only for essential details that are missing.</p></div><button type="button" class="brain-button brain-button-dark" id="bi-build-brain">Organize business information ↗</button></div>
+        
+        <div class="knowledge-input-stage knowledge-input-grid">
+          <div class="knowledge-pane active knowledge-input-card" data-knowledge-pane="files">
             <label class="knowledge-drop-panel" id="bi-knowledge-drop" for="bi-documents">
               <span class="knowledge-drop-icon">↥</span>
-              <strong>Drop files or browse</strong>
+              <strong>Upload files or photos</strong>
               <span class="knowledge-drop-sub">or <em>browse from your device</em></span>
-              <small>PDF, Word, PowerPoint, TXT, CSV and images · Up to 5 MB each</small>
+              <small>Rate cards, menus, catalogues, brochures, documents and product photos · Up to 5 MB each</small>
             </label>
             <input id="bi-documents" class="brain-file-input" type="file" accept=".pdf,.docx,.txt,.md,.csv,image/png,image/jpeg,image/webp" multiple>
             <div id="bi-selected-files" class="knowledge-file-selection" id="bi-selected-files">No files selected</div>
             <div class="knowledge-pane-actions"><span>Files are added to this workspace's knowledge.</span><button type="button" class="brain-button brain-button-dark" id="bi-upload-documents">Add files</button></div>
             <div id="bi-document-status" class="brain-import-feedback" role="status" aria-live="polite"></div>
           </div>
-          <div class="knowledge-pane" data-knowledge-pane="website" hidden>
-            <div class="knowledge-pane-intro"><span class="knowledge-pane-symbol">↗</span><div><strong>Import a website</strong><small>We'll collect available public page content.</small></div></div>
+          <div class="knowledge-pane knowledge-input-card" data-knowledge-pane="website">
+            <div class="knowledge-pane-intro"><span class="knowledge-pane-symbol">↗</span><div><strong>Paste website link</strong><small>Import public information such as services, prices, contact details and opening hours.</small></div></div>
             <div class="knowledge-link-row"><input id="bi-website-url" type="url" placeholder="https://yourbusiness.com"><button type="button" class="brain-button brain-button-dark" id="bi-import-website">Import website</button></div>
             <div id="bi-website-status" class="brain-import-feedback" role="status" aria-live="polite"></div>
           </div>
-          <div class="knowledge-pane" data-knowledge-pane="text" hidden>
-            <div class="knowledge-pane-intro"><span class="knowledge-pane-symbol">≡</span><div><strong>Paste business information</strong><small>Add FAQs, policies, offers or notes.</small></div></div>
-            <textarea id="bi-knowledge-text" class="knowledge-paste" rows="5" placeholder="Paste your business information here…"></textarea>
+          <div class="knowledge-pane knowledge-input-card" data-knowledge-pane="text">
+            <div class="knowledge-pane-intro"><span class="knowledge-pane-symbol">≡</span><div><strong>Type anything else</strong><small>Add business details, FAQs, policies, current offers or instructions in your own words.</small></div></div>
+            <textarea id="bi-knowledge-text" class="knowledge-paste" rows="5" placeholder="Business name and type, address, timings, contact number, services and prices, delivery or refund policies, FAQs, current offers… Anything you want ColdCloud to know."></textarea>
             <div class="knowledge-pane-actions"><span>Text is saved as a knowledge source.</span><button type="button" class="brain-button brain-button-dark" id="bi-save-knowledge">Save text</button></div>
             <div id="bi-document-status" class="brain-import-feedback" role="status" aria-live="polite"></div>
           </div>
@@ -1146,9 +1164,10 @@ a:hover{color:var(--cc-brand)!important}
         <div class="knowledge-library">
           <div class="knowledge-library-head"><div><h3>Knowledge sources</h3><p>Track what ColdCloud has learned from each source.</p></div><span id="bi-source-count">0 sources</span></div>
           <div id="bi-knowledge-sources" class="brain-source-list"><div class="brain-empty-sources">Your added sources will appear here.</div></div>
+         <div id="bi-brain-result" class="notice" style="display:none;margin:16px 0 0;line-height:1.6"></div>
         </div>
       </div>
-      <details class="bi-manual-details" open><summary>Set up your AI agent <span>Answer the questions below so your agent knows what to do</span></summary>
+      <details class="bi-manual-details"><summary>Set up your AI agent <span>Answer the questions below so your agent knows what to do</span></summary>
       <form id="business-info-form" class="brain-profile-form">
         <div class="brain-profile-heading"><div><h3>Tell us about your business</h3><p>Answer each question separately. Skip anything that does not apply; you can update these details anytime.</p></div><span class="brain-step">YOUR BUSINESS</span></div>
         <div class="brain-fields">
@@ -1199,7 +1218,7 @@ a:hover{color:var(--cc-brand)!important}
   <div class="brain-shell" id="business-brain-modules">
     <div class="brain-heading">
       <div><span class="brain-kicker">BUSINESS BRAIN WORKSPACE</span><h2>Review and manage your knowledge</h2><p>These advanced tools are available when you need to maintain your catalog or inspect source quality.</p></div>
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div class="brain-status"><span class="brain-status-dot"></span><span>Connected to AI retrieval</span></div><button type="button" class="brain-button brain-button-dark" id="bi-build-brain">Build AI Brain ↗</button></div>
+      <div class="brain-status"><span class="brain-status-dot"></span><span>Connected to AI retrieval</span></div>
     </div>
     <div id="bi-brain-result" class="notice" style="display:none;margin:0 0 16px;line-height:1.6"></div>
     <div class="bb-tabs" role="tablist" aria-label="Business Brain sections">
