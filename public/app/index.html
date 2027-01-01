@@ -1526,10 +1526,8 @@ async function renderCustomerMemory(){
 document.getElementById("customer-memory-refresh")?.addEventListener("click",renderCustomerMemory);
 
 function showView(id){
- if(id!=="business-info"&&!businessInfoComplete()){
-  id="business-info";
-  if(!window._businessGateNotice){window._businessGateNotice=true;setTimeout(()=>{ccAlert("Complete Business Information","ColdCloud needs your business context before you can use the recovery engine. Complete the required form once, then your workspace will unlock.");window._businessGateNotice=false},80)}
- }
+ // Workspace navigation is available even while the Business Brain profile is incomplete.
+ // AI features can request the specific business context they need when invoked.
  currentViewId=id;
  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));
  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===id));
