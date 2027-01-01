@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f7f9fd">
-<title>ColdCloud — An AI agent that understands your business</title>
-<meta name="description" content="Meet the idea behind ColdCloud: an intelligent business agent designed to understand your business, help customers and move conversations forward.">
+<title>ColdCloud — Every customer conversation. One place.</title>
+<meta name="description" content="Bring customer conversations, business information and everyday workflows together with ColdCloud. Help customers get answers and move towards the next step.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -76,83 +76,89 @@ h1 em{background:linear-gradient(100deg,#315efb 10%,#7b9aff 42%,#315efb 72%);bac
 @media(max-width:620px){.trust-inner{gap:25px}.float-card{animation:none}.stage-glow{width:330px;height:330px}}
 @media(prefers-reduced-motion:reduce){.stage-glow,.float-card{animation:none!important}.btn:after,.nav-cta:after{display:none}}
 
+
+/* Simple, accessible FAQ accordion */
+.faq-list{border:1px solid var(--line);border-radius:15px;background:#fff;overflow:hidden}
+.faq-item{padding:0 22px;border-bottom:1px solid var(--line)}
+.faq-item:last-child{border-bottom:0}
+.faq-item summary{list-style:none;cursor:pointer;position:relative;padding:20px 32px 20px 0;font-size:13px;font-weight:700;color:#182230}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary:after{content:"+";position:absolute;right:2px;top:15px;font-size:22px;font-weight:400;color:var(--blue)}
+.faq-item[open] summary:after{content:"−"}
+.faq-item p{font-size:12px;line-height:1.8;color:var(--muted);max-width:700px;margin:0 30px 20px 0}
+.faq-item[open] summary{color:var(--blue)}
+@media(max-width:620px){.faq-item{padding:0 16px}.faq-item summary{font-size:12px;padding:18px 28px 18px 0}}
+
 </style>
 </head>
 <body>
 <header><div class="wrap nav">
 <a class="brand" href="/" aria-label="ColdCloud home"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 16.5a4.5 4.5 0 1 1 1.2-8.84A5.5 5.5 0 0 1 18.7 10 3.5 3.5 0 1 1 18 17H7"/></svg></span>coldcloud</a>
-<nav class="navlinks" aria-label="Main navigation"><a href="#experience">Experience</a><a href="#capabilities">What it can do</a><a href="#how">How it works</a></nav>
+<nav class="navlinks" aria-label="Main navigation"><a href="#platform">Platform</a><a href="#how">How it works</a><a href="#businesses">Who it's for</a><a href="#faq">FAQs</a></nav>
 <div class="nav-actions"><a class="login" href="/app/">Log in</a><a class="nav-cta" href="/contact.html">Talk to us ↗</a></div>
 </div></header>
 <main>
 <section class="hero"><div class="wrap hero-grid">
-<div class="hero-copy"><div class="eyebrow">The AI agent for your business</div>
-<h1>Not just answers.<br><em>Business gets done.</em></h1>
-<p>ColdCloud is being built as an AI business agent that learns how your business works, talks to your customers, understands what they need and helps move each conversation towards an outcome.</p>
-<div class="hero-actions"><a class="btn" href="/contact.html">Explore ColdCloud <span>↗</span></a><a class="text-link" href="#how-it-works">See how it works <span>↓</span></a></div>
-<div class="micro">A product in exploration. We're speaking with businesses and shaping the first version.</div>
+<div class="hero-copy"><div class="eyebrow">A better way to manage customer conversations</div>
+<h1>Every customer conversation.<br><em>One place.</em></h1>
+<p>Bring customer conversations, business information and everyday workflows together. Help people get answers, discover the right options and take the next step — without losing track of the conversation.</p>
+<div class="hero-actions"><a class="btn" href="/contact.html">Explore ColdCloud <span>↗</span></a><a class="text-link" href="#how">See how it works <span>↓</span></a></div>
+<div class="micro">For businesses that want to serve customers better and miss fewer opportunities.</div>
 </div>
-<div class="stage" aria-label="Illustrative ColdCloud agent concept"><div class="stage-glow"></div>
-<div class="window"><div class="window-top"><div class="window-brand"><span class="mini-mark"></span> ColdCloud <span style="font-weight:500;color:#98a2b3">/ Agent concept</span></div><span class="preview-pill">ILLUSTRATIVE PREVIEW</span></div>
-<div class="window-body"><aside class="sidebar"><div class="side-label">Agent workspace</div><div class="side-item active">✳ Overview</div><div class="side-item">▤ Knowledge</div><div class="side-item">◎ Conversations</div><div class="side-item">⌁ Channels</div><div class="side-item">⚙ Rules & actions</div></aside>
-<div class="chat-area"><div class="chat-head"><strong>Customer conversation</strong><small>Example scenario</small></div><div class="chat-label">CUSTOMER</div><div class="bubble customer">I need a laptop for programming. Budget is ₹60,000.</div><div class="chat-label" style="text-align:right">COLD CLOUD · CONCEPT</div><div class="bubble agent">I can help you find a suitable option. Is performance or portability more important?</div><div class="chat-label">CUSTOMER</div><div class="bubble customer">Performance. And can you share two options?</div><div class="chat-label" style="text-align:right">COLD CLOUD · CONCEPT</div><div class="bubble agent">I'll compare suitable options from the business catalogue and share their details.</div><div class="knowledge-chip"><span class="knowledge-icon">▤</span><span><strong>Uses your business knowledge</strong><small>Catalogue · Pricing · Specifications</small></span></div></div></div></div>
-<div class="float-card"><span class="float-icon">✓</span><span><b>Context → Conversation → Outcome</b><small>Product direction concept</small></span></div>
+<div class="stage" aria-label="Illustrative ColdCloud customer conversation preview"><div class="stage-glow"></div>
+<div class="window"><div class="window-top"><div class="window-brand"><span class="mini-mark"></span> ColdCloud <span style="font-weight:500;color:#98a2b3">/ Conversation preview</span></div><span class="preview-pill">CONCEPT EXAMPLE</span></div>
+<div class="window-body"><aside class="sidebar"><div class="side-label">Workspace</div><div class="side-item active">✳ Overview</div><div class="side-item">▤ Knowledge</div><div class="side-item">◎ Conversations</div><div class="side-item">⌁ Channels</div><div class="side-item">⚙ Settings</div></aside>
+<div class="chat-area"><div class="chat-head"><strong>Customer conversation</strong><small>Online store</small></div><div class="chat-label">CUSTOMER</div><div class="bubble customer">I'm looking for wireless headphones under ₹3,000.</div><div class="chat-label" style="text-align:right">COLD CLOUD</div><div class="bubble agent">Sure. What matters most to you — noise cancellation, battery life or comfort?</div><div class="chat-label">CUSTOMER</div><div class="bubble customer">Noise cancellation.</div><div class="chat-label" style="text-align:right">COLD CLOUD</div><div class="bubble agent">Got it. I'll help you compare suitable options from the store's catalogue.</div><div class="knowledge-chip"><span class="knowledge-icon">▤</span><span><strong>Store catalogue</strong><small>Products · Prices · Details</small></span></div></div></div></div>
+<div class="float-card"><span class="float-icon">✓</span><span><b>Connected to your business</b><small>Illustrative product direction</small></span></div>
 </div></div></section>
-<div class="trust-strip"><div class="wrap"><div class="trust-inner" aria-label="Understands your business, handles conversations, supports workflows, keeps your team in control"><span><i></i> Understand your business</span><span><i></i> Handle conversations</span><span><i></i> Support workflows</span><span><i></i> Keep your team in control</span><span><i></i> Understand your business</span><span><i></i> Handle conversations</span><span><i></i> Support workflows</span><span><i></i> Keep your team in control</span></div></div></div>
-
-<section class="section white" id="what-it-does"><div class="wrap">
-<div class="section-head"><div class="kicker">What ColdCloud is designed to do</div><h2>One agent. The whole customer journey.</h2><p>Customers don't always arrive with a simple question. They want to compare, decide, book, enquire or speak to someone. ColdCloud's direction is to help businesses handle that journey in one continuous conversation.</p></div>
-<div class="capability-grid">
-<article class="capability"><div class="cap-icon">▤</div><h3>Answer with business context</h3><p>Respond using your products, services, pricing, policies, FAQs and documents — rather than generic answers.</p></article>
-<article class="capability"><div class="cap-icon">⌕</div><h3>Discover what customers need</h3><p>Ask relevant follow-up questions, understand intent and narrow down what the customer is looking for.</p></article>
-<article class="capability"><div class="cap-icon">✧</div><h3>Recommend the right fit</h3><p>Help people compare relevant products or services using the information your business provides.</p></article>
-<article class="capability"><div class="cap-icon">◎</div><h3>Qualify and capture leads</h3><p>Collect contact details, requirements, budgets and other useful information for your team.</p></article>
-<article class="capability"><div class="cap-icon">▣</div><h3>Support bookings and requests</h3><p>Guide customers through booking or enquiry flows and prepare the information needed for confirmation.</p></article>
-<article class="capability"><div class="cap-icon">↗</div><h3>Move work forward</h3><p>Connect to approved business tools and workflows to help carry out permitted next steps.</p></article>
-</div></div></section>
-
-<section class="section" id="how-it-works"><div class="wrap">
-<div class="section-head center"><div class="kicker">How ColdCloud works</div><h2>Give it context. Set the rules.<br>Let it help customers.</h2><p>The intended system combines your business knowledge, agent instructions, customer channels and connected tools — with your team in control.</p></div>
-<div class="steps"><article class="step"><h3>Teach it your business</h3><p>Add the information it needs: website content, catalogues, documents, FAQs, services, pricing and policies.</p></article><article class="step"><h3>Shape its behaviour</h3><p>Define its role, tone, instructions, boundaries, questions to ask and situations that need a human.</p></article><article class="step"><h3>Connect your channels</h3><p>Choose where customers can reach it, such as website chat and supported messaging channels.</p></article><article class="step"><h3>Test and put it to work</h3><p>Test real scenarios, connect approved actions and roll out when the experience is ready.</p></article></div>
-<div class="channels"><span class="channel"><i></i> Website chat</span><span class="channel"><i></i> WhatsApp</span><span class="channel"><i></i> Instagram</span><span class="channel"><i></i> Messenger</span><span class="channel"><i></i> More channels</span></div>
-</div></section>
-
-<section class="section white" id="difference"><div class="wrap">
-<div class="section-head"><div class="kicker">Why a business agent?</div><h2>A chatbot replies.<br>A business agent moves things forward.</h2><p>ColdCloud's product direction goes beyond matching a question to a prepared answer. It aims to understand the business and the customer's goal, then help with the next appropriate step.</p></div>
+<div class="trust-strip"><div class="wrap"><div class="trust-inner"><span><i></i> Customer conversations</span><span><i></i> Business knowledge</span><span><i></i> Lead capture</span><span><i></i> Connected workflows</span><span><i></i> Your team stays in control</span><span><i></i> Customer conversations</span><span><i></i> Business knowledge</span><span><i></i> Lead capture</span><span><i></i> Connected workflows</span></div></div></div>
+<section class="section white" id="platform"><div class="wrap">
+<div class="section-head center"><div class="kicker">One connected workspace</div><h2>Everything your customers need.<br>Everything your team needs to know.</h2><p>ColdCloud brings the important parts of a customer journey into one connected experience — from the first question to the next step.</p></div>
 <div class="story-grid">
-<article class="story-card"><div><div class="story-num">01 / CONTEXT</div><h3>Not just a fixed FAQ</h3><p>Designed to use business-specific knowledge and relevant context from the conversation.</p></div><div class="mini-visual"><span class="mini-tag">BUSINESS CONTEXT</span><div class="mini-card"><strong>Your knowledge</strong>Products · Services · Policies</div><div class="mini-line blue"></div><div class="mini-line short"></div></div></article>
-<article class="story-card"><div><div class="story-num">02 / REASONING</div><h3>Not just scripted paths</h3><p>Designed to ask follow-up questions and adapt the conversation to what the customer actually needs.</p></div><div class="mini-visual"><span class="mini-tag">CUSTOMER INTENT</span><div class="mini-card"><strong>Understand → Clarify</strong>Find the customer's real requirement</div></div></article>
-<article class="story-card"><div><div class="story-num">03 / ACTION</div><h3>Not just a reply box</h3><p>Designed to support connected workflows such as collecting lead details or preparing booking requests.</p></div><div class="mini-visual"><span class="mini-tag">NEXT STEP</span><div class="mini-card"><strong>Request captured</strong>Ready for the permitted workflow</div></div></article>
-<article class="story-card"><div><div class="story-num">04 / CONTROL</div><h3>Not an unchecked autopilot</h3><p>Business rules, permissions, approvals and human handoff define what the agent can and cannot do.</p></div><div class="mini-visual"><span class="mini-tag">BUSINESS CONTROL</span><div class="mini-card"><strong>Approval required</strong>Team review before action</div></div></article>
+<article class="story-card"><div><div class="story-num">01 / ANSWER</div><h3>Give customers clear answers</h3><p>Respond to common questions using your business information, services, policies and FAQs.</p></div><div class="mini-visual"><span class="mini-tag">BUSINESS ANSWERS</span><div class="mini-card"><strong>Customer asks</strong>What are your delivery options?</div><div class="mini-card"><strong>ColdCloud replies</strong>Shares the relevant delivery details.</div></div></article>
+<article class="story-card"><div><div class="story-num">02 / DISCOVER</div><h3>Help people find the right fit</h3><p>Share relevant products or services and help customers compare available options.</p></div><div class="mini-visual"><span class="mini-tag">PRODUCT DISCOVERY</span><div class="mini-card"><strong>Customer needs</strong>Headphones under ₹3,000</div><div class="mini-line blue"></div><div class="mini-line short"></div></div></article>
+<article class="story-card"><div><div class="story-num">03 / CAPTURE</div><h3>Keep track of opportunities</h3><p>Collect contact details, understand what people are looking for and organise enquiries for follow-up.</p></div><div class="mini-visual"><span class="mini-tag">NEW ENQUIRY</span><div class="mini-card"><strong>Customer details</strong>Name · Contact · Requirement</div><div class="mini-line blue"></div></div></article>
+<article class="story-card"><div><div class="story-num">04 / FOLLOW THROUGH</div><h3>Move conversations forward</h3><p>Support booking requests, next steps and follow-ups through connected business tools.</p></div><div class="mini-visual"><span class="mini-tag">NEXT STEP</span><div class="mini-card"><strong>Booking request</strong>Details ready for confirmation</div><div class="mini-line blue"></div></div></article>
+<article class="story-card"><div><div class="story-num">05 / CONNECT</div><h3>Bring conversations together</h3><p>Manage customer conversations from the channels your business chooses to connect.</p></div><div class="mini-visual"><span class="mini-tag">CHANNELS</span><div class="mini-row"><span class="mini-dot"></span><div class="mini-line"></div></div><div class="mini-row"><span class="mini-dot"></span><div class="mini-line short"></div></div><div class="mini-row"><span class="mini-dot"></span><div class="mini-line blue"></div></div></div></article>
+<article class="story-card"><div><div class="story-num">06 / STAY IN CONTROL</div><h3>Your team is always in control</h3><p>Set boundaries, decide which actions need approval and bring a person into a conversation whenever needed.</p></div><div class="mini-visual"><span class="mini-tag">TEAM HANDOFF</span><div class="mini-card"><strong>Team review</strong>Conversation passed to a person</div><div class="mini-row"><span class="mini-dot"></span><div class="mini-line short"></div></div></div></article>
 </div></div></section>
-
-<section class="section" id="control"><div class="wrap demo-grid">
-<div class="demo-copy"><div class="kicker">Automation with guardrails</div><h2>Your business sets the boundaries.</h2><p>An agent should not invent prices, promise unavailable services or take actions it has not been allowed to take. ColdCloud is being designed around clear business knowledge, permissions and escalation rules.</p>
-<div class="demo-points"><div class="demo-point"><span class="check">✓</span> Ground answers in the information you provide</div><div class="demo-point"><span class="check">✓</span> Ask for clarification when details are missing</div><div class="demo-point"><span class="check">✓</span> Only take actions enabled for the business</div><div class="demo-point"><span class="check">✓</span> Escalate sensitive or uncertain cases to your team</div></div></div>
-<div class="scenario"><div class="scenario-top"><strong>Example: a request that needs approval</strong><span class="concept">CONCEPT EXAMPLE</span></div><div class="chat-label">CUSTOMER</div><div class="bubble customer">Can you confirm a custom booking for tomorrow?</div><div class="chat-label" style="text-align:right">COLD CLOUD · CONCEPT</div><div class="bubble agent">I can collect your preferred time and details. The team needs to confirm availability before I can call this booking confirmed.</div><div class="knowledge-chip"><span class="knowledge-icon">✓</span><span><strong>Approval boundary respected</strong><small>Request collected · Human confirmation needed</small></span></div></div>
+<section class="section" id="how"><div class="wrap">
+<div class="section-head"><div class="kicker">Simple to get started</div><h2>Set it up around the way your business works.</h2><p>Bring in your business information, choose how conversations should be handled and connect the channels you want to use.</p></div>
+<div class="steps"><article class="step"><h3>Add your information</h3><p>Bring in your website, products, services, documents, FAQs and policies.</p></article><article class="step"><h3>Set your preferences</h3><p>Choose your tone, business rules, boundaries and when your team should step in.</p></article><article class="step"><h3>Connect your channels</h3><p>Choose where customers can reach you, such as your website or messaging channels.</p></article><article class="step"><h3>Test and launch</h3><p>Try common customer scenarios, refine the experience and launch when ready.</p></article></div>
+<div class="channels"><span class="channel"><i style="background:#25D366"></i> WhatsApp</span><span class="channel"><i style="background:linear-gradient(135deg,#833AB4,#FD1D1D,#FCAF45)"></i> Instagram</span><span class="channel"><i style="background:#0866FF"></i> Messenger</span><span class="channel"><i style="background:#315EFB"></i> Website chat</span><span class="channel"><i style="background:#98A2B3"></i> More channels</span></div>
+<p class="micro" style="text-align:center">Channel availability depends on supported integrations and account permissions.</p>
 </div></section>
-
-<section class="section white"><div class="wrap">
-<div class="section-head center"><div class="kicker">Where it can fit</div><h2>Designed for businesses<br>where conversations matter.</h2><p>Different businesses have different customer journeys. The agent should adapt to the business, not force every business into one script.</p></div>
-<div class="capability-grid"><article class="capability"><div class="cap-icon">▣</div><h3>Ecommerce & retail</h3><p>Product discovery, catalogue questions, comparisons, order enquiries and purchase guidance.</p></article><article class="capability"><div class="cap-icon">⌂</div><h3>Local services</h3><p>Service explanations, availability enquiries, appointment requests and customer intake.</p></article><article class="capability"><div class="cap-icon">◫</div><h3>Agencies & B2B</h3><p>Service discovery, project enquiries, lead qualification and structured follow-up.</p></article></div>
+<section class="section white" id="businesses"><div class="wrap">
+<div class="section-head center"><div class="kicker">Made for customer-facing businesses</div><h2>Different businesses.<br>Different conversations. One platform.</h2><p>Whether customers are browsing products, asking about a service or enquiring about a project, keep the conversation moving.</p></div>
+<div class="capability-grid"><article class="capability"><div class="cap-icon">▣</div><h3>Online stores & retail</h3><p>Product questions, catalogue discovery, recommendations and order-related enquiries.</p></article><article class="capability"><div class="cap-icon">⌂</div><h3>Service businesses</h3><p>Service information, customer enquiries, booking requests and appointment details.</p></article><article class="capability"><div class="cap-icon">◫</div><h3>Agencies & B2B</h3><p>Service discovery, project enquiries, lead details and sales follow-through.</p></article></div>
 </div></section>
-
-<section class="section"><div class="wrap"><div class="closing"><div class="closing-inner"><div><h2>Give your business conversations a better next step.</h2><p>We're speaking with businesses to validate the problems and shape what ColdCloud should become.</p></div><a class="btn" href="/contact.html">Talk to ColdCloud <span>↗</span></a></div></div></div></section>
+<section class="section" id="difference"><div class="wrap demo-grid">
+<div class="demo-copy"><div class="kicker">More than quick replies</div><h2>Not just answering. Helping move things forward.</h2><p>A customer conversation can lead to a product recommendation, a qualified enquiry, a booking request or a handoff to your team. ColdCloud is designed to support that complete journey.</p><div class="demo-points"><div class="demo-point"><span class="check">✓</span> Uses your business information</div><div class="demo-point"><span class="check">✓</span> Understands what customers are asking for</div><div class="demo-point"><span class="check">✓</span> Supports connected business workflows</div><div class="demo-point"><span class="check">✓</span> Keeps your team in control</div></div></div>
+<div class="scenario"><div class="scenario-top"><strong>From enquiry to next step</strong><span class="concept">CONCEPT EXAMPLE</span></div><div class="chat-label">CUSTOMER</div><div class="bubble customer">Do you offer monthly support for a team of five?</div><div class="chat-label" style="text-align:right">COLD CLOUD</div><div class="bubble agent">Yes, I can help you explore the available options. Is this for ongoing support or a one-time setup?</div><div class="chat-label">CUSTOMER</div><div class="bubble customer">Ongoing support.</div><div class="chat-label" style="text-align:right">COLD CLOUD</div><div class="bubble agent">Thanks. I can collect a few details and help your team follow up with the right plan.</div></div>
+</div></section>
+<section class="section white" id="faq"><div class="wrap" style="max-width:850px">
+<div class="section-head center"><div class="kicker">Frequently asked questions</div><h2>Good questions. Clear answers.</h2><p>Here's what businesses commonly want to know about ColdCloud.</p></div>
+<div class="faq-list">
+<details class="faq-item"><summary>What is ColdCloud?</summary><p>ColdCloud is a customer conversation and business workflow platform being developed to help businesses answer enquiries, share information, capture leads and support customer journeys from one place.</p></details>
+<details class="faq-item"><summary>How does ColdCloud know about my business?</summary><p>You can provide business information such as your website, documents, products, services, FAQs and policies. ColdCloud is designed to use that information as context when handling customer conversations.</p></details>
+<details class="faq-item"><summary>Which channels will ColdCloud support?</summary><p>The product direction includes website chat, WhatsApp, Instagram and Messenger. Availability will depend on supported integrations and the permissions required by each platform.</p></details>
+<details class="faq-item"><summary>Can it recommend my products or services?</summary><p>That's part of the product direction. It is designed to understand what a customer needs and help them explore relevant options using the information your business provides.</p></details>
+<details class="faq-item"><summary>Can ColdCloud collect leads?</summary><p>Yes. Lead capture and qualification are core planned capabilities, including collecting relevant details and organising enquiries for your team.</p></details>
+<details class="faq-item"><summary>Can it handle bookings and other tasks?</summary><p>ColdCloud is being designed to support booking requests and connected workflows. Actions will depend on available integrations, permissions and business approval settings.</p></details>
+<details class="faq-item"><summary>Will my team stay in control?</summary><p>Yes. Business rules, permissions, approval steps and the ability to hand conversations to a person are central to the product direction.</p></details>
+<details class="faq-item"><summary>Is ColdCloud available now?</summary><p>ColdCloud is in its early development and validation stage. We are speaking with businesses to understand their needs and shape the product. The capabilities described here represent the product direction, not a claim that all features are currently available.</p></details>
+<details class="faq-item"><summary>How can my business get involved?</summary><p>Get in touch through our contact page. Tell us about your business and the conversations or workflows you'd like to improve.</p></details>
+</div></div></section>
+<section class="section"><div class="wrap"><div class="closing"><div class="closing-inner"><div><h2>Make every customer conversation count.</h2><p>Tell us how your business works and what you'd like to improve. Let's talk.</p></div><a class="btn" href="/contact.html">Talk to ColdCloud <span>↗</span></a></div></div></div></section>
 </main>
-<footer><div class="wrap foot"><a class="brand" href="/"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 16.5a4.5 4.5 0 1 1 1.2-8.84A5.5 5.5 0 0 1 18.7 10 3.5 3.5 0 1 1 18 17H7"/></svg></span>coldcloud</a><span>© 2027 ColdCloud. Building with intent.</span><div class="foot-links"><a href="/contact.html">Contact</a><a href="mailto:hello@usecoldcloud.xyz">Email</a></div></div></footer>
-
+<footer><div class="wrap foot"><a class="brand" href="/"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 16.5a4.5 4.5 0 1 1 1.2-8.84A5.5 5.5 0 0 1 18.7 10 3.5 3.5 0 1 1 18 17H7"/></svg></span>coldcloud</a><span>© 2027 ColdCloud. Building with intent.</span><div class="foot-links"><a href="/contact.html">Contact</a><a href="mailto:hello@usecoldcloud.xyz">Email</a><a href="/app/">Log in</a></div></div></footer>
 <script>
 (function(){
-  var targets=document.querySelectorAll('.hero-copy,.stage,.section-head,.demo-copy,.scenario,.story-card,.capability,.step,.closing');
-  if(!('IntersectionObserver' in window)){return;}
-  targets.forEach(function(el){el.classList.add('reveal')});
-  var observer=new IntersectionObserver(function(entries){
-    entries.forEach(function(entry){
-      if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target)}
-    });
-  },{threshold:.12,rootMargin:'0px 0px -35px 0px'});
-  targets.forEach(function(el){observer.observe(el)});
+ var targets=document.querySelectorAll('.hero-copy,.stage,.section-head,.demo-copy,.scenario,.story-card,.capability,.step,.closing,.faq-item');
+ if(!('IntersectionObserver' in window)){return;}
+ targets.forEach(function(el){el.classList.add('reveal')});
+ var observer=new IntersectionObserver(function(entries){entries.forEach(function(entry){if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target)}})},{threshold:.12,rootMargin:'0px 0px -35px 0px'});
+ targets.forEach(function(el){observer.observe(el)});
 })();
 </script>
-
 </body></html>
