@@ -899,6 +899,28 @@ a:hover{color:var(--cc-brand)!important}
 #business-info .brain-empty-sources{padding:20px;text-align:center;border:1px dashed #e4dce9;border-radius:10px;color:#706978;font-size:11px}
 @media(max-width:600px){#business-info .knowledge-tabs{width:100%}#business-info .knowledge-tab{flex:1;padding:9px 6px!important}#business-info .knowledge-input-stage{padding:11px}#business-info .knowledge-pane-actions,#business-info .knowledge-link-row{align-items:stretch;flex-direction:column}#business-info .knowledge-pane-actions button{width:100%}}
 </style>
+<style id="agent-setup-polish">
+#business-info .quick-setup-section{padding:20px 22px!important;border:1px solid #e8e2ed!important;border-radius:15px!important;background:#fff!important;gap:16px!important}
+#business-info .quick-setup-heading{display:flex!important;align-items:center!important;gap:12px!important;margin:0!important}
+#business-info .quick-setup-step{width:34px!important;height:34px!important;border-radius:11px!important;font-size:11px!important}
+#business-info .quick-setup-heading h3{font-size:16px!important;letter-spacing:-.025em!important;margin:0 0 3px!important}
+#business-info .quick-setup-heading p{font-size:11px!important;line-height:1.5!important}
+#business-info .quick-setup-section .brain-fields{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px!important}
+#business-info .quick-setup-section .brain-field{min-width:0!important;display:flex!important;flex-direction:column!important;gap:7px!important}
+#business-info .quick-setup-section .brain-field>label{font-size:11px!important;font-weight:700!important;color:#393142!important}
+#business-info .quick-setup-section input:not([type=checkbox]),#business-info .quick-setup-section select,#business-info .quick-setup-section textarea{width:100%!important;min-height:43px!important;padding:10px 12px!important;border:1px solid #ded8e5!important;border-radius:9px!important;background:#fff!important;color:#211a27!important;font:500 12px 'DM Sans',sans-serif!important}
+#business-info .quick-setup-section textarea{min-height:86px!important;resize:vertical!important}
+#business-info .quick-setup-section input:focus,#business-info .quick-setup-section select:focus,#business-info .quick-setup-section textarea:focus{border-color:#8d52c3!important;box-shadow:0 0 0 3px #7927c81a!important;outline:0!important}
+#business-info .quick-choice-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+#business-info .quick-choice-grid>label{display:flex!important;align-items:center!important;gap:9px!important;min-width:0!important;min-height:40px!important;padding:9px 11px!important;border:1px solid #e5dfeb!important;border-radius:9px!important;background:#fff!important;color:#393142!important;font:600 11px 'DM Sans',sans-serif!important;cursor:pointer!important;transition:background .15s,border-color .15s!important}
+#business-info .quick-choice-grid>label:has(input:checked){border-color:#c5a9dc!important;background:#f8f2fc!important;color:#57218a!important}
+#business-info .quick-choice-grid input[type=checkbox]{appearance:auto!important;width:15px!important;height:15px!important;flex:0 0 15px!important;margin:0!important;accent-color:#7927c8!important}
+#business-info .quick-choice-grid span{line-height:1.3!important}
+#business-info .quick-setup-section .brain-field-wide{grid-column:1/-1!important}
+#business-info .quick-setup-section .required-mark{font-size:9px!important}
+#business-info .brain-form-footer{margin-top:0!important}
+@media(max-width:700px){#business-info .quick-setup-section{padding:15px!important}#business-info .quick-setup-section .brain-fields{grid-template-columns:1fr!important}#business-info .quick-setup-section .brain-field-wide{grid-column:auto!important}}
+</style>
 </head>
 <body>
 
@@ -1048,7 +1070,7 @@ a:hover{color:var(--cc-brand)!important}
           <div class="brain-fields">
             <div class="brain-field"><label for="bi-role">Agent role</label><select id="bi-role"><option value="sales">Sales assistant</option><option value="support">Customer support</option><option value="booking">Bookings and appointments</option><option value="lead_collection">Lead collection</option><option value="general">General business assistant</option></select></div>
             <div class="brain-field"><label for="bi-tone">Communication tone</label><select id="bi-tone"><option value="Friendly">Friendly</option><option value="Professional">Formal / professional</option><option value="Casual">Casual</option></select></div>
-            <div class="brain-field"><label for="bi-languages">Languages</label><select id="bi-languages" multiple size="4"><option value="English" selected>English</option><option value="Hindi">Hindi</option><option value="Marathi">Marathi</option><option value="Hinglish">Hinglish</option></select><small class="field-hint">Use Ctrl / Cmd to select more than one.</small></div>
+            <div class="brain-field"><label>Languages <span>Choose all that apply</span></label><div class="quick-choice-grid language-choices"><label><input type="checkbox" name="bi-languages" value="English" checked><span>English</span></label><label><input type="checkbox" name="bi-languages" value="Hindi"><span>Hindi</span></label><label><input type="checkbox" name="bi-languages" value="Marathi"><span>Marathi</span></label><label><input type="checkbox" name="bi-languages" value="Hinglish"><span>Hinglish</span></label></div></div>
             <div class="brain-field"><label>Details to collect <span>Optional</span></label><div class="quick-checks">
               <label><input type="checkbox" name="bi-collect" value="name" checked> Customer name</label>
               <label><input type="checkbox" name="bi-collect" value="phone" checked> Phone number</label>
@@ -2636,7 +2658,7 @@ function updateBusinessProgress(){
  return {filled,total,percent,complete};
 }
 function readQuickSetup(){
- const selected=id=>Array.from(document.getElementById(id)?.selectedOptions||[]).map(x=>x.value);
+ const selected=name=>Array.from(document.querySelectorAll('input[name="'+name+'"]:checked')).map(x=>x.value);
  const checked=name=>Array.from(document.querySelectorAll('input[name="'+name+'"]:checked')).map(x=>x.value);
  return {role:document.getElementById("bi-role")?.value||"sales",tone:document.getElementById("bi-tone")?.value||"Friendly",languages:selected("bi-languages").length?selected("bi-languages"):["English"],collectDetails:checked("bi-collect"),channels:checked("bi-channels"),handoverName:document.getElementById("bi-handover-name")?.value.trim()||"",handoverContact:document.getElementById("bi-handover-contact")?.value.trim()||"",socialLinks:document.getElementById("bi-social-links")?.value.trim()||""};
 }
@@ -2649,7 +2671,7 @@ function renderBusinessInfo(){
  const setup=b.quickSetup||{};
  ["role","tone","socialLinks","handoverName","handoverContact"].forEach(k=>{const el=document.getElementById("bi-"+(k==="handoverName"?"handover-name":k==="handoverContact"?"handover-contact":k==="socialLinks"?"social-links":k));if(el&&setup[k])el.value=setup[k];});
  const langs=setup.languages||["English"];
- Array.from(document.getElementById("bi-languages")?.options||[]).forEach(o=>o.selected=langs.includes(o.value));
+ document.querySelectorAll('input[name="bi-languages"]').forEach(el=>el.checked=langs.includes(el.value));
  ["bi-collect","bi-channels"].forEach(name=>{const values=setup[name==="bi-collect"?"collectDetails":"channels"]||[];document.querySelectorAll('input[name="'+name+'"]').forEach(el=>el.checked?values.includes(el.value):values.includes(el.value));});
  updateBusinessProgress();
  const form=document.getElementById("business-info-form");
