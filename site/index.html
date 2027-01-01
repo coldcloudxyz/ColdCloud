@@ -1,107 +1,138 @@
-<!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#faf9ff">
-<title>ColdCloud — Your business, in every conversation</title>
-<meta name="description" content="A personalised customer conversation assistant shaped around your business knowledge, products, services and workflows.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-:root{--ink:#17152b;--muted:#706d82;--purple:#7055f7;--pink:#f26db5;--line:#eae7f3;--paper:#fbfaff;--white:#fff;--dark:#211b3a;--green:#1aa879;--max:1160px}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:82px}body{margin:0;background:var(--paper);color:var(--ink);font-family:'DM Sans',sans-serif;-webkit-font-smoothing:antialiased}a{color:inherit;text-decoration:none}button{font:inherit}.wrap{width:min(var(--max),calc(100% - 48px));margin:auto}
-header{height:74px;position:sticky;top:0;z-index:50;background:#fffE;backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}.nav{height:100%;display:flex;align-items:center;justify-content:space-between}.brand{display:flex;align-items:center;gap:10px;font:800 21px Manrope;letter-spacing:-1px}.brandmark{width:32px;height:32px;border-radius:11px;background:linear-gradient(135deg,var(--purple),#a18aff);display:grid;place-items:center;color:#fff;box-shadow:0 6px 15px #7055f735}.brandmark svg{width:20px}.navlinks{display:flex;gap:28px;color:#625f75;font-size:12px;font-weight:700}.navlinks a:hover{color:var(--purple)}.navright{display:flex;align-items:center;gap:18px;font-size:12px;font-weight:700}.login{color:#625f75}.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:14px 20px;border-radius:9px;background:var(--purple);color:#fff;font-size:12px;font-weight:800;box-shadow:0 9px 22px #7055f733;transition:.2s}.btn:hover{transform:translateY(-2px);background:#5e43e8}.btn.dark{background:var(--dark);box-shadow:none}.btn.white{background:#fff;color:var(--dark);box-shadow:none}.textlink{font-size:12px;font-weight:800;color:#55516a}.textlink span{color:var(--purple);margin-left:5px}
-.hero{padding:76px 0 60px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 85% 25%,#eee9ff 0,transparent 40%),radial-gradient(ellipse at 12% 5%,#fceafa 0,transparent 34%)}.hero-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:42px;align-items:center}.eyebrow,.kicker{font-size:10px;font-weight:800;letter-spacing:1.45px;text-transform:uppercase;color:var(--purple)}.eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid #e4defc;background:#ffffffb8;border-radius:99px;padding:9px 12px}.eyebrow i{width:7px;height:7px;border-radius:50%;background:#26bd8b;box-shadow:0 0 0 4px #26bd8b20}h1,h2,h3,p{margin-top:0}h1{font:800 clamp(48px,5.6vw,70px)/1.02 Manrope;letter-spacing:-4.5px;margin:20px 0}h1 em{font-style:normal;color:var(--purple)}.hero-copy>p{max-width:470px;font-size:15px;line-height:1.85;color:var(--muted);margin-bottom:26px}.hero-actions{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.micro{font-size:10px;color:#928da4;margin-top:17px}
-.preview-wrap{min-height:450px;position:relative;display:grid;place-items:center}.orb{position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,#e8e0ff,#f4efff 52%,transparent 72%)}.preview{position:relative;width:min(100%,570px);background:#fff;border:1px solid #e6e1f1;border-radius:18px;overflow:hidden;box-shadow:0 28px 80px #392a7020,0 4px 12px #392a700b;transform:rotate(-1deg)}.preview-top{height:48px;padding:0 16px;border-bottom:1px solid #efedf5;display:flex;align-items:center;justify-content:space-between}.preview-brand{font-size:10px;font-weight:800;display:flex;align-items:center;gap:8px}.mini-logo{width:18px;height:18px;border-radius:6px;background:var(--purple)}.concept{font-size:8px;font-weight:800;letter-spacing:.08em;color:#7768b8;background:#f2efff;padding:6px 9px;border-radius:30px}.preview-body{display:grid;grid-template-columns:126px 1fr;min-height:315px}.side{background:#fcfbff;border-right:1px solid #efedf5;padding:15px 9px}.side small{display:block;font-size:7px;color:#aaa5b8;letter-spacing:1px;margin:0 0 10px 7px}.side div{font-size:8px;color:#777188;padding:9px 8px;border-radius:7px;margin:3px 0}.side .active{background:#f0edff;color:var(--purple);font-weight:800}.conversation{padding:16px}.convo-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.convo-head b{font-size:10px}.convo-head span{font-size:8px;color:#9b96a9}.biz{display:flex;gap:9px;align-items:center;padding:10px;border:1px solid #eeeaf5;border-radius:9px;margin-bottom:12px}.biz-icon{width:30px;height:30px;border-radius:9px;background:#f1edff;color:var(--purple);display:grid;place-items:center;font-weight:800}.biz b{display:block;font-size:9px}.biz small{font-size:7px;color:#9b96a9}.bubble-label{font-size:7px;color:#aaa5b8;margin:9px 0 4px}.bubble{max-width:90%;padding:9px 11px;border-radius:9px;font-size:9px;line-height:1.6;margin:5px 0}.bubble.user{background:#f2f1f6;color:#555166;border-top-left-radius:3px}.bubble.agent{margin-left:auto;background:#f0edff;color:#4936a6;border-top-right-radius:3px}.knowledge-pill{display:flex;gap:8px;align-items:center;margin-top:12px;border:1px solid #eeeaf5;border-radius:8px;padding:8px}.knowledge-pill i{font-style:normal;width:23px;height:23px;border-radius:6px;background:#f2efff;color:var(--purple);display:grid;place-items:center}.knowledge-pill b{display:block;font-size:7px}.knowledge-pill small{font-size:7px;color:#9b96a9}.float{position:absolute;right:-5px;bottom:14px;background:#fff;border:1px solid var(--line);border-radius:11px;padding:11px 13px;display:flex;gap:9px;align-items:center;box-shadow:0 12px 28px #30234d18}.float i{font-style:normal;width:27px;height:27px;border-radius:8px;background:#e8f8f1;color:var(--green);display:grid;place-items:center}.float b{display:block;font-size:8px}.float small{font-size:7px;color:#9b96a9}
-.proof{background:#fff;border-block:1px solid var(--line);padding:20px 0}.proof-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.proof-item{border-left:2px solid #ded7ff;padding:3px 14px}.proof-item b{display:block;font:800 11px Manrope;margin-bottom:4px}.proof-item span{font-size:9px;color:#918ca1}
-.channels{padding:58px 0 62px;background:#fff;border-bottom:1px solid var(--line)}.center{text-align:center;max-width:720px;margin:0 auto 28px}.center h2,.section-head h2{font:800 clamp(30px,4vw,43px)/1.1 Manrope;letter-spacing:-2px;margin:10px 0}.center p,.section-head p{font-size:13px;line-height:1.8;color:var(--muted);margin:0}.channel-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.channel{min-height:124px;border:1px solid var(--line);border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;background:#fff;transition:.2s}.channel:hover{transform:translateY(-3px);border-color:#cfc5ff;box-shadow:0 12px 25px #37276b0c}.channel-logo{width:42px;height:42px;border-radius:13px;background:#f7f5fc;display:grid;place-items:center;font-size:20px;font-weight:800}.channel b{font-size:11px}.channel small{font-size:8px;color:#a19bae}.availability{text-align:center;font-size:9px;color:#a19bae;margin:16px 0 0}
-.section{padding:84px 0}.section.alt{background:#f5f2ff}.section-head{max-width:700px;margin-bottom:35px}.section-head.center{margin-left:auto;margin-right:auto;text-align:center}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.step{background:#fff;border:1px solid var(--line);border-radius:13px;padding:22px;min-height:175px}.step-no{width:31px;height:31px;border-radius:9px;background:#f0edff;color:var(--purple);display:grid;place-items:center;font:800 11px Manrope;margin-bottom:18px}.step h3{font:800 14px Manrope;margin-bottom:8px}.step p{font-size:10px;line-height:1.75;color:var(--muted);margin:0}
-.story-grid{display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:center}.story-copy h2{font:800 clamp(34px,4vw,48px)/1.08 Manrope;letter-spacing:-2.5px;margin:12px 0}.story-copy>p{font-size:13px;line-height:1.85;color:var(--muted)}.story-points{display:grid;gap:14px;margin-top:22px}.story-point{display:flex;gap:11px}.story-point i{font-style:normal;flex:none;width:24px;height:24px;border-radius:8px;background:#f0edff;color:var(--purple);display:grid;place-items:center}.story-point b{display:block;font-size:11px;margin-bottom:3px}.story-point small{font-size:9px;line-height:1.65;color:#8e899e}.knowledge-board{background:#fff;border:1px solid var(--line);border-radius:17px;padding:20px;box-shadow:0 18px 45px #35256e0b}.board-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.board-head b{font:800 12px Manrope}.board-head span{font-size:8px;color:#9993a9}.source-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.source{border:1px solid #eeeaf5;border-radius:10px;padding:13px;min-height:94px}.source i{font-style:normal;width:26px;height:26px;border-radius:7px;background:#f2efff;color:var(--purple);display:grid;place-items:center;margin-bottom:9px}.source b{display:block;font-size:9px}.source small{font-size:7px;color:#9b96a9}.board-result{margin-top:11px;border-radius:11px;padding:15px;background:linear-gradient(120deg,#6b50f2,#9a7eff);color:white;display:flex;justify-content:space-between;align-items:center}.board-result b{font:800 12px Manrope}.board-result small{display:block;font-size:8px;color:#e8e2ff;margin-top:4px}.board-result span{font-size:22px}
-.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.feature{background:#fff;border:1px solid var(--line);border-radius:13px;padding:21px;min-height:156px}.feature-icon{width:33px;height:33px;border-radius:9px;background:#f0edff;color:var(--purple);display:grid;place-items:center;font-size:15px;margin-bottom:15px}.feature h3{font:800 13px Manrope;margin-bottom:7px}.feature p{font-size:10px;line-height:1.75;color:var(--muted);margin:0}
-.use-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.use-card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}.use-art{height:130px;padding:17px;background:linear-gradient(135deg,#f0edff,#fceefa);display:flex;align-items:flex-end;justify-content:space-between}.use-art span{font:800 35px Manrope;color:#7055f7}.use-art i{font-style:normal;background:#ffffffc9;padding:8px 11px;border-radius:8px;font-size:8px;color:#6e668a}.use-body{padding:18px}.use-body h3{font:800 14px Manrope;margin-bottom:7px}.use-body p{font-size:10px;line-height:1.7;color:var(--muted);margin:0}
-.control{background:var(--dark);color:#fff;border-radius:17px;padding:39px;display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center}.control h2{font:800 34px/1.1 Manrope;letter-spacing:-1.7px;margin:11px 0}.control p{font-size:11px;line-height:1.8;color:#c5bfd8;margin:0}.control-list{display:grid;gap:9px}.control-row{display:flex;align-items:center;gap:10px;border:1px solid #ffffff20;background:#ffffff0b;border-radius:9px;padding:12px;font-size:9px}.control-row i{font-style:normal;width:23px;height:23px;border-radius:7px;background:#ffffff15;color:#c6baff;display:grid;place-items:center}
-.faq{max-width:840px;margin:auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px 20px}.faq-item{border-bottom:1px solid #efedf5}.faq-item:last-child{border:0}.faq-q{width:100%;border:0;background:none;padding:17px 2px;display:flex;justify-content:space-between;gap:18px;text-align:left;color:var(--ink);font-size:12px;font-weight:800;cursor:pointer}.faq-q span:last-child{color:var(--purple);font-size:18px}.faq-a{display:none;padding:0 25px 17px 2px;color:var(--muted);font-size:10px;line-height:1.8}.faq-item.open .faq-a{display:block}
-.cta{background:linear-gradient(115deg,#241d42,#46337f);color:white;border-radius:17px;padding:44px;position:relative;overflow:hidden}.cta:after{content:"";position:absolute;width:340px;height:340px;right:-150px;top:-230px;border-radius:50%;background:radial-gradient(circle,#a48aff88,transparent 70%)}.cta-inner{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:25px}.cta h2{font:800 clamp(30px,4vw,43px)/1.1 Manrope;letter-spacing:-2px;max-width:650px;margin:0 0 9px}.cta p{font-size:11px;color:#d0c9e4;margin:0}.footer{padding:28px 0;color:#9993a9;font-size:9px}.footer-inner{display:flex;justify-content:space-between;align-items:center;gap:18px}.footer .brand{color:var(--ink);font-size:17px}.footer-links{display:flex;gap:18px}
-@media(max-width:900px){.hero-grid,.story-grid{grid-template-columns:1fr;gap:18px}.preview-wrap{min-height:400px}.proof-grid{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:1fr 1fr}.control{grid-template-columns:1fr}.feature-grid,.use-grid{grid-template-columns:1fr 1fr}}
-@media(max-width:640px){.wrap{width:calc(100% - 34px)}header{height:64px}.navlinks,.login{display:none}.hero{padding:55px 0 35px}h1{font-size:47px;letter-spacing:-3.4px}.hero-copy>p{font-size:14px}.preview-wrap{min-height:330px;margin:0 -5px}.preview-body{grid-template-columns:78px 1fr;min-height:280px}.side{padding:12px 4px}.side div{font-size:7px;padding:8px 4px}.conversation{padding:11px 8px}.bubble{font-size:8px}.float{right:0;bottom:0}.proof-grid{gap:12px}.proof-item{padding-left:9px}.proof-item b{font-size:10px}.proof-item span{font-size:8px}.channel-grid{grid-template-columns:repeat(2,1fr)}.section,.channels{padding:62px 0}.steps,.feature-grid,.use-grid{grid-template-columns:1fr}.step{min-height:0}.story-copy h2{font-size:36px}.control{padding:27px 20px}.control h2{font-size:29px}.cta{padding:32px 21px}.cta-inner{align-items:flex-start;flex-direction:column}.footer-inner{align-items:flex-start;flex-direction:column}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
-</style></head>
-<body>
-<header><div class="wrap nav">
-<a class="brand" href="/"><span class="brandmark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 16.5a4.5 4.5 0 1 1 1.2-8.84A5.5 5.5 0 0 1 18.7 10 3.5 3.5 0 1 1 18 17H7"/></svg></span>coldcloud</a>
-<nav class="navlinks"><a href="#features">Features</a><a href="#how">How it works</a><a href="#business">For your business</a><a href="#faq">FAQ</a></nav>
-<div class="navright"><a class="login" href="/app/">Log in</a><a class="btn dark" href="/contact.html">Talk to us ↗</a></div>
-</div></header>
-<main>
-<section class="hero"><div class="wrap hero-grid">
-<div class="hero-copy"><div class="eyebrow"><i></i> A business assistant built around you</div>
-<h1>Your business knowledge. <em>Better conversations.</em></h1>
-<p>Customers ask questions everywhere. ColdCloud is being designed to help businesses answer with the right context — using their own products, services, catalogues, policies and processes.</p>
-<div class="hero-actions"><a class="btn" href="/contact.html">Get early access updates ↗</a><a class="textlink" href="#how">See how it works <span>↓</span></a></div>
-<div class="micro">A new way to handle customer conversations. Currently in development.</div></div>
-<div class="preview-wrap"><div class="orb"></div><div class="preview">
-<div class="preview-top"><div class="preview-brand"><span class="mini-logo"></span> ColdCloud <span style="font-weight:500;color:#9b96a9">/ Assistant preview</span></div><span class="concept">CONCEPT PREVIEW</span></div>
-<div class="preview-body"><aside class="side"><small>YOUR WORKSPACE</small><div class="active">✳ Overview</div><div>▤ Knowledge</div><div>◇ Products</div><div>◎ Conversations</div><div>⌁ Channels</div><div>⚙ Instructions</div></aside>
-<div class="conversation"><div class="convo-head"><b>Customer conversation</b><span>Illustrative</span></div><div class="biz"><span class="biz-icon">N</span><span><b>Northstar Electronics</b><small>Example business · Retail</small></span></div>
-<div class="bubble-label">CUSTOMER</div><div class="bubble user">Hi! Do you have wireless headphones under ₹3,000?</div>
-<div class="bubble-label" style="text-align:right">BUSINESS ASSISTANT</div><div class="bubble agent">Yes — I can help you compare the options in our catalogue. Is noise cancellation important to you?</div>
-<div class="knowledge-pill"><i>▤</i><span><b>Business knowledge used</b><small>Example catalogue · Pricing · Store policies</small></span></div></div></div></div>
-<div class="float"><i>✓</i><span><b>Shaped around your business</b><small>Knowledge · Voice · Workflows</small></span></div></div>
-</div></section>
-<section class="proof"><div class="wrap proof-grid"><div class="proof-item"><b>Your products & services</b><span>Answers grounded in your offering</span></div><div class="proof-item"><b>Your brand voice</b><span>Communication that feels like you</span></div><div class="proof-item"><b>Your business rules</b><span>Boundaries, permissions and approvals</span></div><div class="proof-item"><b>Your team in control</b><span>Human handoff when it matters</span></div></div></section>
-<section class="channels"><div class="wrap"><div class="center"><div class="kicker">Meet customers where they are</div><h2>One business. Multiple conversations.</h2><p>The product is being designed around the channels customers already use to reach a business.</p></div>
-<div class="channel-grid">
-<div class="channel"><div class="channel-logo" style="color:#25D366">◉</div><b>WhatsApp</b><small>Planned channel</small></div>
-<div class="channel"><div class="channel-logo" style="color:#D946A6">◎</div><b>Instagram</b><small>Planned channel</small></div>
-<div class="channel"><div class="channel-logo" style="color:#1687F8">f</div><b>Messenger</b><small>Planned channel</small></div>
-<div class="channel"><div class="channel-logo" style="color:#269ED8">➤</div><b>Telegram</b><small>Planned channel</small></div>
-<div class="channel"><div class="channel-logo" style="color:#7055f7">⌘</div><b>Website chat</b><small>Planned channel</small></div>
-</div><p class="availability">Planned channel support. Availability depends on platform access, approved integrations and rollout.</p>
-</div></section>
-<section class="section" id="how"><div class="wrap"><div class="section-head center"><div class="kicker">Get started in a few steps</div><h2>From business knowledge to a helpful conversation.</h2><p>The intended setup is simple: teach the assistant about your business, shape how it responds, then decide where it should help.</p></div>
-<div class="steps">
-<article class="step"><div class="step-no">01</div><h3>Bring your business knowledge</h3><p>Add your website, catalogues, service details, FAQs, documents and policies.</p></article>
-<article class="step"><div class="step-no">02</div><h3>Shape your assistant</h3><p>Set your brand voice, instructions, boundaries and the kinds of questions it should handle.</p></article>
-<article class="step"><div class="step-no">03</div><h3>Choose where it helps</h3><p>Plan channel connections, test conversations and define when your team should step in.</p></article>
-</div></div></section>
-<section class="section alt" id="business"><div class="wrap story-grid">
-<div class="story-copy"><div class="kicker">A different assistant for every business</div><h2>It should know more than a list of FAQs.</h2><p>A customer's question only makes sense in the context of the business they're talking to. A product question needs catalogue details. A booking question needs availability and policies. A service enquiry needs the right process.</p><div class="story-points">
-<div class="story-point"><i>✓</i><span><b>Understand what you offer</b><small>Products, services, plans, pricing and useful comparisons.</small></span></div>
-<div class="story-point"><i>✓</i><span><b>Respond in your way</b><small>Your tone, policies, instructions and business-specific context.</small></span></div>
-<div class="story-point"><i>✓</i><span><b>Know when to involve a person</b><small>Approvals, sensitive requests and handoff stay within your rules.</small></span></div>
-</div></div>
-<div class="knowledge-board"><div class="board-head"><b>Your business knowledge</b><span>Illustrative setup</span></div><div class="source-grid">
-<div class="source"><i>▤</i><b>Product catalogue</b><small>Items · Pricing · Details</small></div><div class="source"><i>⌂</i><b>Website</b><small>Pages · Services · About</small></div><div class="source"><i>▧</i><b>Documents</b><small>Guides · Policies · PDFs</small></div><div class="source"><i>☷</i><b>FAQs & processes</b><small>Answers · Steps · Rules</small></div>
-</div><div class="board-result"><span><b>One business-aware assistant</b><small>Context shaped around your business</small></span><span>✳</span></div></div>
-</div></section>
-<section class="section" id="features"><div class="wrap"><div class="section-head center"><div class="kicker">What it is being designed to do</div><h2>Not just reply. Help move things forward.</h2><p>Useful assistance across the customer journey — grounded in the information and permissions your business provides.</p></div>
-<div class="feature-grid">
-<article class="feature"><div class="feature-icon">✳</div><h3>Answer with context</h3><p>Respond to customer questions using your actual business information.</p></article>
-<article class="feature"><div class="feature-icon">◇</div><h3>Recommend what fits</h3><p>Help customers discover and compare relevant products or services.</p></article>
-<article class="feature"><div class="feature-icon">◎</div><h3>Qualify enquiries</h3><p>Ask useful follow-up questions and collect the details your team needs.</p></article>
-<article class="feature"><div class="feature-icon">↗</div><h3>Support bookings</h3><p>Guide booking requests and connected workflows within approved rules.</p></article>
-<article class="feature"><div class="feature-icon">▤</div><h3>Share useful information</h3><p>Find and share relevant catalogues, documents, links and service details.</p></article>
-<article class="feature"><div class="feature-icon">↗</div><h3>Bring in your team</h3><p>Escalate when a person, decision or approval is needed.</p></article>
-</div></div></section>
-<section class="section alt"><div class="wrap"><div class="section-head center"><div class="kicker">Made for real business conversations</div><h2>Different businesses. Different needs.</h2><p>The same assistant foundation, shaped around the way each business works.</p></div>
-<div class="use-grid">
-<article class="use-card"><div class="use-art"><span>01</span><i>RETAIL & COMMERCE</i></div><div class="use-body"><h3>Help customers choose</h3><p>Answer product questions, compare options, share catalogues and capture purchase enquiries.</p></div></article>
-<article class="use-card"><div class="use-art" style="background:linear-gradient(135deg,#e8f5ff,#e9e6ff)"><span>02</span><i>TRAVEL & HOSPITALITY</i></div><div class="use-body"><h3>Make planning easier</h3><p>Explain packages, understand preferences, answer policy questions and guide booking requests.</p></div></article>
-<article class="use-card"><div class="use-art" style="background:linear-gradient(135deg,#fff0e8,#fceafa)"><span>03</span><i>PROFESSIONAL SERVICES</i></div><div class="use-body"><h3>Turn questions into enquiries</h3><p>Explain services, qualify requirements, share information and route the right requests to your team.</p></div></article>
-</div></div></section>
-<section class="section"><div class="wrap"><div class="control"><div><div class="kicker" style="color:#c7baff">Your business stays in control</div><h2>Helpful assistance. Your rules.</h2><p>ColdCloud is being designed with business-defined instructions, permission boundaries, approval points and human handoff at its core.</p></div><div class="control-list"><div class="control-row"><i>✓</i> Your information shapes the answers</div><div class="control-row"><i>✓</i> Your rules define what it can do</div><div class="control-row"><i>✓</i> Approval for actions that need it</div><div class="control-row"><i>✓</i> Your team can step in at any time</div></div></div></div></section>
-<section class="section" id="faq"><div class="wrap"><div class="section-head center"><div class="kicker">Got questions?</div><h2>Frequently asked questions.</h2><p>What to know about the ColdCloud product direction.</p></div>
-<div class="faq">
-<div class="faq-item open"><button class="faq-q" aria-expanded="true"><span>What is ColdCloud?</span><span>−</span></button><div class="faq-a">ColdCloud is a personalised business assistant in development, designed to use a business's own knowledge to support customer conversations and approved workflows.</div></div>
-<div class="faq-item"><button class="faq-q" aria-expanded="false"><span>How is it different from a regular chatbot?</span><span>+</span></button><div class="faq-a">Instead of relying only on fixed scripts, the product is being designed around each business's products, services, catalogues, documents, policies, tone and processes.</div></div>
-<div class="faq-item"><button class="faq-q" aria-expanded="false"><span>What information can a business provide?</span><span>+</span></button><div class="faq-a">The planned experience includes websites, product catalogues, service details, documents, FAQs, pricing information and policies.</div></div>
-<div class="faq-item"><button class="faq-q" aria-expanded="false"><span>Which channels will be supported?</span><span>+</span></button><div class="faq-a">The planned channels include website chat, WhatsApp, Instagram, Messenger and Telegram. Availability depends on platform access, approved integrations and rollout.</div></div>
-<div class="faq-item"><button class="faq-q" aria-expanded="false"><span>Can it recommend products or help with bookings?</span><span>+</span></button><div class="faq-a">Recommendations, enquiry qualification and booking-related workflows are part of the product direction. Specific actions depend on integrations and business permissions.</div></div>
-<div class="faq-item"><button class="faq-q" aria-expanded="false"><span>Is ColdCloud available now?</span><span>+</span></button><div class="faq-a">ColdCloud is in early development and validation. The product screens and conversations shown here are illustrative concepts, not a live product demonstration.</div></div>
-<div class="faq-item"><button class="faq-q" aria-expanded="false"><span>How can my business get involved?</span><span>+</span></button><div class="faq-a">Contact us and tell us about your business, the channels you use and the customer conversations you would like to improve.</div></div>
-</div></div></section>
-<section class="section"><div class="wrap"><div class="cta"><div class="cta-inner"><div><h2>Ready for customer conversations that know your business?</h2><p>Tell us what your customers ask — and what you'd like to make easier.</p></div><a class="btn white" href="/contact.html">Let's talk ↗</a></div></div></div></section>
-</main>
-<footer class="footer"><div class="wrap footer-inner"><a class="brand" href="/"><span class="brandmark">✳</span>coldcloud</a><span>© 2027 ColdCloud. All rights reserved.</span><div class="footer-links"><a href="/contact.html">Contact</a><a href="mailto:hello@usecoldcloud.xyz">Email</a></div></div></footer>
-<script>
-document.querySelectorAll('.faq-q').forEach(button=>button.addEventListener('click',()=>{const item=button.closest('.faq-item');const open=item.classList.toggle('open');button.setAttribute('aria-expanded',String(open));button.querySelector('span:last-child').textContent=open?'−':'+';}));
-</script></body></html>
+ColdCloud | Your business knowledge. Better conversations.
+Skip to content
+ColdCloud
+How it worksProductSolutionsAbout
+Log inTalk to us
+Menu
+BUSINESS CONVERSATION AUTOMATION
+Your business knowledge. Better conversations.
+ColdCloud brings your business knowledge into customer conversations, helping you respond with relevant information and context.
+Talk to us →
+Learns your business
+You stay in control
+Built around your business
+ColdCloudChat
+I need a laptop for college. My budget is ₹60,000.
+The Study 14 is ₹54,990 and easy to carry. Want the details?
+Yes, please!
+Here they are. Shall I ask our team to call you?
+✓ Customer enquiry ready for your team
+A customer conversation with ColdCloud
+Understands your business
+Uses your knowledge
+Follows your instructions
+Keeps your team in control
+Understands your business
+Uses your knowledge
+Follows your instructions
+Keeps your team in control
+Where customers chat
+Meet customers where conversations happen.
+ColdCloud
+Website chat
+WhatsApp
+Instagram
+Facebook Messenger
+Telegram
+Connect with customers across the channels they use.
+Why it matters
+Customer conversations are more than answering FAQs.
+Scattered information
+Business information lives across catalogues, PDFs, websites, spreadsheets and internal documents.
+Repetitive conversations
+Teams repeatedly answer questions about pricing, availability, services, policies and product details.
+Missed opportunities
+Enquiries need follow-ups, recommendations and timely responses. Without context, opportunities can be missed.
+Your business needs more than a chatbot that knows a few answers.
+Step by step
+From business knowledge to better conversations.
+How we intend a business to set it up.
+01
+Bring your knowledge
+Provide the information that explains your products, services, policies and business processes.
+02
+Shape your assistant
+Define its role, instructions, tone, boundaries and the way it should handle customer requests.
+03
+Connect your conversations
+Choose the customer channels and business workflows where the assistant should eventually help.
+What it should do
+An assistant that understands how your business works.
+Each business should have an assistant shaped around its own information, instructions, services and workflows. This is what we are building towards.
+Business knowledge
+Understanding
+Customer conversation
+Next action
+Answer with context
+Respond using the business's verified information rather than generic answers.
+Recommend what fits
+Help customers discover suitable products or services based on their needs.
+Qualify enquiries
+Ask relevant questions and collect the information a business needs.
+Share useful information
+Help customers access catalogues, documents, service details and other relevant resources.
+Support bookings and workflows
+Guide customers through structured processes and collect required details.
+Bring in your team
+Escalate complex questions and keep people involved when human judgement or approval is needed.
+What it learns
+Not trained on your business? Not ready.
+Give your assistant the information and instructions it needs to understand your business.
+Knowledge workspaceIllustrative concept
+Products and servicesNames, specs, service lists
+Documents and cataloguesPDFs, brochures, spreadsheets
+FAQs and policiesReturns, warranty, common questions
+Business instructionsWhat to do, and what not to
+Pricing and operationsRates, hours, delivery areas
+Brand voiceTone, language, greetings
+ColdCloud's vision is to make business knowledge usable in real customer conversations, with clear boundaries around what an assistant can say and do.
+Who stays in charge
+Your assistant should know its boundaries.
+Follow business-defined instructions.
+Use verified business information.
+Ask when information is missing or unclear.
+Escalate or request approval when a task requires human involvement.
+Customer→Assistant→Business rules
+Appropriate response or permitted action
+Human review or approval
+Business owners remain in control.
+Who it is for
+One idea. Different business needs.
+Retail and commerce
+Help customers explore products, compare options and get answers about availability, pricing and services.
+Illustrative preview
+Do you have this in size M?
+Let me check the catalogue. Which colour would you like?
+Travel and hospitality
+Guide enquiries, share useful information, collect booking requirements and support customer workflows.
+Illustrative preview
+We want 3 nights in Goa.
+Lovely. Which dates, and how many guests?
+Professional services
+Understand service enquiries, collect client requirements and direct customers towards the appropriate next step.
+Illustrative preview
+I need help registering a company.
+I can note your details for a consultant. What type of business is it?
+FAQ
+Questions, answered.
+What is ColdCloud?
+ColdCloud is a business conversation platform built around an assistant that understands how a particular business works.
+Is ColdCloud a traditional chatbot?
+That is not the aim. Rather than a fixed set of FAQ answers, it is meant to use your business knowledge and rules to guide customers to a next step.
+How does ColdCloud understand a business?
+Bring in information such as catalogues, documents, policies and instructions so the assistant can use your business context in conversations.
+Can it work with different types of businesses?
+ColdCloud can support different business contexts, including retail, travel and hospitality, and professional services.
+Which channels will it support?
+ColdCloud is designed for customer conversations across website chat, WhatsApp, Instagram, Facebook Messenger and Telegram.
+Can businesses control what the assistant does?
+Control is central to the design: your instructions, clear boundaries, and escalation or approval when a person is needed.
+Is ColdCloud available yet?
+Talk to our team to learn how ColdCloud can fit your business and customer conversations.
+Your business deserves conversations with context.
+Bring your business knowledge into customer conversations and help every enquiry move forward.
+Talk to usExplore the product
+ColdCloud
+Your business knowledge. Better conversations.
+ProductSolutionsAboutContactPrivacy PolicyTerms of Service
+© 2027 ColdCloud
