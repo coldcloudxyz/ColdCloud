@@ -17,7 +17,7 @@ const json = (data, status, origin) => new Response(JSON.stringify(data), {
 
 export default {
   async fetch(request, env) {
-    const allowedOrigin = env.ALLOWED_ORIGIN || "https://thecoldcloud.xyz";
+    const allowedOrigin = env.ALLOWED_ORIGIN || "https://usecoldcloud.xyz";
     const requestOrigin = request.headers.get("Origin") || "";
     const corsOrigin = requestOrigin === allowedOrigin ? allowedOrigin : "null";
 
@@ -32,7 +32,10 @@ export default {
       }});
     }
     const url = new URL(request.url);
-    if (url.pathname !== "/api/contact") return json({ ok: false, error: "Not found" }, 404, corsOrigin);
+    if (url.pathname !== "/api/contact") {
+      if (env.ASSETS) return env.ASSETS.fetch(request);
+      return json({ ok: false, error: "Not found" }, 404, corsOrigin);
+    }
     if (request.method !== "POST") return json({ ok: false, error: "Method not allowed" }, 405, corsOrigin);
     if (requestOrigin && requestOrigin !== allowedOrigin) return json({ ok: false, error: "Origin not allowed" }, 403, corsOrigin);
     if (!env.APPS_SCRIPT_URL) return json({ ok: false, error: "Contact service is not configured" }, 503, corsOrigin);
