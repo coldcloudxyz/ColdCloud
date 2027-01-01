@@ -589,13 +589,18 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 <div class="app">
 <aside class="sidebar">
   <div class="brand"><img src="./assets/coldcloud-logo.png" alt="ColdCloud"><span class="brand-wordmark">ColdCloud</span></div>
-
-  <div class="label">SETUP</div>
+  <div class="label">WORKSPACE</div>
   <div class="nav">
-    <button class="active" data-view="business-info">01 <span>Business Information</span></button>
-    <button data-view="integrations">02 <span>Connect Channels</span></button>
-    <button data-view="test-ai">03 <span>Test AI</span></button>
-    <button data-view="customer-memory">04 <span>Customer Memory</span></button>
+    <button class="active" data-view="dashboard"> <span>Overview</span></button>
+    <button data-view="business-info"><span>Knowledge Base</span></button>
+    <button data-view="agent-builder"><span>AI Agent</span></button>
+    <button data-view="integrations"><span>Channels & Integrations</span></button>
+    <button data-view="test-ai"><span>AI Testing Lab</span></button>
+    <button data-view="leads"><span>Conversations / Inbox</span></button>
+  </div>
+  <div class="label">ACCOUNT</div>
+  <div class="nav">
+    <button data-view="settings"><span>Settings</span></button>
   </div>
 </aside>
 <main class="main">
@@ -775,9 +780,11 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 </section>
 
 
-<section id="go-live" class="view">
+
+
+<section id="dashboard" class="view">
   <div class="hero">
-    <divo">
+    <div>
     <div class="dashboard-hero-copy">
       <div class="eyebrow">ColdCloud Intelligence</div>
       <h1>Recover more.<br><span>Automatically.</span></h1>
@@ -818,6 +825,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
     </div>
   </div>
 </section>
+
 
 <section id="leads" class="view">
   <div id="lead-list-view">
@@ -1506,7 +1514,7 @@ function showView(id){
  currentViewId=id;
  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));
  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===id));
- document.getElementById("top-title").textContent=({dashboard:"Overview",leads:"Conversations",analytics:"Performance",settings:"Settings","business-info":"Business Information","agent-builder":"AI Agent","test-ai":"Test AI",integrations:"Connect Channels","go-live":"Go Live","customer-memory":"Customer Memory"})[id]||id[0].toUpperCase()+id.slice(1);
+ document.getElementById("top-title").textContent=({dashboard:"Overview",leads:"Conversations / Inbox",analytics:"Performance",settings:"Settings","business-info":"Knowledge Base","agent-builder":"AI Agent","test-ai":"AI Testing Lab",integrations:"Channels & Integrations","customer-memory":"Customer Memory"})[id]||id[0].toUpperCase()+id.slice(1);
  if(id==="dashboard")renderDashboard();if(id==="leads")renderLeads();if(id==="automations")renderAutomations();if(id==="templates")renderTemplates();if(id==="sequences")renderSequences();if(id==="activity")renderActivity();if(id==="analytics")renderAnalytics();if(id==="settings")renderSettings();if(id==="business-info")renderBusinessInfo();if(id==="customer-memory")renderCustomerMemory();if(id==="agent-builder")renderAgentBuilder();
 }
 document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>showView(b.dataset.view));
