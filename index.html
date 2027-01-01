@@ -50,6 +50,32 @@ h1 em{background:linear-gradient(100deg,#315efb 10%,#7b9aff 42%,#315efb 72%);bac
 .story-card:hover,.capability:hover{box-shadow:0 18px 45px rgba(34,67,135,.09)}
 @media(prefers-reduced-motion:reduce){.hero:before,h1 em,.window:after,.trust-inner{animation:none!important}.reveal{opacity:1;transform:none;transition:none}}
 
+
+/* shadcn-inspired design primitives + Magic UI-inspired effects, kept dependency-free. */
+:root{--ring:rgba(49,94,251,.42);--surface:#fff;--surface-muted:#f5f7fc;--shadow-soft:0 18px 55px rgba(22,42,83,.08)}
+:focus-visible{outline:3px solid var(--ring);outline-offset:3px}
+::selection{background:#dce6ff;color:#173cae}
+.btn,.nav-cta{position:relative;isolation:isolate;overflow:hidden}
+.btn:after,.nav-cta:after{content:"";position:absolute;inset:-2px;z-index:-1;background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.3) 48%,transparent 70%);transform:translateX(-120%);transition:transform .75s ease}
+.btn:hover:after,.nav-cta:hover:after{transform:translateX(120%)}
+.story-card,.capability{position:relative;isolation:isolate}
+.story-card:before,.capability:before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(135deg,rgba(49,94,251,.0),rgba(49,94,251,.0) 35%,rgba(112,148,255,.5),rgba(49,94,251,.0) 75%);opacity:0;pointer-events:none;transition:opacity .25s;-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.story-card:hover:before,.capability:hover:before{opacity:1}
+.story-card:after,.capability:after{content:"";position:absolute;width:170px;height:170px;right:-90px;top:-100px;border-radius:50%;background:radial-gradient(circle,rgba(90,132,255,.12),transparent 68%);opacity:0;transition:opacity .25s;pointer-events:none}
+.story-card:hover:after,.capability:hover:after{opacity:1}
+.stage-glow{animation:glowDrift 10s ease-in-out infinite alternate}
+@keyframes glowDrift{from{transform:translate(-12px,8px) scale(.96)}to{transform:translate(12px,-8px) scale(1.04)}}
+.float-card{animation:floatCard 5s ease-in-out infinite}
+@keyframes floatCard{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.section.white{background:linear-gradient(180deg,#fff 0%,#fbfcff 100%)}
+.scenario{box-shadow:0 24px 65px rgba(31,57,111,.07)}
+.mini-visual{transition:transform .25s ease,background .25s ease}
+.story-card:hover .mini-visual{transform:translateY(-2px);background:#eff4ff}
+.channel{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.channel:hover{transform:translateY(-2px);border-color:#cbd8ff;box-shadow:0 8px 20px rgba(49,94,251,.07)}
+@media(max-width:620px){.trust-inner{gap:25px}.float-card{animation:none}.stage-glow{width:330px;height:330px}}
+@media(prefers-reduced-motion:reduce){.stage-glow,.float-card{animation:none!important}.btn:after,.nav-cta:after{display:none}}
+
 </style>
 </head>
 <body>
