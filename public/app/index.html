@@ -693,6 +693,45 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 #business-info .brain-import-feedback:empty{display:none}
 #business-info .bi-manual-details{margin-top:12px;box-shadow:none;border-radius:13px}
 </style>
+<style id="business-setup-smart-layout">
+/* Use the available workspace width instead of nesting a narrow form inside the source panel. */
+#business-info .business-onboarding{max-width:1160px!important;width:100%!important}
+#business-info .brain-shell{display:flex!important;flex-direction:column!important;gap:18px!important}
+#business-info .brain-import-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}
+#business-info .brain-import-card{min-width:0!important;min-height:190px!important}
+#business-info .bi-manual-details{width:100%!important;max-width:none!important;margin:0!important;border:1px solid #e9e5ef!important;border-radius:15px!important;background:#fff!important;overflow:hidden}
+#business-info .bi-manual-details>summary{padding:17px 20px!important;background:#fcfbff!important;border-bottom:1px solid #efecf4!important}
+#business-info .brain-profile-form{width:100%!important;max-width:none!important;margin:0!important;padding:22px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;display:flex!important;flex-direction:column!important;gap:20px!important}
+#business-info .brain-profile-heading{width:100%!important;margin:0!important}
+#business-info .brain-profile-form>.brain-fields{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important;width:100%!important;margin:0!important}
+#business-info .brain-field{min-width:0!important}
+#business-info .brain-field-wide{grid-column:1/-1!important}
+#business-info .quick-setup-section{width:100%!important;display:flex!important;flex-direction:column!important;gap:14px!important;padding:19px!important}
+#business-info .quick-setup-section .brain-fields{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important;width:100%!important}
+#business-info .quick-setup-section .brain-field{min-width:0!important}
+#business-info .quick-setup-section .brain-field-wide{grid-column:1/-1!important}
+#business-info .brain-knowledge{width:100%!important;margin:0!important}
+#business-info .brain-form-footer{width:100%!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:16px!important;margin:0!important;padding-top:17px!important}
+#business-info #save-business-info{min-width:220px!important}
+#business-info .setup-progress-card{flex:0 0 265px!important}
+@media(max-width:900px){
+ #business-info .business-onboarding-head{align-items:flex-start!important;gap:16px!important}
+ #business-info .setup-progress-card{flex-basis:220px!important}
+ #business-info .brain-import-grid{grid-template-columns:1fr!important}
+}
+@media(max-width:650px){
+ #business-info .business-onboarding-head{flex-direction:column!important}
+ #business-info .setup-progress-card{width:100%!important;flex-basis:auto!important}
+ #business-info .brain-shell{padding:15px!important}
+ #business-info .brain-profile-form{padding:15px!important}
+ #business-info .brain-profile-form>.brain-fields,
+ #business-info .quick-setup-section .brain-fields{grid-template-columns:1fr!important}
+ #business-info .brain-field-wide{grid-column:auto!important}
+ #business-info .brain-form-footer{align-items:stretch!important;flex-direction:column!important}
+ #business-info #save-business-info{width:100%!important}
+ #business-info .bi-manual-details>summary{padding:15px!important}
+}
+</style>
 </head>
 <body>
 
