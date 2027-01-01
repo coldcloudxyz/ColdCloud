@@ -2476,8 +2476,10 @@ websiteButton?.addEventListener("click",async()=>{
  finally{websiteButton.disabled=false;websiteButton.innerHTML='Import site <span>↗</span>';}
 });
 document.getElementById("bi-save-knowledge")?.addEventListener("click",async()=>{
- const el=document.getElementById("bi-knowledge-text"),text=el.value.trim();if(!text)return ccAlert("Enter information first.");
- if(await addBusinessKnowledge({sourceType:"manual",title:"Manual business notes",text}))el.value="";
+ const el=document.getElementById("bi-knowledge-text"),text=el?.value.trim();if(!text)return ccAlert("Paste some business information first.");
+ const button=document.getElementById("bi-save-knowledge");button.disabled=true;button.textContent="Saving…";
+ try{if(await addBusinessKnowledge({sourceType:"manual",title:"Pasted business information",text},"bi-document-status"))el.value="";}
+ finally{button.disabled=false;button.textContent="Save text";}
 });
 const documentInput=document.getElementById("bi-documents");
 documentInput?.addEventListener("change",()=>{
@@ -2507,8 +2509,12 @@ document.getElementById("bi-upload-documents")?.addEventListener("click",async()
      const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,pages=[];
      for(let n=1;n<=pdf.numPages;n++){const page=await pdf.getPage(n),content=await page.getTextContent();pages.push(content.items.map(i=>i.str).join(" "));}
      text=pages.join("\n");
+    }else if(/^image\/(png|jpeg|webp)$/i.test(file.type)){
+     if(!window.Tesseract)await new Promise((resolve,reject)=>{const el=document.createElement("script");el.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";el.onload=resolve;el.onerror=()=>reject(new Error("Could not load the image text reader."));document.head.appendChild(el)});
+     const result=await Tesseract.recognize(file,"eng");
+     text=String(result?.data?.text||"");
     }else throw new Error("Unsupported file type.");
-    if(!text.trim())throw new Error("No readable text. Scanned PDFs need OCR.");
+    if(!text.trim())throw new Error("No readable text found. Try a clearer image or text-based document.");
     const ok=await addBusinessKnowledge({sourceType:"document",title:file.name,text},"bi-document-status");
     if(!ok)throw new Error(document.getElementById("bi-document-status")?.textContent||"Upload failed.");
     succeeded++;
