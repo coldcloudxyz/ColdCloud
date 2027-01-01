@@ -1,0 +1,8 @@
+name = "coldcloud"
+main = "worker.js"
+compatibility_date = "2026-12-31"
+
+[assets]
+directory = "."
+binding = "ASSETS"
+not_found_handling = "404-page"
