@@ -794,6 +794,36 @@ a:hover{color:var(--cc-brand)!important}
  .nav button,.primary,.ghost,.brain-button{transition:background .15s ease,border-color .15s ease,color .15s ease!important}
 }
 </style>
+<style id="unified-knowledge-input">
+#business-info .knowledge-drop-panel{width:100%;border:1.5px dashed #d8cde3;border-radius:17px;background:#fcfaff;padding:24px;display:flex;flex-direction:column;gap:14px}
+#business-info .knowledge-drop-main{min-height:132px;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;gap:7px}
+#business-info .knowledge-drop-icon{width:42px;height:42px;border-radius:13px;background:#f0e8f8;color:#7927c8;display:grid;place-items:center;font-size:23px;margin-bottom:3px}
+#business-info .knowledge-drop-title{font:700 15px Manrope,'DM Sans',sans-serif;color:#211a29}
+#business-info .knowledge-drop-title label{color:#7927c8;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#business-info .knowledge-drop-hint{font:400 11px 'DM Sans',sans-serif;color:#706978}
+#business-info .knowledge-or{display:flex;align-items:center;gap:12px;color:#8a8290;font:700 9px 'DM Sans',sans-serif;letter-spacing:.12em}
+#business-info .knowledge-or:before,#business-info .knowledge-or:after{content:"";height:1px;background:#e9e2ee;flex:1}
+#business-info .knowledge-link-row{display:flex;gap:9px}
+#business-info .knowledge-link-row input{flex:1;min-width:0;height:43px;border:1px solid #ded5e6;border-radius:10px;padding:0 13px;background:#fff;color:#211a29;font:12px 'DM Sans',sans-serif}
+#business-info .knowledge-paste{width:100%;border:1px solid #ded5e6;border-radius:11px;padding:12px;background:#fff;color:#211a29;font:12px/1.6 'DM Sans',sans-serif;resize:vertical}
+#business-info .knowledge-paste-footer{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#business-info .knowledge-paste-footer span{font:10px 'DM Sans',sans-serif;color:#706978}
+#business-info .knowledge-library{width:100%;border:1px solid #e5dfeb;border-radius:15px;background:#fff;padding:17px 19px}
+#business-info .knowledge-library-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#business-info .knowledge-library-head h3{font:750 15px Manrope,'DM Sans',sans-serif;color:#211a29;margin:0 0 4px}
+#business-info .knowledge-library-head p{font:11px 'DM Sans',sans-serif;color:#706978;margin:0}
+#business-info #bi-source-count{font:600 10px 'DM Sans',sans-serif;color:#62566b;background:#f4eff8;padding:6px 9px;border-radius:20px}
+#business-info .brain-source-list{margin-top:12px}
+#business-info .brain-source-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 13px;border:1px solid #ece6f0;border-radius:10px;background:#fff;margin-top:7px}
+#business-info .brain-source-check{width:26px;height:26px;border-radius:8px;background:#f0e8f8;color:#7927c8;display:grid;place-items:center;flex:none}
+#business-info .brain-source-saved{font:650 10px 'DM Sans',sans-serif;color:#16734f;background:#eaf7f0;padding:5px 8px;border-radius:20px;white-space:nowrap}
+#business-info .brain-empty-sources{font:11px 'DM Sans',sans-serif;color:#706978;padding:13px 2px}
+#business-info .brain-import-feedback{font:11px 'DM Sans',sans-serif;color:#514a59}
+#business-info .brain-import-feedback.success{color:#16734f}
+#business-info .brain-import-feedback.error{color:#b42318}
+#business-info .brain-import-feedback.pending{color:#7a4b00}
+@media(max-width:650px){#business-info .knowledge-drop-panel{padding:16px}.knowledge-link-row{flex-direction:column}#business-info .knowledge-paste-footer{align-items:flex-start;flex-direction:column}}
+</style>
 </head>
 <body>
 
@@ -890,22 +920,27 @@ a:hover{color:var(--cc-brand)!important}
 
     <div class="brain-shell">
       <div class="brain-heading">
-        <div><span class="brain-kicker">BUSINESS KNOWLEDGE</span><h2>Add your business sources</h2><p>Import a website or upload your business documents.</p></div>
+        <div><span class="brain-kicker">KNOWLEDGE SOURCES</span><h2>Drop files or paste a link</h2><p>Add the information your AI should use to answer customers.</p></div>
       </div>
-      <div class="brain-import-grid">
-        <article class="brain-import-card brain-website-card">
-          <div class="brain-card-icon">↗</div><div class="brain-card-copy"><h3>Website</h3><p>Import information from your public website.</p></div>
-          <div class="brain-input-row"><input id="bi-website-url" type="url" placeholder="https://yourbusiness.com"><button type="button" class="brain-button brain-button-dark" id="bi-import-website">Import site <span>↗</span></button></div>
-          <div id="bi-website-status" class="brain-import-feedback" role="status" aria-live="polite"></div>
-        </article>
-        <article class="brain-import-card">
-          <div class="brain-card-icon">▤</div><div class="brain-card-copy"><h3>Business documents</h3><p>Upload catalogues, price lists, policies or FAQs.</p></div>
-          <label class="brain-dropzone" for="bi-documents"><span class="brain-upload-icon">↑</span><span><strong>Choose files</strong> or drop them here</span><small>PDF, DOCX, TXT, MD, CSV · Up to 5 MB each</small></label>
-          <input id="bi-documents" class="brain-file-input" type="file" accept=".pdf,.docx,.txt,.md,.csv" multiple>
+      <div class="knowledge-drop-panel" id="bi-knowledge-drop">
+        <div class="knowledge-drop-main">
+          <div class="knowledge-drop-icon">↑</div>
+          <div class="knowledge-drop-title">Drop files here or <label for="bi-documents">browse files</label></div>
+          <div class="knowledge-drop-hint">PDF, DOCX, TXT, CSV, Markdown and images · Up to 5 MB per file</div>
+          <input id="bi-documents" class="brain-file-input" type="file" accept=".pdf,.docx,.txt,.md,.csv,image/png,image/jpeg,image/webp" multiple>
           <div id="bi-selected-files" class="brain-selected-files">No files selected</div>
-          <button type="button" class="brain-button brain-button-light" id="bi-upload-documents">Upload and save documents</button>
-          <div id="bi-document-status" class="brain-import-feedback" role="status" aria-live="polite"></div>
-        </article>
+        </div>
+        <div class="knowledge-or"><span>OR ADD A WEBSITE</span></div>
+        <div class="knowledge-link-row"><input id="bi-website-url" type="url" placeholder="Paste a website link, e.g. https://yourbusiness.com"><button type="button" class="brain-button brain-button-dark" id="bi-import-website">Add link</button></div>
+        <div id="bi-website-status" class="brain-import-feedback" role="status" aria-live="polite"></div>
+        <div class="knowledge-or"><span>OR PASTE TEXT</span></div>
+        <textarea id="bi-knowledge-text" class="knowledge-paste" rows="4" placeholder="Paste business details, FAQs, policies, offers or other notes…"></textarea>
+        <div class="knowledge-paste-footer"><span>Text is saved as a source in this workspace.</span><button type="button" class="brain-button brain-button-light" id="bi-save-knowledge">Save text</button></div>
+        <div id="bi-document-status" class="brain-import-feedback" role="status" aria-live="polite"></div>
+      </div>
+      <div class="knowledge-library">
+        <div class="knowledge-library-head"><div><h3>Your sources</h3><p>Sources saved to this workspace.</p></div><span id="bi-source-count">0 sources</span></div>
+        <div id="bi-knowledge-sources" class="brain-source-list"><div class="brain-empty-sources">Loading sources…</div></div>
       </div>
       <details class="bi-manual-details" open><summary>Set up your AI agent <span>Only 3 essentials required · finish in minutes</span></summary>
       <form id="business-info-form" class="brain-profile-form">
@@ -2366,6 +2401,7 @@ async function loadBusinessKnowledge(){
  const r=await apiRequest("/api/business/knowledge");
  if(!r?.ok){box.innerHTML='<div class="brain-import-feedback error">Could not load saved sources: '+esc(apiLastError||"Please sign in and try again.")+'</div>';return false;}
  const items=r.sources||[];
+ const count=document.getElementById("bi-source-count");if(count)count.textContent=items.length+" source"+(items.length===1?"":"s");
  box.innerHTML=items.length?items.map(x=>'<div class="setting-row brain-source-item"><div class="brain-source-main"><span class="brain-source-check">✓</span><div><div class="setting-label">'+esc(x.title)+'</div><div class="setting-help">'+esc(String(x.source_type||"").toUpperCase())+' · Saved '+new Date(x.created_at).toLocaleString()+'</div></div></div><span class="brain-source-saved">Saved</span></div>').join(""):'<div class="brain-empty-sources">No sources saved yet. Imported websites and documents will appear here.</div>';
  return true;
 }
@@ -2440,8 +2476,10 @@ websiteButton?.addEventListener("click",async()=>{
  finally{websiteButton.disabled=false;websiteButton.innerHTML='Import site <span>↗</span>';}
 });
 document.getElementById("bi-save-knowledge")?.addEventListener("click",async()=>{
- const el=document.getElementById("bi-knowledge-text"),text=el.value.trim();if(!text)return ccAlert("Enter information first.");
- if(await addBusinessKnowledge({sourceType:"manual",title:"Manual business notes",text}))el.value="";
+ const el=document.getElementById("bi-knowledge-text"),text=el?.value.trim();if(!text)return ccAlert("Paste some business information first.");
+ const button=document.getElementById("bi-save-knowledge");button.disabled=true;button.textContent="Saving…";
+ try{if(await addBusinessKnowledge({sourceType:"manual",title:"Pasted business information",text},"bi-document-status"))el.value="";}
+ finally{button.disabled=false;button.textContent="Save text";}
 });
 const documentInput=document.getElementById("bi-documents");
 documentInput?.addEventListener("change",()=>{
@@ -2471,8 +2509,12 @@ document.getElementById("bi-upload-documents")?.addEventListener("click",async()
      const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,pages=[];
      for(let n=1;n<=pdf.numPages;n++){const page=await pdf.getPage(n),content=await page.getTextContent();pages.push(content.items.map(i=>i.str).join(" "));}
      text=pages.join("\n");
+    }else if(/^image\/(png|jpeg|webp)$/i.test(file.type)){
+     if(!window.Tesseract)await new Promise((resolve,reject)=>{const el=document.createElement("script");el.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";el.onload=resolve;el.onerror=()=>reject(new Error("Could not load the image text reader."));document.head.appendChild(el)});
+     const result=await Tesseract.recognize(file,"eng");
+     text=String(result?.data?.text||"");
     }else throw new Error("Unsupported file type.");
-    if(!text.trim())throw new Error("No readable text. Scanned PDFs need OCR.");
+    if(!text.trim())throw new Error("No readable text found. Try a clearer image or text-based document.");
     const ok=await addBusinessKnowledge({sourceType:"document",title:file.name,text},"bi-document-status");
     if(!ok)throw new Error(document.getElementById("bi-document-status")?.textContent||"Upload failed.");
     succeeded++;
