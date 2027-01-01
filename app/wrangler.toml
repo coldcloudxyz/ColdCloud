@@ -1,4 +1,4 @@
-name = "coldcloud"
+name = "coldcloud-app"
 main = "worker.js"
 compatibility_date = "2026-12-31"
 
@@ -8,11 +8,11 @@ binding = "ASSETS"
 not_found_handling = "single-page-application"
 
 [[routes]]
-pattern = "usecoldcloud.xyz"
+pattern = "app.usecoldcloud.xyz"
 custom_domain = true
 
 [vars]
-ALLOWED_ORIGIN = "https://preview.invalid"
+ALLOWED_ORIGIN = "https://app.usecoldcloud.xyz"
 
 [previews.vars]
 ALLOWED_ORIGIN = "https://preview.invalid"
