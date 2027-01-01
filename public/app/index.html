@@ -675,6 +675,24 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 #business-info .brain-form-footer>div{min-width:180px}
 @media(max-width:650px){#business-info .quick-setup-section{padding:15px}#business-info .quick-checks{grid-template-columns:1fr}}
 </style>
+<style id="business-setup-simplify">
+/* Keep the workspace header factual: remove the decorative "Running" status. */
+.cc-top-actions .running{display:none!important}
+#business-info.view{background:#faf9fc}
+#business-info .business-onboarding-head{padding:22px 26px;margin-bottom:18px;border:1px solid #ece9f2;border-radius:16px;background:#fff;box-shadow:none}
+#business-info .business-title-block h1{font-size:30px;letter-spacing:-.04em;margin:7px 0 5px}
+#business-info .business-title-block .sub{font-size:13px;color:#777184}
+#business-info .setup-progress-card{box-shadow:none;border-radius:12px}
+#business-info .brain-shell{padding:23px;border:1px solid #ece9f2;border-radius:16px;background:#fff;box-shadow:none}
+#business-info .brain-heading{padding-bottom:16px}
+#business-info .brain-heading h2{font-size:19px;margin:5px 0}
+#business-info .brain-heading p{font-size:12px}
+#business-info .brain-import-card{min-height:205px;padding:19px;border-radius:13px;box-shadow:none;background:#fff}
+#business-info .brain-import-card:hover{transform:none;box-shadow:0 5px 16px rgba(43,20,102,.04)}
+#business-info .brain-card-copy p{min-height:0;margin-bottom:12px}
+#business-info .brain-import-feedback:empty{display:none}
+#business-info .bi-manual-details{margin-top:12px;box-shadow:none;border-radius:13px}
+</style>
 </head>
 <body>
 
@@ -747,7 +765,6 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
     <a href="https://usecoldcloud.xyz/#about">About</a>
   </nav>
   <div class="top-right cc-top-actions">
-    <span class="running"><span class="dot"></span>Running</span>
     <span class="workspace-name">ColdCloud Workspace</span>
     <a class="cc-talk-link" href="https://usecoldcloud.xyz/contact">Talk to us</a>
     <button class="profile-chip" aria-label="Workspace profile"><img src="./assets/coldcloud-logo.png" alt="ColdCloud"></button>
@@ -759,35 +776,34 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
   <div class="business-onboarding">
     <div class="business-onboarding-head">
       <div class="business-title-block">
-        <div class="eyebrow">WORKSPACE SETTINGS <span class="business-title-dot">/</span> BUSINESS BRAIN</div>
-        <h1>Business Brain</h1>
-        <p class="sub">Everything ColdCloud needs to understand your business and speak to your customers.</p>
+        <div class="eyebrow">WORKSPACE SETTINGS</div>
+        <h1>Business setup</h1>
+        <p class="sub">Add your business information and configure your AI assistant.</p>
       </div>
       <div class="setup-progress-card">
-        <div class="setup-progress-top"><span>Profile completion</span><strong id="business-progress-text">0%</strong></div>
+        <div class="setup-progress-top"><span>Setup progress</span><strong id="business-progress-text">0%</strong></div>
         <div class="setup-progress"><span id="business-progress-bar"></span></div>
-        <div class="muted" id="business-progress-note">Complete your business essentials to unlock ColdCloud.</div>
+        <div class="muted" id="business-progress-note">Complete 3 essentials to start testing your AI.</div>
       </div>
     </div>
 
     <div class="brain-shell">
       <div class="brain-heading">
-        <div><span class="brain-kicker">STEP 1 · ADD YOUR SOURCES</span><h2>Teach ColdCloud about your business</h2><p>Start with your website or business documents. ColdCloud will extract the useful details so you do not have to write everything manually.</p></div>
-        <div class="brain-status"><span class="brain-status-dot"></span><span>Private to your workspace</span></div>
+        <div><span class="brain-kicker">BUSINESS KNOWLEDGE</span><h2>Add your business sources</h2><p>Import a website or upload your business documents.</p></div>
       </div>
       <div class="brain-import-grid">
         <article class="brain-import-card brain-website-card">
-          <div class="brain-card-icon">↗</div><div class="brain-card-copy"><h3>Add your website</h3><p>Paste your website and let ColdCloud import available business information.</p></div>
+          <div class="brain-card-icon">↗</div><div class="brain-card-copy"><h3>Website</h3><p>Import information from your public website.</p></div>
           <div class="brain-input-row"><input id="bi-website-url" type="url" placeholder="https://yourbusiness.com"><button type="button" class="brain-button brain-button-dark" id="bi-import-website">Import site <span>↗</span></button></div>
-          <div id="bi-website-status" class="brain-import-feedback" role="status" aria-live="polite">Paste a public website URL to import its content.</div>
+          <div id="bi-website-status" class="brain-import-feedback" role="status" aria-live="polite"></div>
         </article>
         <article class="brain-import-card">
-          <div class="brain-card-icon">▤</div><div class="brain-card-copy"><h3>Upload business documents</h3><p>Add brochures, price lists, FAQs, menus or service documents.</p></div>
+          <div class="brain-card-icon">▤</div><div class="brain-card-copy"><h3>Business documents</h3><p>Upload catalogues, price lists, policies or FAQs.</p></div>
           <label class="brain-dropzone" for="bi-documents"><span class="brain-upload-icon">↑</span><span><strong>Choose files</strong> or drop them here</span><small>PDF, DOCX, TXT, MD, CSV · Up to 5 MB each</small></label>
           <input id="bi-documents" class="brain-file-input" type="file" accept=".pdf,.docx,.txt,.md,.csv" multiple>
           <div id="bi-selected-files" class="brain-selected-files">No files selected</div>
           <button type="button" class="brain-button brain-button-light" id="bi-upload-documents">Upload and save documents</button>
-          <div id="bi-document-status" class="brain-import-feedback" role="status" aria-live="polite">Choose files to see their names and upload status.</div>
+          <div id="bi-document-status" class="brain-import-feedback" role="status" aria-live="polite"></div>
         </article>
       </div>
       <details class="bi-manual-details" open><summary>Set up your AI agent <span>Only 3 essentials required · finish in minutes</span></summary>
