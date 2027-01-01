@@ -2241,7 +2241,8 @@ function renderAnalytics(){
 }
 function businessInfoComplete(){
  const b=state.businessInfo||{};
- return ["name","type","description","offer","target","market","problem","difference","goal","tone","rules"].every(k=>String(b[k]||"").trim());
+ const hasSource=document.querySelectorAll("#bi-knowledge-sources .brain-source-item").length>0;
+ return !!String(b.name||"").trim() && !!String(b.handoverContact||"").trim() && hasSource;
 }
 async function loadBusinessKnowledge(){
  const box=document.getElementById("bi-knowledge-sources");if(!box)return false;
@@ -2365,28 +2366,40 @@ document.getElementById("bi-upload-documents")?.addEventListener("click",async()
  }finally{button.disabled=false;}
 });
 
-const BUSINESS_PROFILE_FIELDS=["name","type","description","offer","target","market","problem","difference","goal","tone","rules"];
+const BUSINESS_PROFILE_FIELDS=["name","handoverContact"];
 function updateBusinessProgress(){
- const filled=BUSINESS_PROFILE_FIELDS.filter(k=>String(document.getElementById("bi-"+k)?.value||"").trim()).length;
- const total=BUSINESS_PROFILE_FIELDS.length,percent=Math.round((filled/total)*100),complete=filled===total;
+ const b=document.getElementById("bi-name")?.value.trim()||"";
+ const h=document.getElementById("bi-handover-contact")?.value.trim()||"";
+ const sourceCount=document.querySelectorAll("#bi-knowledge-sources .brain-source-item").length;
+ const checks=[!!b,sourceCount>0,!!h],filled=checks.filter(Boolean).length,total=3,percent=Math.round(filled/total*100),complete=filled===total;
  const bar=document.getElementById("business-progress-bar");
  if(bar){bar.style.width=percent+"%";bar.setAttribute("role","progressbar");bar.setAttribute("aria-valuemin","0");bar.setAttribute("aria-valuemax","100");bar.setAttribute("aria-valuenow",String(percent));}
  const pct=document.getElementById("business-progress-text");if(pct)pct.textContent=percent+"%";
  const note=document.getElementById("business-progress-note");
- if(note)note.textContent=complete?"All business essentials complete. Your AI context is ready.":filled+" of "+total+" essentials completed · "+(total-filled)+" remaining";
+ if(note)note.textContent=complete?"You're ready to test your AI.":filled+" of 3 essentials complete · "+(3-filled)+" remaining";
  const nav=document.querySelector(".business-nav"),navStatus=document.getElementById("business-nav-status");
  if(nav)nav.classList.toggle("complete",complete);
- if(navStatus){navStatus.textContent=complete?"Ready":percent+"%";}
+ if(navStatus)navStatus.textContent=complete?"Ready":percent+"%";
  const status=document.getElementById("business-info-status");
- if(status&&!complete)status.textContent=filled?"Draft progress · "+filled+"/"+total+" essentials":"Add your business essentials to get started";
+ if(status&&!complete)status.textContent=filled+" of 3 essentials complete";
  return {filled,total,percent,complete};
+}
+function readQuickSetup(){
+ const selected=id=>Array.from(document.getElementById(id)?.selectedOptions||[]).map(x=>x.value);
+ const checked=name=>Array.from(document.querySelectorAll('input[name="'+name+'"]:checked')).map(x=>x.value);
+ return {role:document.getElementById("bi-role")?.value||"sales",tone:document.getElementById("bi-tone")?.value||"Friendly",languages:selected("bi-languages").length?selected("bi-languages"):["English"],collectDetails:checked("bi-collect"),channels:checked("bi-channels"),handoverName:document.getElementById("bi-handover-name")?.value.trim()||"",handoverContact:document.getElementById("bi-handover-contact")?.value.trim()||"",socialLinks:document.getElementById("bi-social-links")?.value.trim()||""};
 }
 function renderBusinessInfo(){
  loadBusinessKnowledge();
  loadBusinessFacts();
  renderBusinessBrainModules();
  const b=state.businessInfo||{};
- BUSINESS_PROFILE_FIELDS.concat(["extra"]).forEach(k=>{const el=document.getElementById("bi-"+k);if(el)el.value=b[k]||""});
+ ["name","type","description","rules","extra"].forEach(k=>{const el=document.getElementById("bi-"+k);if(el)el.value=b[k]||""});
+ const setup=b.quickSetup||{};
+ ["role","tone","socialLinks","handoverName","handoverContact"].forEach(k=>{const el=document.getElementById("bi-"+(k==="handoverName"?"handover-name":k==="handoverContact"?"handover-contact":k==="socialLinks"?"social-links":k));if(el&&setup[k])el.value=setup[k];});
+ const langs=setup.languages||["English"];
+ Array.from(document.getElementById("bi-languages")?.options||[]).forEach(o=>o.selected=langs.includes(o.value));
+ ["bi-collect","bi-channels"].forEach(name=>{const values=setup[name==="bi-collect"?"collectDetails":"channels"]||[];document.querySelectorAll('input[name="'+name+'"]').forEach(el=>el.checked?values.includes(el.value):values.includes(el.value));});
  updateBusinessProgress();
  const form=document.getElementById("business-info-form");
  if(form&&!form.dataset.progressBound){
@@ -2400,24 +2413,15 @@ async function loadBusinessInfo(){
  const remote=await apiRequest("/api/business");
  if(remote?.businessInfo){
   const r=remote.businessInfo;
-  state.businessInfo={
-   name:r.name||"",type:r.type||"",description:r.description||"",offer:r.offer||"",
-   target:r.target||"",market:r.market||"",problem:r.problem||"",difference:r.difference||"",
-   goal:r.goal||"",tone:r.tone||"",rules:r.rules||"",extra:r.extra||""
-  };
-  localStorage.setItem(KEY,JSON.stringify(state));
-  renderBusinessInfo();
-  return true;
+  let extra=r.extra||"",quickSetup={};
+  const marker="\\n[[COLDCloud_QUICK_SETUP]]";
+  const at=extra.lastIndexOf(marker);
+  if(at>=0){try{quickSetup=JSON.parse(extra.slice(at+marker.length));}catch{}extra=extra.slice(0,at);}
+  state.businessInfo={name:r.name||"",type:r.type||"",description:r.description||"",tone:r.tone||"Friendly",rules:r.rules||"",extra,quickSetup,handoverContact:quickSetup.handoverContact||""};
+  localStorage.setItem(KEY,JSON.stringify(state));renderBusinessInfo();return true;
  }
- // Never erase a locally saved business profile just because the backend
- // is unavailable or has not created the row yet.
- if(Object.values(local).some(v=>String(v||"").trim())){
-  state.businessInfo={...emptyState.businessInfo,...local};
-  renderBusinessInfo();
-  return true;
- }
- renderBusinessInfo();
- return false;
+ if(Object.values(local).some(v=>String(v||"").trim())){state.businessInfo={...emptyState.businessInfo,...local};renderBusinessInfo();return true;}
+ renderBusinessInfo();return false;
 }
 async function generateBusinessFollowups(){
  const b=state.businessInfo||{};
@@ -2493,26 +2497,33 @@ document.getElementById("generate-followups-btn").onclick=generateBusinessFollow
 
 document.getElementById("business-info-form").onsubmit=async e=>{
  e.preventDefault();
- const ids=["name","type","description","offer","target","market","problem","difference","goal","tone","rules"];
- const data={};ids.forEach(k=>data[k]=document.getElementById("bi-"+k).value.trim());data.extra=document.getElementById("bi-extra").value.trim();
- const missing=ids.filter(k=>!data[k]);
+ const data={...(state.businessInfo||{})};
+ data.name=document.getElementById("bi-name").value.trim();
+ data.type=document.getElementById("bi-type").value.trim();
+ data.description=document.getElementById("bi-description").value.trim();
+ data.tone=document.getElementById("bi-tone").value||"Friendly";
+ data.rules=document.getElementById("bi-rules").value.trim();
+ data.quickSetup=readQuickSetup();
+ const sources=document.querySelectorAll("#bi-knowledge-sources .brain-source-item").length;
+ const missing=[];
+ if(!data.name)missing.push("business name");
+ if(!sources)missing.push("at least one saved website or document source");
+ if(!data.quickSetup.handoverContact)missing.push("handover contact");
  const err=document.getElementById("business-info-error"),status=document.getElementById("business-info-status"),button=document.getElementById("save-business-info");
- if(missing.length){err.textContent="Please complete all required business information before saving.";err.classList.add("open");if(status)status.textContent="Not saved · "+missing.length+" required fields missing";return;}
+ if(missing.length){err.textContent="Before testing, add "+missing.join(", ")+". The rest can be completed later.";err.classList.add("open");if(status)status.textContent="Not saved · "+missing.length+" essential item(s) missing";return;}
  err.classList.remove("open");
- if(!getApiToken()){if(status)status.textContent="Not synced · sign in again to save this profile to your workspace.";ccAlert("Your profile has not been saved to the workspace. Your sign-in session is missing. Please sign in again and retry.");return;}
- button.disabled=true;button.textContent="Saving to workspace…";if(status)status.textContent="Saving…";
+ if(!getApiToken()){if(status)status.textContent="Not synced · sign in again to save this setup.";ccAlert("Your setup was not saved. Please sign in again and retry.");return;}
+ const marker="\\n[[COLDCloud_QUICK_SETUP]]";
+ data.extra=(document.getElementById("bi-extra").value.trim())+marker+JSON.stringify(data.quickSetup);
+ button.disabled=true;button.textContent="Saving setup…";if(status)status.textContent="Saving…";
  try{
   const remote=await apiRequest("/api/business",{method:"PUT",body:JSON.stringify(data)});
-  if(!remote?.ok){if(status)status.textContent="Save failed · "+(apiLastError||remote?.error||"Workspace did not confirm the save.");ccAlert("Business profile was NOT confirmed as saved. "+(apiLastError||remote?.error||"Please retry."));return;}
-  state.businessInfo=data;save();renderBusinessInfo();
-  if(status){status.className="saved-state brain-save-confirmed";status.textContent="✓ Saved to your ColdCloud workspace · "+new Date().toLocaleTimeString();}
-  log("Business information updated");
- }catch(error){
-  if(status)status.textContent="Save failed · "+(error?.message||"Unexpected error");
-  ccAlert("Business profile was not confirmed as saved. Please retry.");
- }finally{
-  button.disabled=false;button.innerHTML='Save business profile <span>→</span>';
- }
+  if(!remote?.ok)throw new Error(apiLastError||remote?.error||"Workspace did not confirm the save.");
+  state.businessInfo=data;save();updateBusinessProgress();
+  if(status){status.className="saved-state brain-save-confirmed";status.textContent="✓ Setup saved · ready for your first test chat";}
+  log("Business AI setup updated");
+ }catch(error){if(status)status.textContent="Save failed · "+(error?.message||"Unexpected error");ccAlert("Setup was not confirmed as saved. Please retry.");}
+ finally{button.disabled=false;button.innerHTML='Save setup & test your AI <span>→</span>';}
 };
 
 function bbSetTab(tab){
