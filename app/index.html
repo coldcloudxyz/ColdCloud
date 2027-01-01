@@ -115,9 +115,48 @@ html.cc-has-session .app{display:flex!important}
 #customer-memory .customer-memory-actions{display:flex;gap:7px;flex-shrink:0}
 @media(max-width:650px){#customer-memory .customer-memory-row{align-items:flex-start;flex-direction:column}#customer-memory .customer-memory-actions{width:100%}}
 
+/* Knowledge setup: clearer question cards and a calmer, structured layout. */
+#business-info .business-title-block{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important}
+#business-info .bi-manual-details{display:block!important;overflow:hidden;border:1px solid #e7e4ee;border-radius:18px;background:#fff;box-shadow:0 8px 28px rgba(43,20,102,.045)}
+#business-info .bi-manual-details>summary{padding:20px 23px;background:linear-gradient(120deg,#fff,#faf8ff);border-bottom:1px solid #eeeaf4;font-size:13px}
+#business-info .brain-profile-form{display:grid;gap:19px;padding:22px;background:#fbfaff;border-top:0}
+#business-info .brain-profile-heading{padding:2px 2px 4px}
+#business-info .brain-profile-heading h3{font-size:19px!important;letter-spacing:-.035em}
+#business-info .brain-profile-heading p{font-size:12px;line-height:1.65;color:#777184}
+#business-info .brain-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+#business-info .brain-field{min-width:0;padding:15px;border:1px solid #e9e5f0;border-radius:13px;background:#fff;box-shadow:0 3px 12px rgba(40,25,75,.025)}
+#business-info .brain-field.brain-field-wide{grid-column:1/-1}
+#business-info .brain-field label{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:9px;font-size:11px;font-weight:750;color:#302a3d}
+#business-info .brain-field label span{font-size:10px;font-weight:450;color:#8a8396}
+#business-info .brain-field input,#business-info .brain-field select,#business-info .brain-field textarea{width:100%;min-height:41px;border:1px solid #e5e1eb;border-radius:9px;padding:10px 11px;background:#fff;font-size:12px}
+#business-info .brain-field textarea{min-height:74px;resize:vertical;line-height:1.55}
+#business-info .brain-field:focus-within{border-color:#c9baf8;box-shadow:0 0 0 3px rgba(109,61,245,.06)}
+#business-info .quick-setup-section{padding:20px;border:1px solid #e7e2ef;border-radius:16px;background:#fff;box-shadow:0 4px 16px rgba(43,20,102,.025)}
+#business-info .quick-setup-heading{margin-bottom:16px}
+#business-info .quick-setup-heading h3{font-size:15px!important}
+#business-info .quick-setup-heading p{font-size:11px;line-height:1.55}
+#business-info .quick-setup-section .brain-fields{gap:12px}
+#business-info .quick-checks{gap:9px;padding:13px;border:1px solid #e9e5f0;border-radius:10px;background:#fbfaff}
+#business-info .quick-checks label{min-height:24px;font-size:11px}
+#business-info .brain-knowledge{padding:19px;border:1px solid #e7e2ef;border-radius:15px;background:#fff}
+#business-info .brain-knowledge textarea{min-height:90px}
+#business-info .brain-form-footer{padding:17px 2px 2px}
+#business-info .brain-form-footer #save-business-info{min-height:43px;padding:0 18px}
+#business-info .knowledge-input-heading{padding:0 0 14px}
+#business-info .knowledge-tabs{margin-bottom:0}
+#business-info .knowledge-input-stage{border-radius:0 0 14px 14px;background:#fff}
+#business-info .knowledge-drop-panel{transition:border-color .18s,background .18s,box-shadow .18s}
+#business-info .knowledge-drop-panel:hover{border-color:#9d83f2;background:#f8f5ff;box-shadow:0 0 0 3px rgba(109,61,245,.05)}
+#business-info .knowledge-library{padding-top:6px}
+#business-info .brain-source-item{padding:13px 14px;border:1px solid #ece8f2;border-radius:12px;background:#fff;margin-top:9px}
+#business-info .brain-empty-sources{padding:18px;border:1px dashed #e1dce9;border-radius:12px;background:#fcfbfe;text-align:center}
+#business-info .brain-knowledge-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px}
+#business-info .brain-knowledge-actions .brain-inline-status{font-size:10px;color:#7c7589}
+@media(max-width:760px){#business-info .brain-profile-form{padding:15px}#business-info .brain-fields{grid-template-columns:1fr}#business-info .brain-field.brain-field-wide{grid-column:auto}#business-info .quick-setup-section{padding:15px}#business-info .bi-manual-details>summary{padding:16px}#business-info .brain-form-footer{align-items:stretch;flex-direction:column}#business-info .brain-form-footer #save-business-info{width:100%}}
 /* Knowledge v1: focused source-input workspace. */
 #business-info .business-onboarding-head .setup-progress-card{display:none!important}
-#business-info .bi-manual-details,#business-info .bi-advanced-details{display:none!important}
+#business-info .bi-advanced-details{display:none!important}
+#business-info .bi-manual-details{display:block!important}
 #business-info .business-onboarding-head{margin-bottom:20px}
 #business-info .knowledge-workspace{max-width:1120px;margin:0 auto}
 #business-info .knowledge-input-stage{background:#fff;border:1px solid #e6e9f2;border-radius:18px;padding:20px}
@@ -1109,9 +1148,9 @@ a:hover{color:var(--cc-brand)!important}
           <div id="bi-knowledge-sources" class="brain-source-list"><div class="brain-empty-sources">Your added sources will appear here.</div></div>
         </div>
       </div>
-      <details class="bi-manual-details" open><summary>Set up your AI agent <span>Only 3 essentials required · finish in minutes</span></summary>
+      <details class="bi-manual-details" open><summary>Set up your AI agent <span>Answer the questions below so your agent knows what to do</span></summary>
       <form id="business-info-form" class="brain-profile-form">
-        <div class="brain-profile-heading"><div><h3>Business essentials</h3><p>Tell ColdCloud the basics. Add sources above and we'll use them to understand the rest.</p></div><span class="brain-step">01 <i>/</i> 03</span></div>
+        <div class="brain-profile-heading"><div><h3>Tell us about your business</h3><p>Answer each question separately. Skip anything that does not apply; you can update these details anytime.</p></div><span class="brain-step">YOUR BUSINESS</span></div>
         <div class="brain-fields">
           <div class="brain-field"><label for="bi-name">Business name <b class="required-mark">Required</b></label><input id="bi-name" required placeholder="e.g. Acme Studio"></div>
           <div class="brain-field"><label for="bi-type">What kind of business? <span>Optional</span></label><select id="bi-type"><option value="">Choose a business type</option><option>Clinic</option><option>Coaching</option><option>Shop / E-commerce</option><option>Real Estate</option><option>Salon / Beauty</option><option>Agency</option><option>Fitness / Gym</option><option>SaaS</option><option>Restaurant / Hospitality</option><option>Education</option><option>Professional Services</option><option>Other</option></select></div>
@@ -1119,7 +1158,7 @@ a:hover{color:var(--cc-brand)!important}
           <div class="brain-field brain-field-wide"><label for="bi-social-links">Website and social pages <span>Optional</span></label><input id="bi-social-links" placeholder="Paste Instagram, Facebook or other public page links"></div>
         </div>
         <div class="quick-setup-section">
-          <div class="quick-setup-heading"><span class="quick-setup-step">02</span><div><h3>What should your AI do?</h3><p>Choose a starting role. You can change this anytime.</p></div></div>
+          <div class="quick-setup-heading"><span class="quick-setup-step">02</span><div><h3>What should your AI help customers with?</h3><p>Choose its main job, how it should communicate, and what information it should collect.</p></div></div>
           <div class="brain-fields">
             <div class="brain-field"><label for="bi-role">Agent role</label><select id="bi-role"><option value="sales">Sales assistant</option><option value="support">Customer support</option><option value="booking">Bookings and appointments</option><option value="lead_collection">Lead collection</option><option value="general">General business assistant</option></select></div>
             <div class="brain-field"><label for="bi-tone">Communication tone</label><select id="bi-tone"><option value="Friendly">Friendly</option><option value="Professional">Formal / professional</option><option value="Casual">Casual</option></select></div>
@@ -1133,7 +1172,7 @@ a:hover{color:var(--cc-brand)!important}
           </div>
         </div>
         <div class="quick-setup-section">
-          <div class="quick-setup-heading"><span class="quick-setup-step">03</span><div><h3>Handover and safety</h3><p>Make sure a real person can step in whenever needed.</p></div></div>
+          <div class="quick-setup-heading"><span class="quick-setup-step">03</span><div><h3>When should your team step in?</h3><p>Give the AI a human contact and clear boundaries for situations it should not handle alone.</p></div></div>
           <div class="brain-fields">
             <div class="brain-field"><label for="bi-handover-name">Handover contact name <b class="required-mark">Required</b></label><input id="bi-handover-name" required placeholder="Who should receive the handover?"></div>
             <div class="brain-field"><label for="bi-handover-contact">Handover phone or email <b class="required-mark">Required</b></label><input id="bi-handover-contact" required placeholder="Phone number or email"></div>
@@ -1149,7 +1188,7 @@ a:hover{color:var(--cc-brand)!important}
           <div class="brain-knowledge-heading"><div><h3>Extra business context</h3><p>Optional notes for anything the imported sources did not cover.</p></div><span class="brain-library-icon">✳</span></div>
           <textarea id="bi-extra" rows="3" placeholder="Opening hours, address, contact details, special instructions…"></textarea>
           <div class="brain-knowledge-actions"><span id="bi-knowledge-status" class="brain-inline-status">Your saved sources and notes stay in this workspace.</span><button type="button" class="brain-button brain-button-light" id="bi-save-knowledge">+ Add notes</button></div>
-          <div id="bi-knowledge-sources" class="brain-source-list"></div>
+          <!-- Source library is shown once above the agent setup form. -->
         </div>
         <div class="brain-form-footer"><div><div id="business-info-error" class="form-error"></div><span id="business-info-status" class="saved-state"></span></div><button type="submit" class="brain-button brain-button-dark" id="save-business-info">Save setup & test your AI <span>→</span></button></div>
       </form>
