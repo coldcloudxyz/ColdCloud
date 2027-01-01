@@ -115,6 +115,26 @@ html.cc-has-session .app{display:flex!important}
 #customer-memory .customer-memory-actions{display:flex;gap:7px;flex-shrink:0}
 @media(max-width:650px){#customer-memory .customer-memory-row{align-items:flex-start;flex-direction:column}#customer-memory .customer-memory-actions{width:100%}}
 
+/* Knowledge v1: focused source-input workspace. */
+#business-info .business-onboarding-head .setup-progress-card{display:none!important}
+#business-info .bi-manual-details,#business-info .bi-advanced-details{display:none!important}
+#business-info .business-onboarding-head{margin-bottom:20px}
+#business-info .knowledge-workspace{max-width:1120px;margin:0 auto}
+#business-info .knowledge-input-stage{background:#fff;border:1px solid #e6e9f2;border-radius:18px;padding:20px}
+#business-info .knowledge-drop-panel{min-height:190px;border:1.5px dashed #b9c7e5;border-radius:15px;background:linear-gradient(135deg,#fbfcff,#f4f7ff);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;padding:25px;cursor:pointer}
+#business-info .knowledge-drop-panel strong{font-size:17px;color:#172033}
+#business-info .knowledge-drop-panel .knowledge-drop-sub{font-size:12px;color:#68758c}
+#business-info .knowledge-drop-panel small{font-size:10px;color:#8a94a8}
+#business-info .knowledge-link-row{display:flex;gap:9px;margin-top:14px}
+#business-info .knowledge-link-row input{flex:1;min-width:0;border:1px solid #e3e7ef;border-radius:10px;padding:12px;font-size:12px}
+#business-info .knowledge-library{margin-top:20px}
+#business-info .brain-source-item{display:flex;align-items:center;justify-content:space-between;gap:14px}
+#business-info .brain-source-main{display:flex;align-items:center;gap:10px;min-width:0}
+#business-info .brain-source-actions{display:flex;align-items:center;gap:7px;flex:none}
+#business-info .brain-source-actions button{border:1px solid #e3e7ef;background:#fff;border-radius:8px;padding:7px 9px;font-size:10px;color:#475569}
+#business-info .brain-source-actions button.danger{color:#b42318}
+#business-info .brain-source-status{font-size:10px;font-weight:700;color:#16815d;background:#ecfdf3;border-radius:99px;padding:6px 9px;white-space:nowrap}
+@media(max-width:650px){#business-info .knowledge-input-stage{padding:13px}#business-info .knowledge-link-row{flex-direction:column}#business-info .brain-source-item{align-items:flex-start;flex-wrap:wrap}#business-info .brain-source-actions{width:100%;justify-content:flex-end}}
 /* Integration connection cards — branded, guided connection layout */
 .channels-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;max-width:1480px;align-items:stretch}
 .channel-card{min-height:0;border:1px solid #e6e1eb;border-radius:22px;padding:26px 28px 24px;box-shadow:0 8px 28px rgba(38,22,52,.035);background:#fff;display:flex;flex-direction:column}
@@ -1037,9 +1057,9 @@ a:hover{color:var(--cc-brand)!important}
   <div class="business-onboarding">
     <div class="business-onboarding-head">
       <div class="business-title-block">
-        <div class="eyebrow">WORKSPACE SETTINGS</div>
-        <h1>Business setup</h1>
-        <p class="sub">Add your business information and configure your AI assistant.</p>
+        <div class="eyebrow">WORKSPACE</div>
+        <h1>Knowledge</h1>
+        <p class="sub">Add the information ColdCloud should learn and use in customer conversations.</p>
       </div>
       <div class="setup-progress-card">
         <div class="setup-progress-top"><span>Setup progress</span><strong id="business-progress-text">0%</strong></div>
@@ -1050,7 +1070,7 @@ a:hover{color:var(--cc-brand)!important}
 
     <div class="brain-shell">
       <div class="brain-heading">
-        <div><span class="brain-kicker">KNOWLEDGE</span><h2>Give your AI the right context</h2><p>Add the information it should use when speaking to customers.</p></div>
+        <div><span class="brain-kicker">KNOWLEDGE SOURCES</span><h2>Teach ColdCloud about your business</h2><p>Import a website, upload files or images, or paste information.</p></div>
       </div>
       <div class="knowledge-workspace">
         <div class="knowledge-input-heading"><div><h3>Drop files or paste a link</h3><p>Add your website, documents, images or business notes.</p></div><span class="knowledge-v1-tag">VERSION 1</span></div>
@@ -2549,15 +2569,32 @@ async function loadBusinessKnowledge(){
  if(!r?.ok){box.innerHTML='<div class="brain-import-feedback error">Could not load saved sources: '+esc(apiLastError||"Please sign in and try again.")+'</div>';return false;}
  const items=r.sources||[];
  const count=document.getElementById("bi-source-count");if(count)count.textContent=items.length+" source"+(items.length===1?"":"s");
- box.innerHTML=items.length?items.map(x=>'<div class="setting-row brain-source-item"><div class="brain-source-main"><span class="brain-source-check">✓</span><div><div class="setting-label">'+esc(x.title)+'</div><div class="setting-help">'+esc(String(x.source_type||"").toUpperCase())+' · Saved '+new Date(x.created_at).toLocaleString()+'</div></div></div><span class="brain-source-saved">Saved</span></div>').join(""):'<div class="brain-empty-sources">No sources saved yet. Imported websites and documents will appear here.</div>';
+ box.innerHTML=items.length?items.map(x=>'<div class="setting-row brain-source-item" data-knowledge-source="'+esc(x.id)+'"><div class="brain-source-main"><span class="brain-source-check">✓</span><div><div class="setting-label">'+esc(x.title)+'</div><div class="setting-help">'+esc(String(x.source_type||"").toUpperCase())+' · Added '+new Date(x.created_at).toLocaleString()+'</div></div></div><div class="brain-source-actions"><span class="brain-source-status">Learned</span><button type="button" data-knowledge-resync="'+esc(x.id)+'">Re-sync</button><button type="button" class="danger" data-knowledge-delete="'+esc(x.id)+'">Delete</button></div></div>').join(""):'<div class="brain-empty-sources">No sources added yet. Your website, files, images and pasted text will appear here.</div>';
+ box.querySelectorAll("[data-knowledge-delete]").forEach(button=>button.addEventListener("click",async()=>{
+  const id=button.dataset.knowledgeDelete;if(!confirm("Delete this knowledge source?"))return;
+  button.disabled=true;button.textContent="Deleting…";
+  const deleted=await apiRequest("/api/business/knowledge/"+encodeURIComponent(id),{method:"DELETE"});
+  if(!deleted?.ok){button.disabled=false;button.textContent="Delete";ccAlert("Could not delete this source: "+(apiLastError||deleted?.error||"Please try again."));return;}
+  await loadBusinessKnowledge();
+ }));
+ box.querySelectorAll("[data-knowledge-resync]").forEach(button=>button.addEventListener("click",async()=>{
+  const id=button.dataset.knowledgeResync;button.disabled=true;button.textContent="Syncing…";
+  try{
+   const current=await apiRequest("/api/business/knowledge/"+encodeURIComponent(id));
+   if(!current?.ok||!current.source)throw new Error(apiLastError||current?.error||"Could not load this source.");
+   const synced=await apiRequest("/api/business/knowledge/"+encodeURIComponent(id),{method:"PATCH",body:JSON.stringify({title:current.source.title,text:current.source.content_text})});
+   if(!synced?.ok)throw new Error(apiLastError||synced?.error||"Re-sync failed.");
+   await loadBusinessKnowledge();
+  }catch(err){button.disabled=false;button.textContent="Re-sync";ccAlert("Could not re-sync this source: "+(err?.message||"Please try again."));}
+ }));
  return true;
 }
 async function addBusinessKnowledge(payload,feedbackId="bi-knowledge-status"){
- const status=document.getElementById(feedbackId);if(status){status.className="brain-import-feedback pending";status.textContent="Processing and saving to your workspace…";}
+ const status=document.getElementById(feedbackId);if(status){status.className="brain-import-feedback pending";status.textContent="Processing…";}
  const r=await apiRequest("/api/business/knowledge",{method:"POST",body:JSON.stringify(payload)});
- if(!r?.ok){const message=apiLastError||r?.error||"Unknown error";if(status){status.className="brain-import-feedback error";status.textContent="Not saved · "+message;}return false;}
+ if(!r?.ok){const message=apiLastError||r?.error||"Unknown error";if(status){status.className="brain-import-feedback error";status.textContent="Failed · "+message;}return false;}
  const loaded=await loadBusinessKnowledge();
- if(status){status.className="brain-import-feedback success";status.textContent=loaded?"✓ Saved to this workspace · "+(r.characters||"")+(r.characters?" characters":""):"Saved, but the source list could not refresh.";}
+ if(status){status.className="brain-import-feedback success";status.textContent=loaded?"Learned · "+(r.characters||"")+(r.characters?" characters processed"):"Saved, but the source list could not refresh.";}
  return true;
 }
 async function loadBusinessFacts(){
