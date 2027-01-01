@@ -1066,6 +1066,93 @@ a:hover{color:var(--cc-brand)!important}
 @media(max-width:650px){#business-info .knowledge-input-stage{grid-template-columns:1fr!important;gap:13px!important}#business-info .knowledge-input-card{min-height:0!important;padding:20px!important}#business-info .knowledge-input-heading{align-items:flex-start!important}#business-info .knowledge-library{padding:17px!important}}
 </style>
 
+
+<style id="coldcloud-team-inbox-ui">
+#leads.view{padding:18px 18px 28px!important;background:#f7f8fb!important}
+#leads .hero{margin:0 0 15px!important;align-items:center}
+#leads .hero h1{font-size:23px;letter-spacing:-.035em}
+#leads .hero .sub{font-size:11px}
+#leads .toolbar{margin:0 0 10px!important}
+#leads #lead-search{max-width:360px;border:0!important;border-radius:12px!important;background:#fff!important;padding:11px 14px!important;box-shadow:0 3px 14px rgba(25,35,55,.045)}
+#leads .lead-filters{margin:0 0 13px!important;gap:5px}
+#leads .lead-filter{border:0!important;border-radius:999px!important;background:transparent!important;padding:7px 10px!important;color:#7a8392!important}
+#leads .lead-filter.active{background:#eee9fb!important;color:#7134b5!important}
+#leads .inbox-layout{display:grid;grid-template-columns:260px minmax(330px,1fr) 245px;gap:0;min-height:calc(100vh - 245px);max-height:calc(100vh - 205px);background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 10px 35px rgba(28,39,60,.055)}
+#leads .inbox-list{min-width:0;background:#fff;border-right:1px solid #f0f1f5;overflow:auto}
+#leads .inbox-list-head{height:58px;padding:0 15px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #f0f1f5}
+#leads .inbox-list-head strong{display:block;font-size:13px;color:#263247}
+#leads .inbox-list-head span{display:block;font-size:10px;color:#9299a6;margin-top:3px}
+#leads .inbox-icon-button{width:30px;height:30px;border:0;border-radius:10px;background:#f5f3fa;color:#7440ad;font-size:18px}
+#leads .inbox-person{width:100%;display:flex;gap:10px;align-items:flex-start;text-align:left;padding:14px 13px;border:0;border-bottom:1px solid #f3f4f7;background:#fff;cursor:pointer}
+#leads .inbox-person:hover{background:#faf9fd}
+#leads .inbox-person.selected{background:#f0f6ff;box-shadow:inset 3px 0 #6b8ee8}
+#leads .inbox-avatar{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:50%;background:#eee9fb;color:#7540b2;font-size:11px;font-weight:700}
+#leads .inbox-avatar.large{width:39px;height:39px}
+#leads .inbox-person-copy{min-width:0;flex:1}
+#leads .inbox-person-top{display:flex;align-items:center;justify-content:space-between;gap:5px}
+#leads .inbox-person-top b{font-size:11px;color:#2c374a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#leads .inbox-person-top time{font-size:9px;color:#9aa1ad;white-space:nowrap}
+#leads .inbox-snippet{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;color:#7e8795;margin:5px 0}
+#leads .inbox-person-meta{display:flex;align-items:center;gap:6px;font-size:9px;color:#929aa7}
+#leads .inbox-channel-dot{width:6px;height:6px;border-radius:50%;background:#7c58b6}
+#leads .inbox-thread{min-width:0;display:flex;flex-direction:column;background:#f8fafc;overflow:hidden}
+#leads .inbox-thread-head{height:66px;flex:none;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border-bottom:1px solid #eff1f5}
+#leads .inbox-thread-person{display:flex;align-items:center;gap:10px;min-width:0}
+#leads .inbox-thread-person h2{font-size:13px;margin:0 0 3px;color:#263247}
+#leads .inbox-thread-person p{font-size:10px;color:#9299a6;margin:0}
+#leads .inbox-thread-actions{display:flex;align-items:center;gap:8px}
+#leads .inbox-status{font-size:9px;padding:5px 8px;border-radius:999px;background:#f2eff8;color:#7650a0}
+#leads .inbox-status.replied,#leads .inbox-status.won{background:#eaf7ef;color:#328257}
+#leads .inbox-status.lost{background:#fdf0f0;color:#b65b5b}
+#leads .inbox-topic{display:flex;align-items:center;gap:9px;padding:12px 20px;background:#fff;border-bottom:1px solid #eff1f5}
+#leads .inbox-topic-icon{width:27px;height:27px;display:grid;place-items:center;border-radius:9px;background:#f0ecf8;color:#8056b2}
+#leads .inbox-topic b{display:block;font-size:10px;color:#344054}
+#leads .inbox-topic small{display:block;font-size:9px;color:#9299a6;margin-top:3px}
+#leads .inbox-topic-state{margin-left:auto;font-size:9px;color:#9299a6}
+#leads .inbox-messages{flex:1;overflow:auto;padding:22px;display:flex;flex-direction:column;gap:13px}
+#leads .inbox-message-row{display:flex;flex-direction:column;max-width:78%;gap:4px}
+#leads .inbox-message-row.incoming{align-self:flex-start;align-items:flex-start}
+#leads .inbox-message-row.outgoing{align-self:flex-end;align-items:flex-end}
+#leads .inbox-message-bubble{padding:11px 14px;border-radius:17px;font-size:11px;line-height:1.55;color:#344054;background:#fff;box-shadow:0 2px 8px rgba(30,45,65,.04);overflow-wrap:anywhere}
+#leads .inbox-message-row.outgoing .inbox-message-bubble{background:#e8f1ff;color:#24466f;border-bottom-right-radius:6px}
+#leads .inbox-message-row.incoming .inbox-message-bubble{border-bottom-left-radius:6px}
+#leads .inbox-message-row time{font-size:8px;color:#9aa1ad;padding:0 4px}
+#leads .inbox-empty-messages,.inbox-empty-thread{margin:auto;text-align:center;color:#87909e;display:flex;align-items:center;flex-direction:column;gap:8px;padding:25px}
+#leads .inbox-empty-messages span,.inbox-empty-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:14px;background:#f0ebf8;color:#8056b2;font-size:18px}
+#leads .inbox-empty-messages b,.inbox-empty-thread h3{font-size:12px;color:#455064;margin:0}
+#leads .inbox-empty-messages small,.inbox-empty-thread p{font-size:10px;color:#939baa;margin:0 auto;max-width:230px;line-height:1.5}
+#leads .inbox-composer{flex:none;margin:0 14px 14px;border-radius:16px;background:#fff;box-shadow:0 3px 13px rgba(30,45,65,.05);overflow:hidden}
+#leads .inbox-composer-tabs{display:flex;gap:18px;padding:10px 14px 0;border-bottom:1px solid #f0f1f5}
+#leads .inbox-composer-tabs span{padding:0 0 9px;font-size:9px;color:#9aa1ad}
+#leads .inbox-composer-tabs span.active{color:#456bd0;border-bottom:2px solid #5478db;font-weight:700}
+#leads .inbox-composer textarea{width:100%;min-height:68px;resize:vertical;border:0;outline:0;padding:12px 14px;font-size:11px;color:#344054}
+#leads .inbox-composer-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px 11px}
+#leads .inbox-composer-bottom>span{font-size:8px;color:#a0a6b1}
+#leads .inbox-composer-bottom>div{display:flex;align-items:center;gap:7px}
+#leads .inbox-composer .primary{border-radius:10px;padding:8px 12px;background:var(--cc-brand,#6d3df5)!important}
+#leads .inbox-ai-button{border:0;background:transparent;color:#7950b0;font-size:9px;font-weight:650}
+#leads .inbox-contact{min-width:0;background:#fff;border-left:1px solid #f0f1f5;padding:15px;overflow:auto}
+#leads .inbox-contact-head{display:flex;align-items:center;justify-content:space-between;color:#8c95a3;font-size:9px;font-weight:750;letter-spacing:.07em;margin-bottom:17px}
+#leads .inbox-contact-identity{display:flex;align-items:center;gap:10px;padding-bottom:15px;border-bottom:1px solid #f1f2f5}
+#leads .inbox-avatar.contact-avatar{width:40px;height:40px}
+#leads .inbox-contact-identity h3{font-size:12px;margin:0 0 3px;color:#344054}
+#leads .inbox-contact-identity p{font-size:9px;color:#9299a6;margin:0}
+#leads .inbox-contact-links{display:grid;gap:13px;padding:15px 0;border-bottom:1px solid #f1f2f5}
+#leads .inbox-contact-links small,.inbox-detail-row small{display:block;font-size:9px;color:#9299a6;margin-bottom:4px}
+#leads .inbox-contact-links b,.inbox-detail-row b{display:block;font-size:10px;color:#5476bb;overflow-wrap:anywhere;font-weight:600}
+#leads .inbox-contact-section{padding:15px 0;border-bottom:1px solid #f1f2f5}
+#leads .inbox-contact-section-title{font-size:8px;letter-spacing:.08em;color:#9299a6;font-weight:750;margin-bottom:12px}
+#leads .inbox-detail-row{padding:0 0 11px}
+#leads .inbox-detail-row b{color:#4b5565}
+#leads .inbox-action-link{width:100%;display:flex;justify-content:space-between;gap:8px;padding:10px 0;border:0;border-bottom:1px solid #f5f5f7;background:transparent;text-align:left;font-size:9px;color:#58657a}
+#leads .inbox-action-link span{color:#8056b2}
+#leads .inbox-contact-empty{font-size:10px;line-height:1.6;color:#969daa;padding:20px 4px}
+#leads .inbox-empty-list{padding:25px 15px;text-align:center;font-size:10px;color:#8e96a3;line-height:2}
+#leads .inbox-empty-list .ghost{font-size:10px}
+@media(max-width:1150px){#leads .inbox-layout{grid-template-columns:235px minmax(300px,1fr)}#leads .inbox-contact{display:none}}
+@media(max-width:760px){#leads.view{padding:14px 10px 24px!important}#leads .inbox-layout{display:flex;flex-direction:column;max-height:none;min-height:0;border-radius:17px}#leads .inbox-list{max-height:260px;border-right:0;border-bottom:1px solid #f0f1f5}#leads .inbox-thread{min-height:550px}#leads .hero{align-items:flex-start;flex-direction:column}}
+</style>
+
 </head>
 <body>
 
@@ -1422,7 +1509,7 @@ a:hover{color:var(--cc-brand)!important}
       <div class="capture-note"><strong>One lead inbox.</strong> Website, Meta and imported leads will be organized together with their original source.</div>
     </div>
     <div id="lead-list-content"><div class="toolbar"><input class="search" id="lead-search" placeholder="🔍 Search leads..."><button class="ghost" data-action="focus-lead-filter">Filter</button><span class="count" id="lead-count">0 leads</span></div>
-      <div class="lead-filters" id="lead-filters"><button class="lead-filter active" data-lead-filter="all">All Leads</button><button class="lead-filter" data-lead-filter="new">New</button><button class="lead-filter" data-lead-filter="contacted">Contacted</button><button class="lead-filter" data-lead-filter="replied">Replied</button><button class="lead-filter" data-lead-filter="follow-up">Follow-up</button><button class="lead-filter" data-lead-filter="won">Converted</button><button class="lead-filter" data-lead-filter="lost">Paused</button></div><div class="panel table" id="lead-table"></div></div>
+      <div class="lead-filters" id="lead-filters"><button class="lead-filter active" data-lead-filter="all">All</button><button class="lead-filter" data-lead-filter="new">New</button><button class="lead-filter" data-lead-filter="contacted">Contacted</button><button class="lead-filter" data-lead-filter="replied">Replied</button><button class="lead-filter" data-lead-filter="follow-up">Follow-up</button><button class="lead-filter" data-lead-filter="won">Converted</button><button class="lead-filter" data-lead-filter="lost">Paused</button></div><div class="inbox-layout" id="lead-table"><div class="inbox-list" id="inbox-list"></div><section class="inbox-thread" id="inbox-thread"></section><aside class="inbox-contact" id="inbox-contact"></aside></div></div>
   </div><div class="detail" id="lead-detail"></div>
 </section>
 
@@ -2140,17 +2227,25 @@ function renderGrowth(id,type){
 }
 document.querySelectorAll(".chart-toolbar button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".chart-toolbar button").forEach(x=>x.classList.remove("active"));b.classList.add("active");chartRange=Number(b.dataset.range);renderDashboard()});
 
+
 function renderLeads(){
- const q=(document.getElementById("lead-search").value||"").toLowerCase().trim(),f=document.getElementById("lead-filter")?.value||window.coldCloudLeadFilter||"all";
- let arr=state.leads.filter(l=>(!q||[l.name,l.company,l.phone,l.email].some(v=>String(v||"").toLowerCase().includes(q)))&&(f==="all"||(f==="follow-up"?l.status==="followup":f==="won"?l.status==="won":f==="lost"?l.status==="lost":l.status===f)));
- document.querySelectorAll(".lead-filter").forEach(b=>b.classList.toggle("active",b.dataset.leadFilter===f));
- document.getElementById("lead-count").textContent=arr.length+" leads";
- const box=document.getElementById("lead-table");
- if(!arr.length){box.innerHTML='<div class="empty">No leads match your filters.<br><br><button class="primary" data-action="add-lead">+ Add Lead</button></div>';return}
- box.innerHTML='<table><thead><tr><th>Lead</th><th>Status</th><th>Sequence</th><th>Next Follow-up</th></tr></thead><tbody>'+
- arr.map(l=>'<tr class="click-row" data-lead="'+esc(l.id)+'"><td><div class="lead-name">'+esc(l.name)+'</div><div class="muted">'+esc(l.company||l.email||l.phone||"")+'</div></td><td><span class="pill '+esc(l.status)+'">'+esc(statusLabel(l.status))+'</span></td><td>'+esc(state.sequences.find(s=>s.id===l.sequenceId)?.name||"—")+'</td><td>'+esc(l.nextFollowUp?new Date(l.nextFollowUp).toLocaleString():l.nextFollowUpAt?new Date(l.nextFollowUpAt).toLocaleString():"—")+'</td></tr>').join("")+
- '</tbody></table>';
- box.querySelectorAll("[data-lead]").forEach(r=>r.onclick=()=>openLead(r.dataset.lead));
+ const q=(document.getElementById("lead-search")?.value||"").toLowerCase().trim(),f=window.coldCloudLeadFilter||"all";
+ const arr=state.leads.filter(l=>(!q||[l.name,l.company,l.phone,l.email,l.interest].some(v=>String(v||"").toLowerCase().includes(q)))&&(f==="all"||(f==="follow-up"?l.status==="followup":f==="won"?l.status==="won":f==="lost"?l.status==="lost":l.status===f)));
+ document.querySelectorAll(".lead-filter").forEach(x=>x.classList.toggle("active",x.dataset.leadFilter===f));
+ const count=document.getElementById("lead-count");if(count)count.textContent=arr.length+" conversations";
+ const list=document.getElementById("inbox-list"),thread=document.getElementById("inbox-thread"),contact=document.getElementById("inbox-contact");if(!list||!thread||!contact)return;
+ list.innerHTML='<div class="inbox-list-head"><div><strong>Inbox</strong><span>'+arr.length+' conversations</span></div><button type="button" class="inbox-icon-button" data-action="add-lead" title="Add lead">＋</button></div>'+
+ (arr.length?arr.map(l=>{const msgs=l.messages||[],last=msgs[msgs.length-1],snippet=last?.text||l.interest||l.company||"New enquiry";return '<button type="button" class="inbox-person '+(l.id===currentLeadId?'selected':'')+'" data-inbox-lead="'+esc(l.id)+'"><span class="inbox-avatar">'+esc(initials(l.name))+'</span><span class="inbox-person-copy"><span class="inbox-person-top"><b>'+esc(l.name||"New contact")+'</b><time>'+(last?.time?esc(new Date(last.time).toLocaleDateString()):"")+'</time></span><span class="inbox-snippet">'+esc(snippet)+'</span><span class="inbox-person-meta"><i class="inbox-channel-dot"></i>'+esc(last?.channel||l.source||"Lead")+'</span></span></button>'}).join(""):'<div class="inbox-empty-list">No conversations yet.<br><button class="ghost" data-action="add-lead">Add your first lead</button></div>');
+ list.querySelectorAll("[data-inbox-lead]").forEach(x=>x.onclick=()=>openLead(x.dataset.inboxLead));
+ const l=arr.find(x=>x.id===currentLeadId)||null;
+ if(!l){thread.innerHTML='<div class="inbox-empty-thread"><span class="inbox-empty-icon">✉</span><h3>Select a conversation</h3><p>Choose a customer from your inbox to view messages and details.</p></div>';contact.innerHTML='<div class="inbox-contact-empty">Contact details will appear here when you select a conversation.</div>';return;}
+ const msgs=l.messages||[],last=msgs[msgs.length-1];
+ thread.innerHTML='<div class="inbox-thread-head"><div class="inbox-thread-person"><span class="inbox-avatar large">'+esc(initials(l.name))+'</span><div><h2>'+esc(l.name||"Customer")+'</h2><p>'+esc(l.company||l.phone||l.email||"Customer conversation")+'</p></div></div><div class="inbox-thread-actions"><span class="inbox-status '+esc(l.status||"new")+'">'+esc(statusLabel(l.status))+'</span><button class="inbox-icon-button" data-action="edit-lead" title="Edit contact">⋯</button></div></div>'+
+ '<div class="inbox-topic"><span class="inbox-topic-icon">✉</span><div><b>'+(l.interest?esc(l.interest):"Customer enquiry")+'</b><small>via '+esc(last?.channel||l.source||"ColdCloud inbox")+'</small></div><span class="inbox-topic-state">Conversation</span></div>'+
+ '<div class="inbox-messages" id="inbox-messages">'+(msgs.length?msgs.map(m=>'<div class="inbox-message-row '+(m.direction==="in"?"incoming":"outgoing")+'"><div class="inbox-message-bubble">'+esc(m.text)+'</div><time>'+(m.time?esc(new Date(m.time).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})):"")+'</time></div>').join(""):'<div class="inbox-empty-messages"><span>✦</span><b>No messages yet</b><small>When this customer messages you, the conversation will appear here.</small></div>')+'</div>'+
+ '<div class="inbox-composer"><div class="inbox-composer-tabs"><span class="active">Reply</span><span>Private note</span></div><textarea id="composer-text" placeholder="Write a reply…"></textarea><div class="inbox-composer-bottom"><span>Reply through the connected channel</span><div><button class="inbox-ai-button" data-action="ai-lead">✦ AI draft</button><button class="primary" data-action="send-composer">Send ↗</button></div></div></div>';
+ contact.innerHTML='<div class="inbox-contact-head"><span>CONTACT INFO</span><button class="inbox-icon-button" data-action="edit-lead" title="Edit contact">↗</button></div><div class="inbox-contact-identity"><span class="inbox-avatar contact-avatar">'+esc(initials(l.name))+'</span><div><h3>'+esc(l.name||"Customer")+'</h3><p>'+esc(l.company||"")+'</p></div></div><div class="inbox-contact-links">'+(l.email?'<div><small>Email address</small><b>'+esc(l.email)+'</b></div>':'')+(l.phone?'<div><small>Phone</small><b>'+esc(l.phone)+'</b></div>':'')+'<div><small>Lead source</small><b>'+esc(l.source||"Not specified")+'</b></div></div><div class="inbox-contact-section"><div class="inbox-contact-section-title">CUSTOMER DETAILS</div><div class="inbox-detail-row"><small>Company</small><b>'+esc(l.company||"—")+'</b></div><div class="inbox-detail-row"><small>Interest</small><b>'+esc(l.interest||"—")+'</b></div><div class="inbox-detail-row"><small>Status</small><b>'+esc(statusLabel(l.status))+'</b></div><div class="inbox-detail-row"><small>Next follow-up</small><b>'+esc(l.nextFollowUp?new Date(l.nextFollowUp).toLocaleString():"Not scheduled")+'</b></div></div><div class="inbox-contact-section"><div class="inbox-contact-section-title">WORKSPACE ACTIONS</div><button class="inbox-action-link" data-action="pause-lead">'+(l.paused?"Resume automation":"Pause automation")+' <span>→</span></button><button class="inbox-action-link" data-action="change-sequence">Manage follow-up sequence <span>→</span></button></div>';
+ const messages=document.getElementById("inbox-messages");if(messages)messages.scrollTop=messages.scrollHeight;
 }
 window.coldCloudLeadFilter="all";
 document.getElementById("lead-search").oninput=renderLeads;
@@ -2173,39 +2268,18 @@ async function deleteCurrentLead(){
  renderDashboard();
  apiRequest("/api/leads/"+encodeURIComponent(id),{method:"DELETE"});
 }
+
 async function openLead(id){
  currentLeadId=id;
  let l=state.leads.find(x=>x.id===id);
  if(getApiToken()){
   const remote=await apiRequest("/api/leads/"+encodeURIComponent(id));
-  if(remote?.lead){
-   l={...(l||{}),...remote.lead};
-   const idx=state.leads.findIndex(x=>x.id===id);
-   if(idx>=0)state.leads[idx]=l;else state.leads.unshift(l);
-  }
+  if(remote?.lead){l={...(l||{}),...remote.lead};const idx=state.leads.findIndex(x=>x.id===id);if(idx>=0)state.leads[idx]=l;else state.leads.unshift(l);}
  }
  if(!l)return;
- document.getElementById("lead-list-view").style.display="none";
- const d=document.getElementById("lead-detail");d.className="detail open";
- const seq=state.sequences.find(s=>s.id===l.sequenceId),plan=ensureLeadPlan(l);
- const next=plan.find((s,i)=>s.enabled&&s.status!=="sent"&&s.status!=="skipped");
- const sent=plan.filter(s=>s.status==="sent").length;
- const nextText=next?(next.status==="scheduled"?"Scheduled":"Next"):"No upcoming step";
- const nextDay=next?"Day "+next.day:"Sequence complete";
- d.innerHTML='<div class="lead-workspace"><button class="back" data-action="back-leads">← Back to Leads</button>'+
- '<div class="lead-topbar"><div class="lead-identity"><div class="lead-avatar">'+esc(initials(l.name))+'</div><div><h2>'+esc(l.name)+'</h2><div class="lead-meta">'+esc(l.company||"No company")+' · '+esc(l.phone||l.email||"No contact")+'</div><div class="lead-statusline"><span class="lead-status-dot '+(l.paused?"paused":"")+'"></span><span class="pill '+esc(l.paused?"lost":l.status)+'">'+esc(l.paused?"Paused":statusLabel(l.status))+'</span><span class="muted">'+(seq?esc(seq.name):"No sequence assigned")+'</span></div></div></div>'+
- '<div class="lead-actions"><button class="ghost" data-action="edit-lead">Edit</button><button class="ghost" data-action="pause-lead">'+(l.paused?"Resume":"Pause")+'</button><button class="primary" data-action="ai-lead">AI Generate</button><button type="button" class="ghost danger-link" onclick="deleteCurrentLead();return false;">Delete</button></div></div>'+
- '<div class="lead-summary"><div class="summary-card"><div class="summary-label">Sequence</div><div class="summary-value">'+(seq?esc(seq.name):"Not assigned")+'</div></div><div class="summary-card"><div class="summary-label">Progress</div><div class="summary-value">'+sent+' / '+plan.length+' steps sent</div></div><div class="summary-card"><div class="summary-label">Next action</div><div class="summary-value">'+esc(nextText)+'</div></div><div class="summary-card"><div class="summary-label">Next follow-up</div><div class="summary-value">'+(l.nextFollowUp?esc(new Date(l.nextFollowUp).toLocaleString()):next?nextDay:"—")+'</div></div></div>'+
- '<div class="lead-main-grid"><div class="workspace-panel"><div class="tabs"><button class="tab active" data-tab="overview">Overview</button><button class="tab" data-tab="conversation">Conversation</button><button class="tab" data-tab="sequence">Sequence</button><button class="tab" data-tab="activity">Activity</button></div>'+
- '<div id="tab-overview"><div class="workspace-panel-head"><h3>What ColdCloud is doing</h3><span class="muted">'+(l.paused?"Automation paused":"Automation active")+'</span></div>'+
- (next?'<div class="next-action"><strong>'+esc(nextDay)+' · '+esc(next.channel)+'</strong><div>'+esc(next.status==="scheduled"?"This follow-up is scheduled. ColdCloud will generate the personalized message when it is ready.":"This is the next follow-up step.")+'</div></div>':'<div class="workspace-empty">No upcoming follow-ups. Assign or change a sequence to continue recovery.</div>')+
- '<div style="margin-top:18px"><div class="workspace-panel-head"><h3>Lead context for AI</h3></div><div class="context">'+esc(l.aiSummary||l.notes||l.interest||"No context has been added yet.")+'</div></div>'+
- '<div style="margin-top:18px"><div class="workspace-panel-head"><h3>Lead information</h3></div>'+info("Phone",l.phone||"—")+info("Email",l.email||"—")+info("Company",l.company||"—")+info("Business type",l.businessType||"—")+info("Source",l.source||"—")+info("Interest",l.interest||"—")+'</div></div>'+
- '<div id="tab-conversation" style="display:none">'+conversationHtml(l)+'</div><div id="tab-sequence" style="display:none">'+sequenceHtml(l,seq)+'</div><div id="tab-activity" style="display:none">'+(state.activity.filter(a=>a.leadId===l.id).map(a=>'<div class="timeline-item"><b>'+esc(a.text)+'</b><div class="timeline-time">'+new Date(a.time).toLocaleString()+'</div></div>').join("")||'<div class="workspace-empty">No activity yet.</div>')+'</div></div>'+
- '<div><div class="workspace-panel"><div class="workspace-panel-head"><h3>Quick actions</h3></div><div class="lead-side-actions"><button class="ghost" data-action="send-message">💬 Open Conversation</button><button class="ghost" data-action="change-sequence">⚡ Change Sequence</button><button class="ghost" data-action="toggle-status">'+(l.status==="won"?"Mark Paused":"Mark Converted")+'</button><button class="ghost danger-link" data-action="delete-lead">🗑 Delete Lead</button></div></div>'+
- (seq?'<div class="workspace-panel" style="margin-top:14px"><div class="workspace-panel-head"><h3>Sequence progress</h3><span class="muted">'+sent+'/'+plan.length+'</span></div>'+plan.slice(0,4).map((s,i)=>'<div style="padding:8px 0;border-bottom:1px solid #f0eeeb;font-size:10px"><b>Day '+s.day+'</b> · '+esc(s.channel)+' <span class="muted">'+(s.status==="sent"?"Sent":s.status==="scheduled"?"Scheduled":"Waiting")+'</span></div>').join("")+'</div>':'')+
- '</div></div></div>';
- d.querySelectorAll(".tab").forEach(t=>t.onclick=()=>switchTab(t.dataset.tab));
+ document.getElementById("lead-list-view").style.display="block";
+ document.getElementById("lead-detail").className="detail";
+ renderLeads();
 }
 function info(k,v){return '<div class="info-row"><span class="info-label">'+esc(k)+'</span><span>'+esc(v)+'</span></div>'}
 function switchTab(tab){document.querySelectorAll("#lead-detail .tab").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab));["overview","conversation","sequence","activity"].forEach(x=>{let e=document.getElementById("tab-"+x);if(e)e.style.display=x===tab?"block":"none"})}
