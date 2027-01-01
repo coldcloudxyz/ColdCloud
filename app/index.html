@@ -782,6 +782,51 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 
 
 
+<section id="dashboard" class="view">
+  <div class="hero">
+    <div>
+    <div class="dashboard-hero-copy">
+      <div class="eyebrow">ColdCloud Intelligence</div>
+      <h1>Recover more.<br><span>Automatically.</span></h1>
+      <p>Your AI recovery engine is watching every lead and every conversation.</p>
+    </div>
+    <div class="engine-status"><span class="engine-pulse"></span><div><strong>Recovery engine</strong><small>Active & monitoring</small></div></div>
+  </div>
+
+  <div class="dashboard-metrics">
+    <div class="dash-metric primary-metric"><span>Leads</span><strong id="d-leads">0</strong><small>Total leads in your workspace</small></div>
+    <div class="dash-metric"><span>Conversations</span><strong id="d-conversations">0</strong><small>Leads with a conversation</small></div>
+    <div class="dash-metric"><span>Messages sent</span><strong id="d-messages">0</strong><small>Messages sent by ColdCloud</small></div>
+    <div class="dash-metric"><span>Replies</span><strong id="d-replies">0</strong><small>Customers who replied</small></div>
+  </div>
+
+  <div class="dashboard-main-grid">
+    <div class="dashboard-panel pipeline-panel">
+      <div class="dashboard-panel-head">
+        <div><span class="panel-kicker">Live system</span><h2>Recovery pipeline</h2></div>
+        <span class="live-badge"><i></i> Live</span>
+      </div>
+      <div class="dashboard-pipeline" id="dashboard-funnel"></div>
+    </div>
+    <div class="dashboard-panel followup-panel">
+      <div class="dashboard-panel-head"><div><span class="panel-kicker">Next actions</span><h2>Follow-up today</h2></div></div>
+      <div id="followup-today"></div>
+    </div>
+  </div>
+
+  <div class="dashboard-bottom-grid">
+    <div class="dashboard-panel">
+      <div class="dashboard-panel-head"><div><span class="panel-kicker">Workspace</span><h2>Recent activity</h2></div><span class="muted">Latest</span></div>
+      <div id="dashboard-activity"></div>
+    </div>
+    <div class="dashboard-panel attention-panel">
+      <div class="dashboard-panel-head"><div><span class="panel-kicker">System health</span><h2>Needs attention</h2></div></div>
+      <div class="attention-list" id="needs-attention"></div>
+    </div>
+  </div>
+</section>
+
+
 <section id="leads" class="view">
   <div id="lead-list-view">
     <div class="hero"><div><h1>Conversations</h1><p class="sub">Manage customer enquiries, follow-ups and conversation history in one workspace.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" data-action="show-capture-sources">Capture Sources</button><button class="primary" data-action="add-lead">+ Add Lead</button></div></div>
