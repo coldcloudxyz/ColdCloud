@@ -567,14 +567,14 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
       <div class="auth-forgot"><button type="button" onclick="ccShowAuth('forgot')">Forgot password?</button></div>
       <button id="auth-login-btn" class="auth-button" type="button" onclick="ccLogin()">Sign in</button>
       <div class="auth-divider">OR</div>
-      <div class="auth-google-render" id="auth-google-login" aria-label="Continue with Google"></div>
+      <div class="auth-google-render" id="auth-google-login" aria-label="Continue with Google"><button class="auth-google-fallback" type="button" onclick="ccGoogleLogin()">Continue with Google</button></div>
       <div class="auth-alt">Access is provided by your ColdCloud administrator.</div>
     </div>
     <div id="auth-signup-panel" class="auth-switch">
       <div class="auth-title">Create your account</div>
       <div class="auth-sub">Start recovering more leads with ColdCloud.</div>
       <div id="auth-signup-error" class="auth-error"></div>
-      <div class="auth-google-render" id="auth-google-signup" aria-label="Sign up with Google"></div>
+      <div class="auth-google-render" id="auth-google-signup" aria-label="Sign up with Google"><button class="auth-google-fallback" type="button" onclick="ccGoogleLogin()">Continue with Google</button></div>
       <div class="auth-divider">OR</div>
       <div class="auth-grid">
         <div class="auth-field"><label for="auth-first">First name</label><input id="auth-first" placeholder="Alex" autocomplete="given-name"></div>
