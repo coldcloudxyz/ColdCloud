@@ -138,16 +138,21 @@ html.cc-has-session .app{display:flex!important}
 @media(max-width:700px){.sequence-builder-intro{grid-template-columns:1fr}.sequence-builder-toolbar{align-items:flex-start;gap:10px;flex-direction:column}.timing-step-control{flex-wrap:wrap}}
 </style>
 <style id="coldcloud-auth">
-.auth-screen{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 12% 18%,rgba(37,99,235,.10),transparent 25rem),radial-gradient(circle at 88% 82%,rgba(34,211,238,.08),transparent 27rem),linear-gradient(135deg,#f5f9ff 0%,#fbfdff 48%,#f3f8ff 100%);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif}
-.auth-screen.open{display:flex}.auth-screen:before{content:"";position:absolute;inset:0;opacity:.28;background-image:linear-gradient(rgba(15,23,42,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(15,23,42,.035) 1px,transparent 1px);background-size:54px 54px;pointer-events:none}
-.auth-card{position:relative;width:min(100%,430px);padding:42px 40px 36px;border:1px solid rgba(255,255,255,.9);border-radius:20px;background:rgba(255,255,255,.90);backdrop-filter:blur(24px) saturate(125%);box-shadow:0 38px 90px rgba(15,23,42,.12),0 10px 28px rgba(37,99,235,.055);animation:ccAuthReveal .45s cubic-bezier(.22,1,.36,1)}
-@keyframes ccAuthReveal{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
-.auth-brand{display:flex;align-items:center;gap:10px;margin-bottom:34px}.auth-brand img{width:38px;height:38px;object-fit:contain;border-radius:10px}.auth-brand strong{font-size:18px;font-weight:650;letter-spacing:-.035em}
-.auth-title{font-size:30px;line-height:1.08;font-weight:550;letter-spacing:-.055em;margin-bottom:9px}.auth-sub{font-size:14px;line-height:1.65;color:#707782;margin-bottom:24px}.auth-error{display:none;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:9px 12px;font-size:12px;color:#b91c1c;margin-bottom:14px}.auth-error.open{display:block}
-.auth-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.auth-field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}.auth-field.full{grid-column:1/-1}.auth-field label{font-size:12px;font-weight:600;color:#52525b}.auth-field input{background:#fff;border:1px solid #e2dfd9;border-radius:8px;padding:11px 12px;color:#18181b;font-size:13px;outline:none;width:100%}.auth-field input:focus{border-color:#1d4ed8;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
-.auth-button{width:100%;background:#1d4ed8;color:#fff;font-weight:650;font-size:14px;padding:12px;border-radius:8px;margin-top:4px}.auth-button:disabled{opacity:.55}.auth-alt{text-align:center;margin-top:17px;font-size:13px;color:#52525b}.auth-alt button{color:#1d4ed8;font-weight:650}.auth-google{width:100%;height:44px;border:1px solid #d9d9df;background:#fff;color:#1d1d1f;border-radius:9px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;font-weight:650;transition:.15s}.auth-google:hover{background:#fafafa;border-color:#c8c8cf}.auth-google img{width:18px;height:18px}.auth-divider{display:flex;align-items:center;gap:10px;color:#a1a1aa;font-size:10px;margin:17px 0}.auth-divider:before,.auth-divider:after{content:"";height:1px;background:#e5e2dd;flex:1}.auth-forgot{text-align:right;margin:-4px 0 12px}.auth-forgot button{font-size:11px;color:#1d4ed8;font-weight:600}
-.auth-google-render{width:100%;min-height:44px;display:flex;justify-content:center;align-items:center;overflow:hidden;border-radius:10px}.auth-google-render>div{width:100%!important}.auth-switch{display:none}.auth-switch.open{display:block}
-@media(max-width:520px){.auth-card{padding:34px 22px}.auth-grid{grid-template-columns:1fr}.auth-field.full{grid-column:auto}}
+.auth-screen{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:28px;background:radial-gradient(ellipse at 8% 8%,rgba(29,78,216,.10),transparent 34rem),radial-gradient(ellipse at 92% 90%,rgba(99,102,241,.08),transparent 32rem),#f7f8fc;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif}
+.auth-screen.open{display:flex}.auth-screen:before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(30,41,59,.12) .7px,transparent .7px);background-size:22px 22px;opacity:.18}
+.auth-card{position:relative;width:min(100%,470px);padding:42px 42px 34px;border:1px solid #e8eaf1;border-radius:24px;background:#fff;box-shadow:0 24px 70px rgba(23,37,84,.09);animation:ccAuthReveal .38s ease-out}
+@keyframes ccAuthReveal{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.auth-brand{display:flex;align-items:center;gap:11px;margin-bottom:36px}.auth-brand img{width:36px;height:36px;object-fit:contain;border-radius:10px}.auth-brand strong{font-size:20px;font-weight:700;letter-spacing:-.045em;color:#111827}
+.auth-title{font-size:31px;line-height:1.1;font-weight:680;letter-spacing:-.055em;color:#111827;margin-bottom:9px}.auth-sub{font-size:14px;line-height:1.6;color:#737b8c;margin-bottom:27px}
+.auth-error{display:none;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:10px 12px;font-size:12px;color:#b91c1c;margin-bottom:14px}.auth-error.open{display:block}
+.auth-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.auth-field{display:flex;flex-direction:column;gap:7px;margin-bottom:15px}.auth-field.full{grid-column:1/-1}.auth-field label{font-size:12px;font-weight:650;color:#30394b}.auth-field input{height:48px;background:#fff;border:1px solid #dfe3eb;border-radius:11px;padding:0 14px;color:#111827;font-size:14px;outline:none;width:100%;transition:border-color .15s,box-shadow .15s}.auth-field input::placeholder{color:#a0a7b5}.auth-field input:focus{border-color:#315bdc;box-shadow:0 0 0 3px rgba(49,91,220,.11)}
+.auth-button{width:100%;height:50px;background:#1d4ed8;color:#fff;font-weight:650;font-size:14px;border:0;border-radius:11px;margin-top:7px;box-shadow:0 5px 12px rgba(29,78,216,.16);transition:transform .15s,background .15s}.auth-button:hover{background:#1944c2;transform:translateY(-1px)}.auth-button:disabled{opacity:.55;transform:none}
+.auth-alt{text-align:center;margin-top:22px;font-size:12px;line-height:1.5;color:#8a92a2}.auth-alt button{color:#1d4ed8;font-weight:650}
+.auth-divider{display:flex;align-items:center;gap:12px;color:#a0a7b5;font-size:10px;font-weight:650;letter-spacing:.08em;margin:20px 0}.auth-divider:before,.auth-divider:after{content:"";height:1px;background:#e8ebf1;flex:1}
+.auth-forgot{text-align:right;margin:-3px 0 12px}.auth-forgot button{font-size:12px;color:#315bdc;font-weight:650}
+.auth-google-render{width:100%;min-height:46px;display:flex;justify-content:center;align-items:center;overflow:hidden;border-radius:11px}.auth-google-render>div{width:100%!important}
+.auth-switch{display:none}.auth-switch.open{display:block}
+@media(max-width:520px){.auth-screen{padding:16px}.auth-card{padding:32px 23px 27px;border-radius:20px}.auth-brand{margin-bottom:29px}.auth-title{font-size:28px}.auth-grid{grid-template-columns:1fr}.auth-field.full{grid-column:auto}}
 </style>
 <style id="coldcloud-leads-typography-v2">
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
@@ -552,13 +557,13 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
       <div class="auth-title">Welcome back</div>
       <div class="auth-sub">Sign in to continue to your ColdCloud workspace.</div>
       <div id="auth-login-error" class="auth-error"></div>
-      <div class="auth-google-render" id="auth-google-login" aria-label="Continue with Google"></div>
-      <div class="auth-divider">OR</div>
-      <div class="auth-field"><label for="auth-login-email">Work email</label><input id="auth-login-email" type="email" placeholder="you@company.com" autocomplete="email"></div>
+            <div class="auth-field"><label for="auth-login-email">Work email</label><input id="auth-login-email" type="email" placeholder="you@company.com" autocomplete="email"></div>
       <div class="auth-field"><label for="auth-login-password">Password</label><input id="auth-login-password" type="password" placeholder="Enter your password" autocomplete="current-password"></div>
       <div class="auth-forgot"><button type="button" onclick="ccShowAuth('forgot')">Forgot password?</button></div>
-      <button id="auth-login-btn" class="auth-button" type="button" onclick="ccLogin()">Sign in →</button>
-      <div class="auth-alt">Don't have an account? <button type="button" onclick="ccShowAuth('signup')">Create one free</button></div>
+      <button id="auth-login-btn" class="auth-button" type="button" onclick="ccLogin()">Sign in</button>
+      <div class="auth-divider">OR</div>
+      <div class="auth-google-render" id="auth-google-login" aria-label="Continue with Google"></div>
+      <div class="auth-alt">Access is provided by your ColdCloud administrator.</div>
     </div>
     <div id="auth-signup-panel" class="auth-switch">
       <div class="auth-title">Create your account</div>
