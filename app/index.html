@@ -634,7 +634,21 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
   </div>
 </aside>
 <main class="main">
-<header class="topbar"><div class="top-title" id="top-title">Dashboard</div><div class="top-right"><span class="running"><span class="dot"></span>Running</span><span class="workspace-name">ColdCloud Workspace</span><button class="profile-chip" aria-label="Workspace profile"><img src="./assets/coldcloud-logo.png" alt="ColdCloud"></button></div></header>
+<header class="topbar cc-site-topbar">
+  <a class="cc-top-brand" href="https://usecoldcloud.xyz/" aria-label="ColdCloud home">ColdCloud</a>
+  <nav class="cc-top-links" aria-label="Website navigation">
+    <a href="https://usecoldcloud.xyz/#how">How it works</a>
+    <a href="https://usecoldcloud.xyz/#product">Product</a>
+    <a href="https://usecoldcloud.xyz/#solutions">Solutions</a>
+    <a href="https://usecoldcloud.xyz/#about">About</a>
+  </nav>
+  <div class="top-right cc-top-actions">
+    <span class="running"><span class="dot"></span>Running</span>
+    <span class="workspace-name">ColdCloud Workspace</span>
+    <a class="cc-talk-link" href="https://usecoldcloud.xyz/contact">Talk to us</a>
+    <button class="profile-chip" aria-label="Workspace profile"><img src="./assets/coldcloud-logo.png" alt="ColdCloud"></button>
+  </div>
+</header>
 <div class="content">
 
 <section id="business-info" class="view">
@@ -3226,4 +3240,17 @@ h1{font-family:Manrope,"DM Sans",sans-serif!important;font-size:30px!important;l
  .dashboard-hero{padding:24px!important;min-height:0!important}
  .dashboard-hero h1{font-size:32px!important}
 }
+</style>
+
+<style id="coldcloud-top-navigation">
+.cc-site-topbar{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:24px!important;height:72px!important;padding:0 38px!important;background:rgba(255,255,255,.96)!important;border-bottom:1px solid #e9e5ef!important;border-radius:0!important;margin:0!important;box-shadow:none!important}
+.cc-top-brand{flex:none!important;color:#17141f!important;text-decoration:none!important;font-family:Manrope,"DM Sans",sans-serif!important;font-size:21px!important;font-weight:800!important;letter-spacing:-.05em!important}
+.cc-top-links{display:flex!important;align-items:center!important;justify-content:center!important;gap:clamp(16px,2.6vw,34px)!important;margin:0 auto!important}
+.cc-top-links a{color:#625d70!important;text-decoration:none!important;font-size:13px!important;font-weight:550!important;white-space:nowrap!important;transition:color .18s ease!important}
+.cc-top-links a:hover{color:#6d3df5!important}
+.cc-top-actions{display:flex!important;align-items:center!important;gap:12px!important;flex:none!important}
+.cc-talk-link{display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:9px 15px!important;border-radius:10px!important;background:#6d3df5!important;color:#fff!important;text-decoration:none!important;font-size:12px!important;font-weight:650!important;white-space:nowrap!important}
+.cc-talk-link:hover{background:#5b2fe0!important}
+@media(max-width:1050px){.cc-site-topbar{padding:0 22px!important;gap:16px!important}.cc-top-links{gap:15px!important}.cc-top-links a{font-size:12px!important}.cc-top-actions{gap:8px!important}.cc-top-actions .workspace-name{display:none!important}}
+@media(max-width:760px){.cc-site-topbar{height:auto!important;min-height:62px!important;flex-wrap:wrap!important;padding:12px 16px!important;gap:10px!important}.cc-top-brand{font-size:19px!important}.cc-top-links{order:3;width:100%!important;justify-content:flex-start!important;overflow-x:auto!important;padding:3px 0 2px!important;gap:22px!important}.cc-top-actions{margin-left:auto!important}.cc-top-actions .running,.cc-talk-link{display:none!important}}
 </style>
