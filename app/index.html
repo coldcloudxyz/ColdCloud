@@ -1035,6 +1035,37 @@ a:hover{color:var(--cc-brand)!important}
  #business-info .quick-setup-section .quick-checks{grid-template-columns:1fr!important}
 }
 </style>
+
+<style id="knowledge-soft-surface">
+/* Softer knowledge onboarding: airy surfaces, rounded corners and quiet separation. */
+#business-info.view{background:#faf9fc!important}
+#business-info .business-onboarding-head{border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:8px 4px 18px!important}
+#business-info .brain-shell{padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+#business-info .brain-heading{padding:0 4px 4px!important}
+#business-info .knowledge-workspace{border:0!important;border-radius:0!important;background:transparent!important;overflow:visible!important;gap:18px!important}
+#business-info .knowledge-input-stage{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important}
+#business-info .knowledge-input-card{min-height:300px!important;padding:23px!important;border:0!important;border-radius:22px!important;background:#fff!important;box-shadow:0 8px 30px rgba(42,28,63,.055)!important;transition:transform .18s ease,box-shadow .18s ease}
+#business-info .knowledge-input-card:hover{transform:translateY(-2px);box-shadow:0 13px 34px rgba(42,28,63,.085)!important}
+#business-info .knowledge-input-card .knowledge-pane-intro{margin-bottom:19px!important}
+#business-info .knowledge-pane-symbol{width:42px!important;height:42px!important;border-radius:15px!important;background:#f3edfb!important;color:#7927c8!important}
+#business-info .knowledge-drop-panel{border:1.5px dashed #d9cce8!important;border-radius:19px!important;background:#fbf9fe!important;min-height:170px!important}
+#business-info .knowledge-drop-panel:hover{border-color:#a985d0!important;background:#f8f3fc!important}
+#business-info .knowledge-drop-icon{width:46px!important;height:46px!important;border-radius:16px!important;background:#f0e8f8!important}
+#business-info .knowledge-input-card .knowledge-link-row input,
+#business-info .knowledge-input-card .knowledge-paste{border:1px solid #e9e4ef!important;border-radius:14px!important;background:#fcfbfd!important;box-shadow:none!important;outline:none}
+#business-info .knowledge-input-card .knowledge-link-row input:focus,
+#business-info .knowledge-input-card .knowledge-paste:focus{border-color:#b99ad8!important;box-shadow:0 0 0 4px rgba(121,39,200,.07)!important}
+#business-info .knowledge-input-card .knowledge-paste{min-height:170px!important;padding:14px!important}
+#business-info .knowledge-input-card .knowledge-pane-actions{padding-top:15px!important}
+#business-info .knowledge-input-card .brain-button-dark{min-height:43px;border-radius:13px!important;box-shadow:0 5px 13px rgba(121,39,200,.12)}
+#business-info .knowledge-input-heading{padding:0 4px!important;margin-bottom:0!important}
+#business-info .knowledge-input-heading h3{font-size:20px!important;letter-spacing:-.035em}
+#business-info .knowledge-library{border:0!important;border-radius:20px!important;background:#fff!important;box-shadow:0 7px 26px rgba(42,28,63,.045)!important;padding:20px 22px!important;margin:2px 0 0!important}
+#business-info .brain-empty-sources{padding:17px 0!important}
+@media(max-width:950px){#business-info .knowledge-input-stage{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:650px){#business-info .knowledge-input-stage{grid-template-columns:1fr!important;gap:13px!important}#business-info .knowledge-input-card{min-height:0!important;padding:20px!important}#business-info .knowledge-input-heading{align-items:flex-start!important}#business-info .knowledge-library{padding:17px!important}}
+</style>
+
 </head>
 <body>
 
