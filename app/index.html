@@ -2504,6 +2504,7 @@ document.getElementById("business-info-form").onsubmit=async e=>{
  data.tone=document.getElementById("bi-tone").value||"Friendly";
  data.rules=document.getElementById("bi-rules").value.trim();
  data.quickSetup=readQuickSetup();
+ data.handoverContact=data.quickSetup.handoverContact;
  const sources=document.querySelectorAll("#bi-knowledge-sources .brain-source-item").length;
  const missing=[];
  if(!data.name)missing.push("business name");
