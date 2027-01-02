@@ -1817,7 +1817,8 @@ export default {
         const messages=raw.map(m=>({role:m?.role==="assistant"?"assistant":"user",text:String(m?.text||"").trim().slice(0,1600)})).filter(m=>m.text);
         if(!messages.length||messages[messages.length-1].role!=="user")return json({ok:false,error:"Send a message to continue."},400);
         if(!isColdCloudAIConfigured(env))return json({ok:false,error:"Chat is temporarily unavailable."},503);
-        const business=await getBusinessInfoForWorkspace(env,widget.workspace_id,"");
+        const owner=await env.DB.prepare("SELECT owner_user_id FROM workspaces WHERE id=? LIMIT 1").bind(widget.workspace_id).first();
+        const business=await getBusinessInfoForWorkspace(env,widget.workspace_id,owner?.owner_user_id||"");
         const knowledge=await getBusinessKnowledge(env,widget.workspace_id,messages.map(m=>m.text).join(" "));
         const context={business:{name:business.name||"",type:business.type||"",description:business.description||"",offer:business.offer||"",target:business.target||"",market:business.market||"",problem:business.problem||"",difference:business.difference||"",goal:business.goal||"",tone:business.tone||"",rules:business.rules||"",extra:business.extra||""},conversation:messages,businessKnowledge:knowledge.map(x=>({title:x.title,sourceType:x.source_type,content:x.content_text}))};
         try{
