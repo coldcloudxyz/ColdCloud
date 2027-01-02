@@ -1322,7 +1322,7 @@ a:hover{color:var(--cc-brand)!important}
       <div class="business-title-block">
         <div class="eyebrow">WORKSPACE</div>
         <h1>Business info</h1>
-        <p class="sub">Everything ColdCloud needs to understand your business and speak to your customers.</p>
+        <p class="sub">Add the information your assistant needs to help customers.</p>
       </div>
       <div class="setup-progress-card">
         <div class="setup-progress-top"><span>Setup progress</span><strong id="business-progress-text">0%</strong></div>
@@ -1333,36 +1333,36 @@ a:hover{color:var(--cc-brand)!important}
 
     <div class="brain-shell">
       <div class="brain-heading">
-        <div><span class="brain-kicker">KNOWLEDGE SOURCES</span><h2>Teach ColdCloud about your business</h2><p>Import a website, upload files or images, or paste information.</p></div>
+        <div><span class="brain-kicker">BUSINESS DETAILS</span><h2>Add your business information</h2><p>Upload files, add a website, or enter details.</p></div>
       </div>
       <div class="knowledge-workspace">
-        <div class="knowledge-input-heading"><div><h3>Tell ColdCloud about your business</h3><p>Start with whatever information you already have. We’ll organize it and ask only for essential details that are missing.</p></div><button type="button" class="brain-button brain-button-dark" id="bi-build-brain">Organize business information ↗</button></div>
+        <div class="knowledge-input-heading"><div><h3>Choose a source</h3><p>Add information using any of the options below.</p></div><button type="button" class="brain-button brain-button-dark" id="bi-build-brain">Organize info ↗</button></div>
         
         <div class="bi3">
-          <article><span class="n">1</span><h3>Upload files</h3><p>Price list, menu, brochure or policies.</p>
+          <article><span class="n">1</span><h3>Upload files</h3><p>Price lists, menus, brochures.</p>
             <label class="drop" for="bi-documents"><strong>Choose files</strong><small>PDF, DOCX, TXT, CSV · up to 5 MB</small></label>
             <input id="bi-documents" class="brain-file-input" type="file" accept=".pdf,.docx,.txt,.md,.csv,image/png,image/jpeg,image/webp" multiple>
             <div id="bi-selected-files" class="brain-selected-files">No files selected</div>
             <button type="button" class="go" id="bi-upload-documents">Upload</button>
             <div id="bi-document-status" class="brain-import-feedback" role="status" aria-live="polite"></div>
           </article>
-          <article><span class="n">2</span><h3>Paste website link</h3><p>We'll read what's on your site.</p>
+          <article><span class="n">2</span><h3>Paste website link</h3><p>Import your website content.</p>
             <input id="bi-website-url" type="url" placeholder="https://yourbusiness.com" aria-label="Website link">
             <button type="button" class="go" id="bi-import-website">Import site ↗</button>
             <div id="bi-website-status" class="brain-import-feedback" role="status" aria-live="polite"></div>
           </article>
-          <article><span class="n">3</span><h3>Type anything else</h3><p>Offers, timings, common questions.</p>
+          <article><span class="n">3</span><h3>Type anything else</h3><p>Hours, offers, FAQs.</p>
             <textarea id="bi-knowledge-text" rows="5" aria-label="Anything else" placeholder="e.g. Open 10 am to 8 pm. Free delivery above ₹500."></textarea>
             <button type="button" class="go" id="bi-save-knowledge">Save</button>
             <div id="bi-text-status" class="brain-import-feedback" role="status" aria-live="polite"></div>
           </article>
         </div>
-        <div class="must got"><h3>What we received</h3><p class="hint">Open any item to read exactly what was picked up. If something is missing, add it in box 3.</p><div id="got-list"></div></div>
-        <div class="must"><h3>What's included</h3><p class="hint">A quick automatic check. Please read and confirm.</p><ul id="got-check"></ul></div>
-        <div id="bi-must" class="must"><h3>We still need these</h3>
+        <div class="must got"><h3>Imported information</h3><p class="hint">Review imported content or add missing details above.</p><div id="got-list"></div></div>
+        <div class="must"><h3>Information check</h3><p class="hint">Review these details before testing.</p><ul id="got-check"></ul></div>
+        <div id="bi-must" class="must"><h3>Missing details</h3>
           <div data-must="Business name and type"><label for="m1">Business name and type</label><input id="m1" placeholder="e.g. Sharma Sweets, sweet shop"><button type="button" data-save-must="Business name and type">Save</button></div>
-          <div data-must="Products and prices"><label for="m2">Products or services with prices</label><input id="m2" placeholder="Type them, or upload a price list in box 1"><button type="button" data-save-must="Products and prices">Save</button></div>
-          <div data-must="Address, timings and contact"><label for="m3">Address, timings and contact number</label><input id="m3" placeholder="e.g. MG Road, Pune · 10–8 · phone"><button type="button" data-save-must="Address, timings and contact">Save</button></div>
+          <div data-must="Products and prices"><label for="m2">Products, services and prices</label><input id="m2" placeholder="Enter details or upload a price list"><button type="button" data-save-must="Products and prices">Save</button></div>
+          <div data-must="Address, timings and contact"><label for="m3">Address, hours and contact</label><input id="m3" placeholder="e.g. MG Road, Pune · 10–8 · phone"><button type="button" data-save-must="Address, timings and contact">Save</button></div>
           <p id="bi-must-status" class="brain-import-feedback" role="status" aria-live="polite"></p>
         </div>
         <div class="knowledge-library">
