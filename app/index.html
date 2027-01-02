@@ -2127,13 +2127,13 @@ button.ghost:hover,.ghost:hover,.secondary:hover{background:#f8f4fb!important;bo
       <div class="website-integration-list">
        <div class="website-integration-row">
         <div><strong>Google Calendar</strong><p>Check availability and manage appointments.</p></div>
-        <span class="channel-status planned">Not connected</span>
-        <button class="channel-action secondary" type="button" disabled title="Google Calendar integration is not available yet">Coming soon</button>
+        <span class="channel-status planned" id="google-calendar-status">Not connected</span>
+        <button class="channel-action secondary" type="button" data-action="google-connect" data-integration="calendar">Connect</button>
        </div>
        <div class="website-integration-row">
         <div><strong>Google Sheets</strong><p>Save enquiries, customer details and booking records.</p></div>
-        <span class="channel-status planned">Not connected</span>
-        <button class="channel-action secondary" type="button" disabled title="Google Sheets integration is not available yet">Coming soon</button>
+        <span class="channel-status planned" id="google-sheets-status">Not connected</span>
+        <button class="channel-action secondary" type="button" data-action="google-connect" data-integration="sheets">Connect</button>
        </div>
       </div>
       <div class="website-booking-capability">
@@ -2621,6 +2621,18 @@ async function apiRequest(path,options={}){
   console.warn("ColdCloud API unavailable:",apiLastError);
   return null;
  } 
+}
+
+async function loadGoogleConnections(){
+ const result=await apiRequest("/api/integrations/google/status");
+ if(!result?.ok)return;
+ for(const integration of ["calendar","sheets"]){
+  const row=(result.connections||[]).find(x=>x.integration===integration&&x.status==="connected");
+  const status=document.getElementById("google-"+integration+"-status");
+  const button=document.querySelector('[data-integration="'+integration+'"][data-action^="google-"]');
+  if(status){status.textContent=row?"Connected · "+row.email:"Not connected";status.classList.toggle("planned",!row);}
+  if(button){button.dataset.action=row?"google-disconnect":"google-connect";button.textContent=row?"Disconnect":"Connect";button.disabled=false;}
+ }
 }
 function refreshUI(){
  if(uiSyncing)return;
@@ -3908,7 +3920,7 @@ document.addEventListener("click",async e=>{
  document.getElementById("channel-detail-website").hidden=channel!=="website";document.getElementById("channel-detail-whatsapp").hidden=channel!=="whatsapp";document.getElementById("channel-detail-telegram").hidden=channel!=="telegram";
  const status=document.getElementById("channel-detail-status");status.textContent=channel==="telegram"?"Coming soon":"Not connected";status.classList.toggle("planned",channel!=="whatsapp");
  showView("channel-detail");
- if(channel==="website"){const result=await apiRequest("/api/website-widget");const domain=document.getElementById("website-widget-domain"),wrap=document.getElementById("website-widget-code-wrap"),code=document.getElementById("website-widget-code"),msg=document.getElementById("website-widget-status");if(result?.widget){if(domain)domain.value="https://"+result.widget.domain;if(wrap)wrap.hidden=!result.snippet;if(code&&result.snippet)code.value=result.snippet;if(msg)msg.textContent="Install code ready · "+result.widget.domain;status.textContent=result.widget.status==="active"?"Install pending":"Not connected";}}
+ if(channel==="website"){await loadGoogleConnections();const result=await apiRequest("/api/website-widget");const domain=document.getElementById("website-widget-domain"),wrap=document.getElementById("website-widget-code-wrap"),code=document.getElementById("website-widget-code"),msg=document.getElementById("website-widget-status");if(result?.widget){if(domain)domain.value="https://"+result.widget.domain;if(wrap)wrap.hidden=!result.snippet;if(code&&result.snippet)code.value=result.snippet;if(msg)msg.textContent="Install code ready · "+result.widget.domain;status.textContent=result.widget.status==="active"?"Install pending":"Not connected";}}
  return;
 }
 if(action==="back-channels"){showView("integrations");return;}
@@ -3918,6 +3930,21 @@ if(action==="website-widget-setup"){
  const result=await apiRequest("/api/website-widget");
  if(result?.widget){domain.value="https://"+result.widget.domain;status.textContent=result.widget.status==="active"?"Install code ready · "+result.widget.domain:"Connection paused";if(result.snippet){wrap.hidden=false;code.value=result.snippet;}const badge=panel.closest(".channel-card")?.querySelector(".channel-status");if(badge){badge.textContent=result.widget.status==="active"?"Install pending":"Not connected";badge.classList.add("planned");}}
  panel.scrollIntoView({behavior:"smooth",block:"nearest"});return;
+}
+if(action==="google-connect"){
+ const integration=a.dataset.integration;a.disabled=true;a.textContent="Connecting…";
+ const result=await apiRequest("/api/integrations/google/connect",{method:"POST",body:JSON.stringify({integration})});
+ if(!result?.authorizationUrl){a.disabled=false;a.textContent="Connect";alert(apiLastError||result?.error||"Could not start Google connection.");return;}
+ location.href=result.authorizationUrl;return;
+}
+if(action==="google-disconnect"){
+ const integration=a.dataset.integration;
+ if(!(await ccConfirm("Disconnect Google", "Disconnect this Google "+(integration==="calendar"?"Calendar":"Sheets")+" account from this workspace?","Disconnect")))return;
+ a.disabled=true;a.textContent="Disconnecting…";
+ const result=await apiRequest("/api/integrations/google/disconnect",{method:"POST",body:JSON.stringify({integration})});
+ a.disabled=false;
+ if(!result?.ok){a.textContent="Disconnect";alert(apiLastError||result?.error||"Could not disconnect Google.");return;}
+ await loadGoogleConnections();return;
 }
 if(action==="website-widget-save"){
  const domain=document.getElementById("website-widget-domain"),status=document.getElementById("website-widget-status"),wrap=document.getElementById("website-widget-code-wrap"),code=document.getElementById("website-widget-code");
