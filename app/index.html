@@ -1603,6 +1603,16 @@ button.ghost:hover,.ghost:hover,.secondary:hover{background:#f8f4fb!important;bo
  #dashboard .dashboard-bottom-grid{grid-template-columns:minmax(0,1fr)!important}
 }
 
+
+/* Website Chat install flow */
+.website-widget-setup{margin-top:16px;padding:16px;border:1px solid #e8e2eb;border-radius:14px;background:#faf8fb}
+.website-widget-setup[hidden],#website-widget-code-wrap[hidden]{display:none!important}
+.website-widget-setup label{display:block;margin:0 0 7px;font-size:12px;font-weight:650;color:#302638}
+.website-widget-setup input,.website-widget-setup textarea{width:100%;padding:11px 12px;margin:0 0 10px;border:1px solid #ded5e6;border-radius:9px;background:#fff;color:#19151f;font:12px inherit}
+.website-widget-setup textarea{resize:vertical;min-height:70px;font-family:ui-monospace,monospace;font-size:11px;line-height:1.5}
+.website-widget-setup .channel-action{width:100%;margin:3px 0 8px;background:#7927c8;color:#fff;border:0;border-radius:9px;padding:11px 14px;font-weight:650}
+.website-widget-status{font-size:11px;line-height:1.5;color:#706978;margin:6px 0 12px}
+
 </style>
 
 </head>
@@ -2033,7 +2043,18 @@ button.ghost:hover,.ghost:hover,.secondary:hover{background:#f8f4fb!important;bo
       <article class="channel-card">
         <div class="channel-card-top"><span class="channel-icon channel-website"><img src="https://cdn.simpleicons.org/googlechrome/24202A" alt="Website logo"></span><span class="channel-status planned">Not connected</span></div>
         <h2>Website Chat</h2><p>Add ColdCloud to your website and let your AI agent assist visitors, answer questions and capture leads.</p>
-        <button class="channel-action" type="button" disabled>Website chat · Not connected</button>
+        <button class="channel-action" type="button" data-action="website-widget-setup">Connect website</button>
+        <div id="website-widget-setup" class="website-widget-setup" hidden>
+          <label for="website-widget-domain">Your website domain</label>
+          <input id="website-widget-domain" type="url" placeholder="https://yourbusiness.com" autocomplete="url">
+          <button class="channel-action" type="button" data-action="website-widget-save">Generate install code</button>
+          <p id="website-widget-status" class="website-widget-status">Add your domain to create a secure website chat connection.</p>
+          <div id="website-widget-code-wrap" hidden>
+            <label for="website-widget-code">Add this code before the closing &lt;/body&gt; tag</label>
+            <textarea id="website-widget-code" readonly rows="3"></textarea>
+            <button class="channel-action" type="button" data-action="website-widget-copy">Copy install code</button>
+          </div>
+        </div>
         <div class="channel-trust"><div class="channel-trust-head"><span class="trust-shield">♢</span>Built for your business</div><p>Give visitors a consistent experience with answers grounded in your business knowledge.</p><div class="channel-trust-divider"></div><div class="channel-trust-points"><span><i>✓</i> Customizable chat</span><span><i>✓</i> Lead capture</span></div></div>
         <details class="channel-troubleshoot"><summary>Need help? <strong>Learn about setup</strong></summary><div class="channel-troubleshoot-body">Website Chat is not available yet. It will be enabled when the website widget is ready to install.</div></details>
       </article>
@@ -3821,7 +3842,30 @@ document.addEventListener("click",async e=>{
  const waClose=e.target.closest("[data-action=\"close-wa-meta\"]");
  if(waClose){closeWhatsAppConnect();return}
  const a=e.target.closest("[data-action]");if(!a)return;const action=a.dataset.action;
- if(action==="show-capture-sources"){document.getElementById("capture-sources-panel").hidden=false;document.getElementById("lead-list-content").hidden=true;return}if(action==="hide-capture-sources"){document.getElementById("capture-sources-panel").hidden=true;document.getElementById("lead-list-content").hidden=false;return}if(action==="website-capture-info"){
+ if(action==="show-capture-sources"){document.getElementById("capture-sources-panel").hidden=false;document.getElementById("lead-list-content").hidden=true;return}if(action==="hide-capture-sources"){document.getElementById("capture-sources-panel").hidden=true;document.getElementById("lead-list-content").hidden=false;return}if(action==="website-widget-setup"){
+ const panel=document.getElementById("website-widget-setup"),status=document.getElementById("website-widget-status"),domain=document.getElementById("website-widget-domain"),wrap=document.getElementById("website-widget-code-wrap"),code=document.getElementById("website-widget-code");
+ if(!panel)return;panel.hidden=!panel.hidden;if(panel.hidden)return;
+ const result=await apiRequest("/api/website-widget");
+ if(result?.widget){domain.value="https://"+result.widget.domain;status.textContent=result.widget.status==="active"?"Website registered · "+result.widget.domain:"Connection paused";if(result.snippet){wrap.hidden=false;code.value=result.snippet;}}
+ panel.scrollIntoView({behavior:"smooth",block:"nearest"});return;
+}
+if(action==="website-widget-save"){
+ const domain=document.getElementById("website-widget-domain"),status=document.getElementById("website-widget-status"),wrap=document.getElementById("website-widget-code-wrap"),code=document.getElementById("website-widget-code");
+ const value=String(domain?.value||"").trim();if(!value){status.textContent="Enter your website domain first.";domain?.focus();return}
+ a.disabled=true;a.textContent="Generating…";
+ const result=await apiRequest("/api/website-widget",{method:"POST",body:JSON.stringify({domain:value})});
+ a.disabled=false;a.textContent="Generate install code";
+ if(!result?.ok||!result.snippet){status.textContent=apiLastError||result?.error||"Could not connect this website.";return}
+ status.textContent="Website registered · "+result.widget.domain+" · Add the code below to your site.";
+ wrap.hidden=false;code.value=result.snippet;
+ const card=a.closest(".channel-card");const badge=card?.querySelector(".channel-status");if(badge){badge.textContent="Connected";badge.classList.remove("planned");}
+ return;
+}
+if(action==="website-widget-copy"){
+ const code=document.getElementById("website-widget-code"),status=document.getElementById("website-widget-status");
+ if(code){code.select();try{await navigator.clipboard.writeText(code.value)}catch{document.execCommand("copy")}status.textContent="Install code copied. Paste it before </body> on your website.";}return;
+}
+if(action==="website-capture-info"){
   const btn=a;btn.disabled=true;btn.textContent="Generating form…";
   const result=await apiRequest("/api/capture/config");
   btn.disabled=false;btn.innerHTML='Configure website capture <span>→</span>';
