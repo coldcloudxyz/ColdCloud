@@ -2074,7 +2074,7 @@ button.ghost:hover,.ghost:hover,.secondary:hover{background:#f8f4fb!important;bo
         <h2>Website Chat</h2><p>Add ColdCloud to your website and let your AI agent assist visitors, answer questions and capture leads.</p>
         <button class="channel-action" type="button" data-action="open-channel" data-channel="website">Open Website Chat setup <span>→</span></button>
                 <div class="channel-trust"><div class="channel-trust-head"><span class="trust-shield">♢</span>Built for your business</div><p>Give visitors a consistent experience with answers grounded in your business knowledge.</p><div class="channel-trust-divider"></div><div class="channel-trust-points"><span><i>✓</i> Customizable chat</span><span><i>✓</i> Lead capture</span></div></div>
-        <details class="channel-troubleshoot"><summary>Need help? <strong>Learn about setup</strong></summary><div class="channel-troubleshoot-body">Website Chat is not available yet. It will be enabled when the website widget is ready to install.</div></details>
+        <details class="channel-troubleshoot"><summary>Need help? <strong>Learn about setup</strong></summary><div class="channel-troubleshoot-body">Add your website domain to generate the ColdCloud installation snippet.</div></details>
       </article>
       <article class="channel-card">
         <div class="channel-card-top"><span class="channel-icon channel-whatsapp"><img src="https://cdn.simpleicons.org/whatsapp/20A66A" alt="WhatsApp logo"></span><span class="channel-status" id="wa-channel-status">Not connected</span></div>
@@ -3885,10 +3885,9 @@ document.addEventListener("click",async e=>{
  const meta=labels[channel]||labels.website;
  document.getElementById("channel-detail-title").textContent=meta[0];document.getElementById("channel-detail-subtitle").textContent=meta[1];
  document.getElementById("channel-detail-website").hidden=channel!=="website";document.getElementById("channel-detail-whatsapp").hidden=channel!=="whatsapp";document.getElementById("channel-detail-telegram").hidden=channel!=="telegram";
- document.getElementById("channel-connection-title").textContent=channel==="website"?"Connect your website":channel==="whatsapp"?"Connect WhatsApp Business":"Connect Telegram";
  const status=document.getElementById("channel-detail-status");status.textContent=channel==="telegram"?"Coming soon":"Not connected";status.classList.toggle("planned",channel!=="whatsapp");
  showView("channel-detail");
- if(channel==="website"){const result=await apiRequest("/api/website-widget");const domain=document.getElementById("website-widget-domain"),wrap=document.getElementById("website-widget-code-wrap"),code=document.getElementById("website-widget-code"),msg=document.getElementById("website-widget-status");if(result?.widget){domain.value="https://"+result.widget.domain;document.getElementById("website-widget-mode").value=result.widget.mode||"floating";document.getElementById("website-widget-color").value=result.widget.accent_color||"#7927c8";document.getElementById("website-widget-welcome").value=result.widget.welcome_message||"Hi! How can we help you today?";document.getElementById("website-widget-position").value=result.widget.position||"right";wrap.hidden=!result.snippet;if(result.snippet)code.value=result.snippet;if(msg)msg.textContent="Install code ready · "+result.widget.domain;status.textContent=result.widget.status==="active"?"Install pending":"Not connected";}}
+ if(channel==="website"){const result=await apiRequest("/api/website-widget");const domain=document.getElementById("website-widget-domain"),wrap=document.getElementById("website-widget-code-wrap"),code=document.getElementById("website-widget-code"),msg=document.getElementById("website-widget-status");if(result?.widget){if(domain)domain.value="https://"+result.widget.domain;if(wrap)wrap.hidden=!result.snippet;if(code&&result.snippet)code.value=result.snippet;if(msg)msg.textContent="Install code ready · "+result.widget.domain;status.textContent=result.widget.status==="active"?"Install pending":"Not connected";}}
  return;
 }
 if(action==="back-channels"){showView("integrations");return;}
