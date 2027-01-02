@@ -1358,6 +1358,54 @@ input:focus,select:focus,textarea:focus,.search:focus{
  .view>.hero{gap:12px!important}
 }
 
+
+/* Updated ColdCloud palette — sampled from the Channels reference */
+:root{
+ --cc-brand:#7927c8;
+ --cc-brand-dark:#6420a8;
+ --cc-brand-soft:#f2eafa;
+ --cc-canvas:#faf8fb;
+ --cc-surface:#ffffff;
+ --cc-border:#e8e2eb;
+ --cc-ink:#19151f;
+ --cc-muted:#706978;
+ --cc-gradient:linear-gradient(105deg,#7927c8 0%,#8b27c4 100%);
+}
+html,body,.app,.main,.content,.view{background:var(--cc-canvas)!important;color:var(--cc-ink)!important}
+.sidebar,.topbar,.panel,.dashboard-panel,.card,.metric,.dash-metric,.template-metric,
+.sequence-card,.channel-card,.setting-card,.inbox-layout,.inbox-list,.inbox-thread,.inbox-contact{
+ background:var(--cc-surface)!important;border-color:var(--cc-border)!important;
+}
+.nav button.active,.nav button.active:hover{background:#f0e9fa!important;color:#7432bf!important}
+.nav button:hover:not(.active){background:#f8f4fb!important;color:var(--cc-ink)!important}
+.eyebrow,.panel-kicker,.brain-kicker,.cc-test-kicker{color:#7432bf!important}
+button.primary,.primary,#agent-builder .ag #agent-save,
+#business-info .bi3 .go,#business-info .must button,
+#business-info #bi-build-brain,.cc-test-composer button,
+#leads .inbox-empty-list .primary{
+ background:#7927c8!important;border:0!important;color:#fff!important;
+ box-shadow:0 5px 12px rgba(121,39,200,.14)!important;
+}
+button.primary:hover,.primary:hover,#agent-builder .ag #agent-save:hover,
+#business-info .bi3 .go:hover,#business-info .must button:hover,
+#business-info #bi-build-brain:hover,.cc-test-composer button:hover{
+ background:#6820ad!important;filter:none!important;
+}
+button.ghost,.ghost,.secondary{
+ background:#fff!important;border:1px solid #e8e2eb!important;color:#514a59!important;
+}
+button.ghost:hover,.ghost:hover,.secondary:hover{background:#f8f4fb!important;border-color:#d9c8e8!important}
+#business-info .bi3 .n{background:#f2eafa!important;color:#7927c8!important}
+#business-info .bi3 .drop{background:#fdfbff!important;border-color:#d9c8e8!important}
+#business-info .must{border-color:#e8e2eb!important}
+#dashboard .primary-metric{background:#f2eafa!important;border-color:#e4d7f1!important}
+#dashboard .live-badge{background:#f2eafa!important;color:#6420a8!important}
+#leads .lead-filter.active{background:#f2eafa!important;border-color:#dfd0ed!important;color:#6420a8!important}
+#test-ai .cc-test-message.user p{background:#7927c8!important;color:#fff!important}
+#test-ai .cc-test-avatar,#test-ai .cc-test-message-avatar{background:#7927c8!important}
+#integrations .channel-card{border-radius:18px!important}
+#integrations .channel-card .channel-icon{background:#f2eafa!important}
+
 </style>
 
 </head>
