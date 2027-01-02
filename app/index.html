@@ -1266,11 +1266,11 @@ a:hover{color:var(--cc-brand)!important}
   <div class="label">WORKSPACE</div>
   <div class="nav">
     <button class="active" data-view="dashboard"> <span>Overview</span></button>
-    <button data-view="business-info"><span>Knowledge Base</span></button>
+    <button data-view="business-info"><span>Business info</span></button>
     <button data-view="agent-builder"><span>AI Agent</span></button>
-    <button data-view="integrations"><span>Channels & Integrations</span></button>
-    <button data-view="test-ai"><span>AI Testing Lab</span></button>
-    <button data-view="leads"><span>Conversations / Inbox</span></button>
+    <button data-view="integrations"><span>Channels</span></button>
+    <button data-view="test-ai"><span>Test AI</span></button>
+    <button data-view="leads"><span>Inbox</span></button>
   </div>
   <div class="label">ACCOUNT</div>
   <div class="nav">
@@ -1338,7 +1338,7 @@ a:hover{color:var(--cc-brand)!important}
             <div class="knowledge-pane-intro"><span class="knowledge-pane-symbol">≡</span><div><strong>Type anything else</strong><small>Add business details, FAQs, policies, current offers or instructions in your own words.</small></div></div>
             <textarea id="bi-knowledge-text" class="knowledge-paste" rows="5" placeholder="Business name and type, address, timings, contact number, services and prices, delivery or refund policies, FAQs, current offers… Anything you want ColdCloud to know."></textarea>
             <div class="knowledge-pane-actions"><span>Text is saved as a knowledge source.</span><button type="button" class="brain-button brain-button-dark" id="bi-save-knowledge">Save text</button></div>
-            <div id="bi-document-status" class="brain-import-feedback" role="status" aria-live="polite"></div>
+            <div id="bi-text-status" class="brain-import-feedback" role="status" aria-live="polite"></div>
           </div>
         </div>
         <div class="knowledge-review-grid">
@@ -1576,7 +1576,7 @@ a:hover{color:var(--cc-brand)!important}
 
 <section id="leads" class="view">
   <div id="lead-list-view">
-    <div class="hero"><div><h1>Conversations</h1><p class="sub">Manage customer enquiries, follow-ups and conversation history in one workspace.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" data-action="show-capture-sources">Capture Sources</button><button class="primary" data-action="add-lead">+ Add Lead</button></div></div>
+    <div class="hero"><div><h1>Inbox</h1><p class="sub">Manage customer enquiries, follow-ups and conversation history in one workspace.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" data-action="show-capture-sources">Capture Sources</button><button class="primary" data-action="add-lead">+ Add Lead</button></div></div>
     <div id="capture-sources-panel" class="capture-panel" hidden>
       <div class="capture-heading"><div><span class="panel-kicker">AUTOMATIC LEAD CAPTURE</span><h2>Bring every enquiry into ColdCloud.</h2><p class="sub">Connect your lead sources. Captured leads will appear in this workspace.</p></div><button class="ghost" data-action="hide-capture-sources">Back to leads</button></div>
       <div class="capture-source-grid">
@@ -2969,21 +2969,18 @@ document.getElementById("bi-upload-documents")?.addEventListener("click",async()
 
 const BUSINESS_PROFILE_FIELDS=["name","handoverContact"];
 function updateBusinessProgress(){
- const b=document.getElementById("bi-name")?.value.trim()||"";
- const h=document.getElementById("bi-handover-contact")?.value.trim()||"";
- const sourceCount=document.querySelectorAll("#bi-knowledge-sources .brain-source-item").length;
- const checks=[!!b,sourceCount>0,!!h],filled=checks.filter(Boolean).length,total=3,percent=Math.round(filled/total*100),complete=filled===total;
+ const checks=window.ccKnowledgeChecks||{};
+ const nameType=!!(document.getElementById("bi-name")?.value.trim()&&document.getElementById("bi-type")?.value)||!!checks.nameType;
+ const prices=!!checks.prices;
+ const contact=!!(checks.phone&&checks.timings&&checks.address);
+ const values=[nameType,prices,contact],filled=values.filter(Boolean).length,percent=Math.round(filled/3*100),complete=filled===3;
  const bar=document.getElementById("business-progress-bar");
  if(bar){bar.style.width=percent+"%";bar.setAttribute("role","progressbar");bar.setAttribute("aria-valuemin","0");bar.setAttribute("aria-valuemax","100");bar.setAttribute("aria-valuenow",String(percent));}
  const pct=document.getElementById("business-progress-text");if(pct)pct.textContent=percent+"%";
  const note=document.getElementById("business-progress-note");
- if(note)note.textContent=complete?"You're ready to test your AI.":filled+" of 3 essentials complete · "+(3-filled)+" remaining";
- const nav=document.querySelector(".business-nav"),navStatus=document.getElementById("business-nav-status");
- if(nav)nav.classList.toggle("complete",complete);
- if(navStatus)navStatus.textContent=complete?"Ready":percent+"%";
- const status=document.getElementById("business-info-status");
- if(status&&!complete)status.textContent=filled+" of 3 essentials complete";
- return {filled,total,percent,complete};
+ if(note)note.textContent=complete?"Your business essentials are ready.":filled+" of 3 essentials complete · "+(3-filled)+" remaining";
+ const status=document.getElementById("business-info-status");if(status&&!complete)status.textContent=filled+" of 3 essentials complete";
+ return {filled,total:3,percent,complete};
 }
 function readQuickSetup(){
  const selected=name=>Array.from(document.querySelectorAll('input[name="'+name+'"]:checked')).map(x=>x.value);
@@ -3826,12 +3823,13 @@ knowledgeDrop?.addEventListener("drop",e=>{e.preventDefault();knowledgeDrop.clas
   const found=checks.map(x=>x[1].test(all));
   check.innerHTML="";
   checks.forEach((item,i)=>{const li=document.createElement("li"),label=document.createElement("span"),value=document.createElement("b");label.textContent=item[0];value.textContent=found[i]?"✓ Found":failed?"Not checked":"Not found";if(found[i])li.className="ok";li.append(label,value);check.append(li)});
-  known={prices:found[0],phone:found[1],timings:found[2],address:found[3],policies:found[4],offers:found[5]};
   const profileName=$("bi-name")?.value.trim(),profileType=$("bi-type")?.value;
-  setMissing("Business name and type",!!(profileName&&profileType)||/business name and type|business name:|business type:/i.test(all));
+  const nameType=!!(profileName&&profileType)||/business name and type|business name:|business type:/i.test(all);
+  known={nameType,prices:found[0],phone:found[1],timings:found[2],address:found[3],policies:found[4],offers:found[5]};
+  setMissing("Business name and type",nameType);
   setMissing("Products and prices",found[0]);
   setMissing("Address, timings and contact",found[1]&&found[2]&&found[3]);
-  window.ccKnowledgeChecks=known;
+  window.ccKnowledgeChecks=known;if(typeof updateBusinessProgress==="function")updateBusinessProgress();
  }
  function setMissing(key,has){const row=document.querySelector('#bi-must [data-must="'+key+'"]');if(row)row.hidden=!!has;const card=$("bi-must");if(card){const left=card.querySelectorAll("[data-must]:not([hidden])").length;card.hidden=left===0;}}
  async function saveMissing(key,id){
