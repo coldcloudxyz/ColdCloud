@@ -1628,7 +1628,7 @@ button.ghost:hover,.ghost:hover,.secondary:hover{background:#f8f4fb!important;bo
 .channel-detail-card [hidden]{display:none!important}
 .channel-detail-card-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .channel-detail-options{display:flex;flex-wrap:wrap;gap:8px}.channel-detail-options span{background:#f6f1fa;border-radius:9px;padding:9px 12px;font-size:12px;color:#5b426d}
-.channel-detail-card ol{padding-left:20px}
+.website-integration-list{display:grid;gap:10px;margin-top:16px}.website-integration-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:14px;border:1px solid #eee8f2;border-radius:12px}.website-integration-row strong,.website-booking-capability strong{display:block;font-size:13px;color:#302638}.website-integration-row p,.website-booking-capability p{margin:4px 0 0;font-size:12px;line-height:1.5;color:#817987}.website-integration-row .channel-action{width:auto;margin:0;padding:9px 13px}.website-integration-row .channel-action:disabled{opacity:.65;cursor:not-allowed}.website-booking-capability{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;padding:14px;background:#faf8fc;border-radius:12px}.website-booking-capability .channel-status{white-space:nowrap}@media(max-width:650px){.website-integration-row{grid-template-columns:1fr auto}.website-integration-row>div{grid-column:1/-1}.website-booking-capability{align-items:flex-start;flex-direction:column}}.channel-detail-card ol{padding-left:20px}
 @media(max-width:850px){.channel-detail-layout{grid-template-columns:1fr}}
 
 
@@ -2119,6 +2119,27 @@ button.ghost:hover,.ghost:hover,.secondary:hover{background:#f8f4fb!important;bo
       <label for="website-widget-domain">Website URL</label><input id="website-widget-domain" type="url" placeholder="https://yourbusiness.com" autocomplete="url" required>
       <button class="channel-action" type="button" data-action="website-widget-save">Generate install code</button>
       <div id="website-widget-code-wrap" hidden><label for="website-widget-code">Installation code</label><textarea id="website-widget-code" readonly rows="3"></textarea><button class="channel-action secondary" type="button" data-action="website-widget-copy">Copy installation code</button><p id="website-widget-status" class="channel-detail-help">Paste this code before the closing body tag on your website.</p></div>
+     </div>
+     <div id="website-business-integrations" class="channel-detail-card" style="margin-top:16px">
+      <div class="eyebrow">BUSINESS INTEGRATIONS</div>
+      <h2>Connect your business tools</h2>
+      <p>Connect the tools ColdCloud needs to handle bookings and customer information.</p>
+      <div class="website-integration-list">
+       <div class="website-integration-row">
+        <div><strong>Google Calendar</strong><p>Check availability and manage appointments.</p></div>
+        <span class="channel-status planned">Not connected</span>
+        <button class="channel-action secondary" type="button" disabled title="Google Calendar integration is not available yet">Coming soon</button>
+       </div>
+       <div class="website-integration-row">
+        <div><strong>Google Sheets</strong><p>Save enquiries, customer details and booking records.</p></div>
+        <span class="channel-status planned">Not connected</span>
+        <button class="channel-action secondary" type="button" disabled title="Google Sheets integration is not available yet">Coming soon</button>
+       </div>
+      </div>
+      <div class="website-booking-capability">
+       <div><strong>Booking</strong><p>Let ColdCloud collect booking details, check available times and manage appointment requests using your connected calendar.</p></div>
+       <span class="channel-status planned">Requires Calendar</span>
+      </div>
      </div>
      <div id="channel-detail-whatsapp" hidden><p>Connect your WhatsApp Business account through Meta.</p><button class="channel-action integration-connect" data-provider="WhatsApp" type="button"><span>Continue with Meta</span></button></div>
      <div id="channel-detail-telegram" hidden><p>Telegram integration is coming soon.</p><span class="channel-status planned">Coming soon</span></div>
