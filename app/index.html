@@ -1406,6 +1406,114 @@ button.ghost:hover,.ghost:hover,.secondary:hover{background:#f8f4fb!important;bo
 #integrations .channel-card{border-radius:18px!important}
 #integrations .channel-card .channel-icon{background:#f2eafa!important}
 
+
+/* Overview — compact dashboard composition from the supplied reference */
+#dashboard.view{
+ background:#faf8fb!important;
+ padding:28px clamp(18px,4.2vw,70px) 48px!important;
+}
+#dashboard.view>.hero{
+ width:min(100%,645px)!important;
+ margin:0 auto 15px!important;
+ display:block!important;
+}
+#dashboard .dashboard-hero-copy{margin:0!important}
+#dashboard .dashboard-hero-copy h1{
+ font:750 24px/1.15 Manrope,"DM Sans",sans-serif!important;
+ letter-spacing:-.045em!important;
+ color:#19151f!important;
+ margin:0 0 5px!important;
+}
+#dashboard .dashboard-hero-copy p{
+ margin:0!important;font-size:11px!important;color:#706978!important;
+}
+#dashboard .engine-status{display:none!important}
+#dashboard .dashboard-metrics{
+ width:min(100%,645px)!important;
+ margin:0 auto 11px!important;
+ display:grid!important;
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ gap:7px!important;
+}
+#dashboard .dash-metric{
+ min-height:76px!important;
+ padding:12px 12px 10px!important;
+ border:1px solid #e8e2eb!important;
+ border-radius:11px!important;
+ background:#fff!important;
+ box-shadow:0 1px 3px rgba(48,25,65,.025)!important;
+}
+#dashboard .dash-metric>span{
+ display:block!important;font-size:8px!important;color:#625d70!important;
+ margin:0 0 8px!important;
+}
+#dashboard .dash-metric>strong{
+ display:block!important;font-size:20px!important;line-height:1!important;
+ color:#19151f!important;font-weight:750!important;
+}
+#dashboard .dash-metric>small{display:none!important}
+#dashboard .primary-metric{background:#fff!important;border-color:#e8e2eb!important}
+#dashboard .dashboard-main-grid,
+#dashboard .dashboard-bottom-grid{
+ width:min(100%,645px)!important;
+ margin:0 auto 8px!important;
+ display:grid!important;
+ grid-template-columns:1fr 1fr!important;
+ gap:8px!important;
+}
+#dashboard .dashboard-panel{
+ min-width:0!important;
+ min-height:112px!important;
+ border:1px solid #e8e2eb!important;
+ border-radius:11px!important;
+ background:#fff!important;
+ box-shadow:0 1px 3px rgba(48,25,65,.025)!important;
+ overflow:hidden!important;
+}
+#dashboard .dashboard-panel-head{
+ min-height:34px!important;
+ padding:0 11px!important;
+ display:flex!important;align-items:center!important;
+ border-bottom:1px solid #eeeaf2!important;
+}
+#dashboard .dashboard-panel-head h2{
+ font:650 9px/1.2 Manrope,"DM Sans",sans-serif!important;
+ color:#19151f!important;margin:0!important;
+}
+#dashboard .dashboard-panel-head .panel-kicker{display:none!important}
+#dashboard .dashboard-panel-head>.muted{font-size:7px!important}
+#dashboard .dashboard-pipeline{
+ min-height:76px!important;
+ display:grid!important;
+ grid-template-columns:repeat(5,minmax(0,1fr))!important;
+ align-items:center!important;
+ padding:8px 10px!important;
+ gap:4px!important;
+}
+#dashboard .dashboard-pipeline>*{min-width:0!important}
+#dashboard .dashboard-pipeline span,
+#dashboard .dashboard-pipeline small{font-size:6px!important}
+#dashboard .dashboard-pipeline strong{font-size:15px!important;line-height:1.2!important}
+#dashboard .followup-panel #followup-today{
+ min-height:76px!important;display:flex!important;align-items:center!important;
+ justify-content:center!important;text-align:center!important;
+ padding:8px!important;font-size:8px!important;color:#817b8b!important;
+}
+#dashboard .dashboard-bottom-grid .dashboard-panel{min-height:75px!important}
+#dashboard #dashboard-activity,
+#dashboard .attention-list{
+ min-height:40px!important;padding:10px 11px!important;
+ font-size:8px!important;color:#625d70!important;
+}
+#dashboard .attention-list>*{font-size:8px!important}
+#dashboard .live-badge{display:none!important}
+@media(max-width:600px){
+ #dashboard.view{padding:24px 13px 36px!important}
+ #dashboard .dashboard-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #dashboard .dashboard-main-grid,#dashboard .dashboard-bottom-grid{grid-template-columns:1fr!important}
+ #dashboard .dashboard-panel{min-height:105px!important}
+}
+
 </style>
 
 </head>
@@ -1704,11 +1812,11 @@ button.ghost:hover,.ghost:hover,.secondary:hover{background:#f8f4fb!important;bo
   <div class="hero">
     <div>
     <div class="dashboard-hero-copy">
-      <div class="eyebrow">ColdCloud Intelligence</div>
+      
       <h1>Overview</h1>
       <p>Your leads, replies and follow-ups in one place.</p>
     </div>
-    <div class="engine-status"><span class="engine-pulse"></span><div><strong>Recovery engine</strong><small>Active & monitoring</small></div></div>
+    
   </div>
   </div>
 
@@ -1722,24 +1830,24 @@ button.ghost:hover,.ghost:hover,.secondary:hover{background:#f8f4fb!important;bo
   <div class="dashboard-main-grid">
     <div class="dashboard-panel pipeline-panel">
       <div class="dashboard-panel-head">
-        <div><span class="panel-kicker">Live system</span><h2>Recovery pipeline</h2></div>
-        <span class="live-badge"><i></i> Live</span>
+        <div><h2>Lead progress</h2></div>
+        
       </div>
       <div class="dashboard-pipeline" id="dashboard-funnel"></div>
     </div>
     <div class="dashboard-panel followup-panel">
-      <div class="dashboard-panel-head"><div><span class="panel-kicker">Next actions</span><h2>Follow-up today</h2></div></div>
+      <div class="dashboard-panel-head"><div><h2>Follow-up today</h2></div></div>
       <div id="followup-today"></div>
     </div>
   </div>
 
   <div class="dashboard-bottom-grid">
     <div class="dashboard-panel">
-      <div class="dashboard-panel-head"><div><span class="panel-kicker">Workspace</span><h2>Recent activity</h2></div><span class="muted">Latest</span></div>
+      <div class="dashboard-panel-head"><div><h2>Recent activity</h2></div><span class="muted">Latest</span></div>
       <div id="dashboard-activity"></div>
     </div>
     <div class="dashboard-panel attention-panel">
-      <div class="dashboard-panel-head"><div><span class="panel-kicker">System health</span><h2>Needs attention</h2></div></div>
+      <div class="dashboard-panel-head"><div><h2>Needs attention</h2></div></div>
       <div class="attention-list" id="needs-attention"></div>
     </div>
   </div>
