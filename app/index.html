@@ -2301,7 +2301,7 @@ function renderLeads(){
  const count=document.getElementById("lead-count");if(count)count.textContent=arr.length+" conversations";
  const list=document.getElementById("inbox-list"),thread=document.getElementById("inbox-thread"),contact=document.getElementById("inbox-contact");if(!list||!thread||!contact)return;
  list.innerHTML='<div class="inbox-list-head"><div><strong>Inbox</strong><span>'+arr.length+' conversations</span></div><button type="button" class="inbox-icon-button" data-action="add-lead" title="Add lead">＋</button></div>'+
- (arr.length?arr.map(l=>{const msgs=l.messages||[],last=msgs[msgs.length-1],snippet=last?.text||l.interest||l.company||"New enquiry";return '<button type="button" class="inbox-person '+(l.id===currentLeadId?'selected':'')+'" data-inbox-lead="'+esc(l.id)+'"><span class="inbox-avatar">'+esc(initials(l.name))+'</span><span class="inbox-person-copy"><span class="inbox-person-top"><b>'+esc(l.name||"New contact")+'</b><time>'+(last?.time?esc(new Date(last.time).toLocaleDateString()):"")+'</time></span><span class="inbox-snippet">'+esc(snippet)+'</span><span class="inbox-person-meta"><i class="inbox-channel-dot"></i>'+esc(last?.channel||l.source||"Lead")+'</span></span></button>'}).join(""):'<div class="inbox-empty-list">No conversations yet.<br><button class="ghost" data-action="add-lead">Add your first lead</button></div>');
+ (arr.length?arr.map(l=>{const msgs=l.messages||[],last=msgs[msgs.length-1],snippet=last?.text||l.interest||l.company||"New enquiry";return '<button type="button" class="inbox-person '+(l.id===currentLeadId?'selected':'')+'" data-inbox-lead="'+esc(l.id)+'"><span class="inbox-avatar">'+esc(initials(l.name))+'</span><span class="inbox-person-copy"><span class="inbox-person-top"><b>'+esc(l.name||"New contact")+'</b><time>'+(last?.time?esc(new Date(last.time).toLocaleDateString()):"")+'</time></span><span class="inbox-snippet">'+esc(snippet)+'</span><span class="inbox-person-meta"><i class="inbox-channel-dot"></i>'+esc(last?.channel||l.source||"Lead")+'</span></span></button>'}).join(""):'<div class="inbox-empty-list">No leads match your filters.<br><button class="primary" data-action="add-lead">+ Add Lead</button></div>');
  list.querySelectorAll("[data-inbox-lead]").forEach(x=>x.onclick=()=>openLead(x.dataset.inboxLead));
  if(!arr.some(x=>x.id===currentLeadId))currentLeadId=arr[0]?.id||null;
  const l=arr.find(x=>x.id===currentLeadId)||null;
@@ -4119,6 +4119,45 @@ knowledgeDrop?.addEventListener("drop",e=>{e.preventDefault();knowledgeDrop.clas
   #test-ai .cc-test-messages{padding:18px 12px!important}
   #test-ai .cc-test-message{max-width:96%!important}
   #test-ai .cc-test-status{font-size:9px!important}
+}
+
+
+/* Inbox — match the supplied clean workspace reference */
+#leads.view{min-height:calc(100vh - 66px)!important;background:#f8f5fc!important;padding:38px clamp(18px,3.2vw,54px) 60px!important}
+#leads #lead-list-view{width:min(100%,1128px)!important;margin:0 auto!important}
+#leads #lead-list-view>.hero{align-items:flex-start!important;margin:0 0 22px!important;gap:16px!important}
+#leads #lead-list-view>.hero h1{font:750 30px/1.15 Manrope,"DM Sans",sans-serif!important;letter-spacing:-.045em!important;color:#17141f!important;margin:0 0 7px!important}
+#leads #lead-list-view>.hero .sub{color:#625d70!important;font-size:14px!important}
+#leads #lead-list-view>.hero>div:last-child{gap:9px!important}
+#leads #lead-list-view>.hero .ghost,#leads #lead-list-view>.hero .primary{min-height:40px!important;border-radius:11px!important;padding:10px 15px!important;font-size:12px!important}
+#leads #lead-list-content>.toolbar{display:flex!important;gap:10px!important;margin:0 0 10px!important}
+#leads #lead-search{height:40px!important;border:1px solid #e9e5ef!important;border-radius:11px!important;padding:0 14px!important;background:#fff!important;color:#17141f!important;font-size:12px!important;box-shadow:none!important}
+#leads #lead-search:focus{border-color:#cbb9e7!important;box-shadow:0 0 0 3px rgba(109,61,245,.06)!important}
+#leads #lead-list-content>.toolbar .ghost{height:40px!important;border-radius:11px!important;padding:0 15px!important}
+#leads #lead-count{font-size:10px!important;color:#8b8598!important;white-space:nowrap!important}
+#leads .lead-filters{gap:7px!important;margin:0 0 14px!important}
+#leads .lead-filter{border:1px solid #e9e5ef!important;border-radius:8px!important;background:#fff!important;color:#625d70!important;padding:8px 12px!important;font-size:11px!important}
+#leads .lead-filter.active{background:#fcebf5!important;border-color:#f0d6e8!important;color:#a1288f!important}
+#leads .inbox-layout{display:grid!important;grid-template-columns:260px minmax(0,1fr) 245px!important;min-height:calc(100vh - 490px)!important;max-height:calc(100vh - 310px)!important;border:1px solid #e9e5ef!important;border-radius:18px!important;background:#fff!important;box-shadow:none!important}
+#leads .inbox-layout:has(.inbox-empty-list){display:flex!important;min-height:194px!important;max-height:none!important;align-items:stretch!important;justify-content:center!important}
+#leads .inbox-layout:has(.inbox-empty-list) .inbox-list{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;border:0!important;overflow:visible!important}
+#leads .inbox-layout:has(.inbox-empty-list) .inbox-thread,#leads .inbox-layout:has(.inbox-empty-list) .inbox-contact{display:none!important}
+#leads .inbox-empty-list{padding:35px 16px!important;text-align:center!important;color:#817b8b!important;font-size:12px!important;line-height:2.2!important}
+#leads .inbox-empty-list .primary{margin-top:10px!important;border:0!important;border-radius:10px!important;padding:10px 16px!important;background:linear-gradient(105deg,#6040d5 0%,#b72b91 55%,#e95739 100%)!important;color:#fff!important;font-size:12px!important;font-weight:650!important}
+#leads .inbox-list{border-right-color:#eeeaf2!important}
+#leads .inbox-thread{background:#fff!important}
+#leads .inbox-thread-head,#leads .inbox-topic{border-color:#eeeaf2!important}
+@media(max-width:760px){
+#leads.view{padding:26px 12px 42px!important}
+#leads #lead-list-view>.hero{flex-direction:column!important}
+#leads #lead-list-view>.hero>div:last-child{width:100%!important}
+#leads #lead-list-content>.toolbar{flex-wrap:wrap!important}
+#leads #lead-search{flex:1 1 100%!important}
+#leads .lead-filters{overflow-x:auto!important;flex-wrap:nowrap!important;padding-bottom:4px!important}
+#leads .lead-filter{white-space:nowrap!important}
+#leads .inbox-layout{display:flex!important;flex-direction:column!important;min-height:0!important;max-height:none!important}
+#leads .inbox-layout:has(.inbox-empty-list){min-height:185px!important}
+#leads .inbox-thread{min-height:520px!important}
 }
 
 </style>
