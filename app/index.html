@@ -2107,7 +2107,12 @@ button.ghost:hover,.ghost:hover,.secondary:hover{background:#f8f4fb!important;bo
      <div id="channel-detail-website">
       <label for="website-widget-domain">Website URL</label><input id="website-widget-domain" type="url" placeholder="https://yourbusiness.com" autocomplete="url">
       <p class="channel-detail-help">Enter the domain where you want your ColdCloud assistant to appear.</p>
-      <button class="channel-action" type="button" data-action="website-widget-save">Generate install code</button>
+      <label for="website-widget-mode">Display mode</label><select id="website-widget-mode"><option value="floating">Floating chat bubble</option><option value="embedded">Embedded in a page section (requires a container ID)</option></select>
+      <label for="website-widget-container">Embedded container selector</label><input id="website-widget-container" placeholder="#coldcloud-chat" value="#coldcloud-chat">
+      <label for="website-widget-color">Brand colour</label><input id="website-widget-color" type="color" value="#7927c8">
+      <label for="website-widget-welcome">Welcome message</label><input id="website-widget-welcome" maxlength="180" value="Hi! How can we help you today?">
+      <label for="website-widget-position">Bubble position</label><select id="website-widget-position"><option value="right">Bottom right</option><option value="left">Bottom left</option></select>
+      <button class="channel-action" type="button" data-action="website-widget-save">Save & generate install code</button>
       <div id="website-widget-code-wrap" hidden><label for="website-widget-code">Installation code</label><textarea id="website-widget-code" readonly rows="3"></textarea><button class="channel-action secondary" type="button" data-action="website-widget-copy">Copy installation code</button><p id="website-widget-status" class="channel-detail-help">Paste this code before the closing body tag on your website.</p></div>
      </div>
      <div id="channel-detail-whatsapp" hidden><p>Connect the business's WhatsApp Business account through Meta's official onboarding flow.</p><button class="channel-action integration-connect" data-provider="WhatsApp" type="button"><span>Continue with Meta</span></button><p class="channel-detail-help">You will authorise the account in Meta. ColdCloud never asks for your WhatsApp password.</p></div>
@@ -3881,7 +3886,7 @@ document.addEventListener("click",async e=>{
  document.getElementById("channel-connection-title").textContent=channel==="website"?"Connect your website":channel==="whatsapp"?"Connect WhatsApp Business":"Connect Telegram";
  const status=document.getElementById("channel-detail-status");status.textContent=channel==="telegram"?"Coming soon":"Not connected";status.classList.toggle("planned",channel!=="whatsapp");
  showView("channel-detail");
- if(channel==="website"){const result=await apiRequest("/api/website-widget");const domain=document.getElementById("website-widget-domain"),wrap=document.getElementById("website-widget-code-wrap"),code=document.getElementById("website-widget-code"),msg=document.getElementById("website-widget-status");if(result?.widget){domain.value="https://"+result.widget.domain;wrap.hidden=!result.snippet;if(result.snippet)code.value=result.snippet;if(msg)msg.textContent="Install code ready · "+result.widget.domain;status.textContent=result.widget.status==="active"?"Install pending":"Not connected";}}
+ if(channel==="website"){const result=await apiRequest("/api/website-widget");const domain=document.getElementById("website-widget-domain"),wrap=document.getElementById("website-widget-code-wrap"),code=document.getElementById("website-widget-code"),msg=document.getElementById("website-widget-status");if(result?.widget){domain.value="https://"+result.widget.domain;document.getElementById("website-widget-mode").value=result.widget.mode||"floating";document.getElementById("website-widget-color").value=result.widget.accent_color||"#7927c8";document.getElementById("website-widget-welcome").value=result.widget.welcome_message||"Hi! How can we help you today?";document.getElementById("website-widget-position").value=result.widget.position||"right";wrap.hidden=!result.snippet;if(result.snippet)code.value=result.snippet;if(msg)msg.textContent="Install code ready · "+result.widget.domain;status.textContent=result.widget.status==="active"?"Install pending":"Not connected";}}
  return;
 }
 if(action==="back-channels"){showView("integrations");return;}
@@ -3896,7 +3901,7 @@ if(action==="website-widget-save"){
  const domain=document.getElementById("website-widget-domain"),status=document.getElementById("website-widget-status"),wrap=document.getElementById("website-widget-code-wrap"),code=document.getElementById("website-widget-code");
  const value=String(domain?.value||"").trim();if(!value){status.textContent="Enter your website domain first.";domain?.focus();return}
  a.disabled=true;a.textContent="Generating…";
- const result=await apiRequest("/api/website-widget",{method:"POST",body:JSON.stringify({domain:value})});
+ const result=await apiRequest("/api/website-widget",{method:"POST",body:JSON.stringify({domain:value,mode:document.getElementById("website-widget-mode")?.value||"floating",accentColor:document.getElementById("website-widget-color")?.value||"#7927c8",welcomeMessage:document.getElementById("website-widget-welcome")?.value||"",position:document.getElementById("website-widget-position")?.value||"right"})});
  a.disabled=false;a.textContent="Generate install code";
  if(!result?.ok||!result.snippet){status.textContent=apiLastError||result?.error||"Could not connect this website.";return}
  status.textContent="Domain saved · Add the code below to your website to activate chat.";
