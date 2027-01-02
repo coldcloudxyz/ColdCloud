@@ -3846,7 +3846,7 @@ document.addEventListener("click",async e=>{
  const panel=document.getElementById("website-widget-setup"),status=document.getElementById("website-widget-status"),domain=document.getElementById("website-widget-domain"),wrap=document.getElementById("website-widget-code-wrap"),code=document.getElementById("website-widget-code");
  if(!panel)return;panel.hidden=!panel.hidden;if(panel.hidden)return;
  const result=await apiRequest("/api/website-widget");
- if(result?.widget){domain.value="https://"+result.widget.domain;status.textContent=result.widget.status==="active"?"Website registered · "+result.widget.domain:"Connection paused";if(result.snippet){wrap.hidden=false;code.value=result.snippet;}}
+ if(result?.widget){domain.value="https://"+result.widget.domain;status.textContent=result.widget.status==="active"?"Install code ready · "+result.widget.domain:"Connection paused";if(result.snippet){wrap.hidden=false;code.value=result.snippet;}const badge=panel.closest(".channel-card")?.querySelector(".channel-status");if(badge){badge.textContent=result.widget.status==="active"?"Install pending":"Not connected";badge.classList.add("planned");}}
  panel.scrollIntoView({behavior:"smooth",block:"nearest"});return;
 }
 if(action==="website-widget-save"){
@@ -3856,9 +3856,9 @@ if(action==="website-widget-save"){
  const result=await apiRequest("/api/website-widget",{method:"POST",body:JSON.stringify({domain:value})});
  a.disabled=false;a.textContent="Generate install code";
  if(!result?.ok||!result.snippet){status.textContent=apiLastError||result?.error||"Could not connect this website.";return}
- status.textContent="Website registered · "+result.widget.domain+" · Add the code below to your site.";
+ status.textContent="Domain saved · Add the code below to your website to activate chat.";
  wrap.hidden=false;code.value=result.snippet;
- const card=a.closest(".channel-card");const badge=card?.querySelector(".channel-status");if(badge){badge.textContent="Connected";badge.classList.remove("planned");}
+ const card=a.closest(".channel-card");const badge=card?.querySelector(".channel-status");if(badge){badge.textContent="Install pending";badge.classList.add("planned");}
  return;
 }
 if(action==="website-widget-copy"){
