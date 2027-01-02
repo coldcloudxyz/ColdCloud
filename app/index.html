@@ -2117,8 +2117,6 @@ button.ghost:hover,.ghost:hover,.secondary:hover{background:#f8f4fb!important;bo
      <div class="channel-detail-card-head"><div><div class="eyebrow">WEBSITE CHAT</div><h2>Connect your website</h2></div><span id="channel-detail-status" class="channel-status planned">Not connected</span></div>
      <div id="channel-detail-website">
       <label for="website-widget-domain">Website URL</label><input id="website-widget-domain" type="url" placeholder="https://yourbusiness.com" autocomplete="url">
-      <label for="website-widget-mode">Display mode</label><select id="website-widget-mode"><option value="floating">Floating chat bubble</option><option value="embedded">Embedded in a page section</option></select>
-      <div id="website-widget-container-wrap" hidden><label for="website-widget-container">Container selector</label><input id="website-widget-container" placeholder="#coldcloud-chat" value="#coldcloud-chat"></div>
       <label for="website-widget-color">Brand colour</label><input id="website-widget-color" type="color" value="#7927c8">
       <label for="website-widget-welcome">Welcome message</label><input id="website-widget-welcome" maxlength="180" value="Hi! How can we help you today?">
       <label for="website-widget-position">Bubble position</label><select id="website-widget-position"><option value="right">Bottom right</option><option value="left">Bottom left</option></select>
@@ -3908,7 +3906,7 @@ if(action==="website-widget-save"){
  const domain=document.getElementById("website-widget-domain"),status=document.getElementById("website-widget-status"),wrap=document.getElementById("website-widget-code-wrap"),code=document.getElementById("website-widget-code");
  const value=String(domain?.value||"").trim();if(!value){status.textContent="Enter your website domain first.";domain?.focus();return}
  a.disabled=true;a.textContent="Generating…";
- const result=await apiRequest("/api/website-widget",{method:"POST",body:JSON.stringify({domain:value,mode:document.getElementById("website-widget-mode")?.value||"floating",accentColor:document.getElementById("website-widget-color")?.value||"#7927c8",welcomeMessage:document.getElementById("website-widget-welcome")?.value||"",position:document.getElementById("website-widget-position")?.value||"right"})});
+ const result=await apiRequest("/api/website-widget",{method:"POST",body:JSON.stringify({domain:value,mode:"floating",accentColor:document.getElementById("website-widget-color")?.value||"#7927c8",welcomeMessage:document.getElementById("website-widget-welcome")?.value||"",position:document.getElementById("website-widget-position")?.value||"right"})});
  a.disabled=false;a.textContent="Generate install code";
  if(!result?.ok||!result.snippet){status.textContent=apiLastError||result?.error||"Could not connect this website.";return}
  status.textContent="Domain saved · Add the code below to your website to activate chat.";
