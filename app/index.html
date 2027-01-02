@@ -1194,6 +1194,27 @@ a:hover{color:var(--cc-brand)!important}
 @media(max-width:700px){#business-info .knowledge-review-grid{grid-template-columns:1fr}#business-info .knowledge-review-card{padding:17px}}
 </style>
 
+
+<style id="agent-builder-reference-ui">
+#agent-builder .ag{max-width:980px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#agent-builder .ag .must{margin:0;padding:21px;border:0;border-radius:19px;background:#fff;box-shadow:0 7px 25px rgba(39,29,58,.045)}
+#agent-builder .ag .must h3{margin:0 0 14px;font-size:14px;letter-spacing:-.02em;color:var(--cc-ink)}
+#agent-builder .ag label{display:grid;gap:6px;font-size:11px;font-weight:650;min-width:0;color:#4c5364}
+#agent-builder .ag .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#agent-builder .ag input:not([type=checkbox]),#agent-builder .ag select,#agent-builder .ag textarea{width:100%;min-width:0;border:1px solid var(--cc-line);border-radius:11px;padding:11px 12px;font:12px inherit;background:#fbfcff;color:var(--cc-ink);outline:0}
+#agent-builder .ag input:focus,#agent-builder .ag select:focus,#agent-builder .ag textarea:focus{border-color:var(--cc-purple);box-shadow:0 0 0 3px rgba(139,92,246,.09)}
+#agent-builder .ag .q{font-size:11px;font-weight:650;margin:16px 0 8px}
+#agent-builder .ag .ticks-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#agent-builder .ag .tick{display:flex;gap:9px;align-items:center;border:0;border-radius:11px;padding:10px 11px;background:#f7f8fd;font-weight:500;cursor:pointer}
+#agent-builder .ag .tick input{accent-color:var(--cc-violet);width:15px;height:15px;flex:none}
+#agent-builder .ag .tick span{font-size:10px;color:#626c80}
+#agent-builder .ag .hint{font-size:10px;color:var(--cc-muted);margin:12px 0 0}
+#agent-builder .ag .save{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;font-size:10px;color:var(--cc-muted)}
+#agent-builder .ag #agent-save{border:0;border-radius:11px;padding:11px 18px;font-weight:650;color:#fff;cursor:pointer;background:linear-gradient(110deg,#2168ee 0%,#5146e5 100%)}
+@media(max-width:800px){#agent-builder .ag{grid-template-columns:1fr}}
+@media(max-width:600px){#agent-builder .ag .two,#agent-builder .ag .ticks-g{grid-template-columns:1fr}}
+</style>
+
 </head>
 <body>
 
@@ -1450,26 +1471,41 @@ a:hover{color:var(--cc-brand)!important}
 </section>
 
 <section id="agent-builder" class="view">
-  <div class="hero">
-    <div><div class="eyebrow">WORKSPACE / AGENT BUILDER</div><h1>AI Agent</h1><p class="sub">Configure how your business assistant communicates and when it should hand a conversation to your team.</p></div>
-  </div>
-  <div class="agent-builder-grid">
-    <section class="agent-builder-card">
-      <div class="agent-builder-card-head"><div><span class="brain-kicker">01 / PERSONALITY</span><h2>How your agent should sound</h2><p>These settings are saved with your business profile and used by the AI test.</p></div></div>
-      <label for="agent-tone">Communication tone</label>
-      <select id="agent-tone"><option value="">Choose a tone</option><option>Friendly and conversational</option><option>Professional and clear</option><option>Warm and reassuring</option><option>Confident and concise</option><option>Premium and polished</option></select>
-      <label for="agent-language">Preferred language</label>
-      <select id="agent-language"><option>Match the customer's language</option><option>English</option><option>Hindi</option><option>Marathi</option><option>English and Hindi</option><option>English and Marathi</option></select>
-      <label for="agent-rules">Instructions and boundaries</label>
-      <textarea id="agent-rules" rows="6" placeholder="Explain what the agent must do, avoid, and never promise. Example: Never invent prices or availability. Ask a team member when unsure."></textarea>
-      <div class="agent-builder-actions"><span id="agent-save-status" role="status">Changes are not saved until you save them.</span><button type="button" class="brain-button brain-button-dark" id="agent-save">Save agent settings →</button></div>
+  <div class="hero"><div><div class="eyebrow">WORKSPACE / AGENT BUILDER</div><h1>AI Agent</h1><p class="sub">Configure how your business assistant communicates and when it should hand a conversation to your team.</p></div></div>
+  <div class="ag">
+    <section class="must"><h3>1. Your agent</h3><div class="two">
+      <label>Agent name<input id="ag-name" maxlength="40" placeholder="e.g. Riya"></label>
+      <label>First greeting<input id="ag-greet" maxlength="160" placeholder="e.g. Hi! How can I help you today?"></label>
+      <label>Tone<select id="agent-tone"><option value="">Choose a tone</option><option>Friendly and conversational</option><option>Professional and clear</option><option>Warm and reassuring</option><option>Confident and concise</option><option>Premium and polished</option></select></label>
+      <label>Language<select id="agent-language"><option>Match the customer's language</option><option>English</option><option>Hindi</option><option>Marathi</option><option>English and Hindi</option><option>English and Marathi</option></select></label>
+    </div></section>
+    <section class="must"><h3>2. Its job</h3><label>Main goal<select id="ag-goal"><option>Answer questions and collect enquiries</option><option>Help customers choose and buy</option><option>Take booking or appointment requests</option><option>Customer support</option></select></label>
+      <p class="q">Details to collect from customers</p><div class="ticks-g">
+        <label class="tick"><input type="checkbox" data-g="collect" value="name" checked data-def="1"><span>Name</span></label>
+        <label class="tick"><input type="checkbox" data-g="collect" value="phone number" checked data-def="1"><span>Phone number</span></label>
+        <label class="tick"><input type="checkbox" data-g="collect" value="requirement" checked data-def="1"><span>What they need</span></label>
+        <label class="tick"><input type="checkbox" data-g="collect" value="budget"><span>Budget</span></label>
+        <label class="tick"><input type="checkbox" data-g="collect" value="preferred date and time"><span>Preferred date or time</span></label>
+        <label class="tick"><input type="checkbox" data-g="collect" value="area"><span>Area or address</span></label>
+      </div>
     </section>
-    <section class="agent-builder-card">
-      <span class="brain-kicker">02 / HUMAN HANDOVER</span><h2>When should a person take over?</h2><p>Keep customers safe from uncertain answers. Your agent should not guess or make commitments outside your approved business information.</p>
-      <div class="agent-rule"><strong>Customer asks for a human</strong><span>Hand over instead of continuing automated replies.</span></div>
-      <div class="agent-rule"><strong>Agent is unsure</strong><span>Do not invent an answer. Ask the customer if a team member can follow up.</span></div>
-      <div class="agent-rule"><strong>Customer opts out</strong><span>Respect stop and unsubscribe requests.</span></div>
-      <div class="agent-builder-note">Handover behaviour is a policy preview. Routing to a live team member requires the inbox and channel handover workflow to be connected.</div>
+    <section class="must"><h3>3. Smart behaviour</h3><div class="ticks-g">
+      <label class="tick"><input type="checkbox" data-g="smart" value="Ask one short question when the request is unclear." checked data-def="1"><span>Ask a question if unclear</span></label>
+      <label class="tick"><input type="checkbox" data-g="smart" value="Keep replies short, in simple words." checked data-def="1"><span>Keep replies short</span></label>
+      <label class="tick"><input type="checkbox" data-g="smart" value="Suggest suitable products or services from the business information." checked data-def="1"><span>Suggest what fits</span></label>
+      <label class="tick"><input type="checkbox" data-g="smart" value="Never invent prices, stock, timings or promises." checked data-def="1"><span>Never guess</span></label>
+      <label class="tick"><input type="checkbox" data-g="smart" value="Use what the customer already said and do not ask again." checked data-def="1"><span>Remember the chat</span></label>
+      <label class="tick"><input type="checkbox" data-g="smart" value="End with a helpful next step when it fits." checked data-def="1"><span>Guide to a next step</span></label>
+    </div></section>
+    <section class="must"><h3>4. Pass to your team when</h3><div class="ticks-g">
+      <label class="tick"><input type="checkbox" data-g="hand" value="the customer asks for a person" checked data-def="1"><span>Asks for a person</span></label>
+      <label class="tick"><input type="checkbox" data-g="hand" value="you are not sure of the answer" checked data-def="1"><span>AI is not sure</span></label>
+      <label class="tick"><input type="checkbox" data-g="hand" value="the customer complains or is upset" checked data-def="1"><span>Complaint or upset</span></label>
+      <label class="tick"><input type="checkbox" data-g="hand" value="the customer asks for a discount or refund" checked data-def="1"><span>Discount or refund</span></label>
+      <label class="tick"><input type="checkbox" data-g="hand" value="the customer is ready to buy or book"><span>Ready to buy or book</span></label>
+    </div><p class="hint">Live handover also needs your inbox and channels connected.</p></section>
+    <section class="must"><h3>5. Never say or do</h3><textarea id="ag-never" rows="3" placeholder="e.g. Don't promise same-day delivery. Don't talk about other shops."></textarea><textarea id="agent-rules" hidden></textarea>
+      <div class="save"><span id="agent-save-status" role="status">Changes are not saved until you save them.</span><button type="button" id="agent-save">Save agent settings</button></div>
     </section>
   </div>
 </section>
@@ -3812,6 +3848,46 @@ knowledgeDrop?.addEventListener("drop",e=>{e.preventDefault();knowledgeDrop.clas
  if(form)form.addEventListener("input",()=>{const name=$("bi-name")?.value.trim(),type=$("bi-type")?.value;setMissing("Business name and type",!!(name&&type));});
  window.ccDrawReceived=refresh;
  setTimeout(refresh,700);
+})();
+</script>
+
+
+<script id="agent-builder-config-logic">
+(function(){
+ const box=document.querySelector("#agent-builder .ag");if(!box)return;
+ const $=id=>document.getElementById(id);
+ const ticks=g=>[...box.querySelectorAll('[data-g="'+g+'"]')];
+ const selected=g=>ticks(g).filter(x=>x.checked).map(x=>x.value);
+ const one=v=>String(v||"").replace(/\s*\n\s*/g," ").trim();
+ function build(){
+  const lines=[],name=one($("ag-name")?.value),greet=one($("ag-greet")?.value),never=$("ag-never")?.value.trim();
+  if(name)lines.push("Agent name: "+name);if(greet)lines.push("Greeting: "+greet);
+  lines.push("Language: "+$("agent-language").value);lines.push("Main goal: "+$("ag-goal").value);
+  const collect=selected("collect"),hand=selected("hand");
+  if(collect.length)lines.push("Collect naturally, one at a time: "+collect.join(", "));
+  selected("smart").forEach(x=>lines.push("Behaviour: "+x));
+  if(hand.length)lines.push("Hand over to the team when: "+hand.join("; "));
+  lines.push("Always respect stop or unsubscribe requests.");
+  if(never)lines.push("Other instructions:\n"+never);
+  $("agent-rules").value=lines.join("\n");
+ }
+ function read(text){
+  box.querySelectorAll('input[type="checkbox"]').forEach(x=>x.checked=!!x.dataset.def);
+  $("ag-name").value=$("ag-greet").value=$("ag-never").value="";
+  $("agent-language").selectedIndex=0;$("ag-goal").selectedIndex=0;
+  if(!text||text.indexOf("Main goal: ")<0){$("ag-never").value=text||"";build();return;}
+  const parts=text.split("\nOther instructions:\n"),lines=parts[0].split("\n"),get=p=>lines.find(x=>x.indexOf(p)===0)?.slice(p.length)||"";
+  $("ag-never").value=parts.slice(1).join("\n");
+  $("ag-name").value=get("Agent name: ");$("ag-greet").value=get("Greeting: ");
+  if(get("Language: "))$("agent-language").value=get("Language: ");if(get("Main goal: "))$("ag-goal").value=get("Main goal: ");
+  const collect=get("Collect naturally, one at a time: ").split(", "),hand=get("Hand over to the team when: ").split("; ");
+  ticks("collect").forEach(x=>x.checked=collect.includes(x.value));ticks("hand").forEach(x=>x.checked=hand.includes(x.value));
+  ticks("smart").forEach(x=>x.checked=lines.includes("Behaviour: "+x.value));build();
+ }
+ box.addEventListener("input",build);box.addEventListener("change",build);
+ const old=window.renderAgentBuilder;
+ if(typeof old==="function")window.renderAgentBuilder=function(){old();read($("agent-rules").value);};
+ build();
 })();
 </script>
 
