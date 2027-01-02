@@ -133,7 +133,7 @@ async function verifyGoogleIdToken(idToken, env) {
   try{header=JSON.parse(unb64(parts[0]));payload=JSON.parse(unb64(parts[1]));}catch{throw new Error("Invalid Google credential");}
   const issuer=String(payload.iss||"");
   const audience=String(payload.aud||"");
-  const clientId=String(env.GOOGLE_CLIENT_ID||"");
+  const clientId=String(env.GOOGLE_OAUTH_CLIENT_ID||"");
   if(!clientId) throw new Error("Google Sign-In is not configured on ColdCloud");
   if(!["https://accounts.google.com","accounts.google.com"].includes(issuer)) throw new Error("Invalid Google issuer");
   if(audience!==clientId) throw new Error("Invalid Google audience");
@@ -1467,8 +1467,8 @@ export default {
         if(!state||state.provider!=="google"||!state.workspaceId||!state.userId||!["calendar","sheets"].includes(state.integration))return json({ok:false,error:"Google connection request expired or invalid."},400);
         if(url.searchParams.get("error"))return Response.redirect("https://usecoldcloud.xyz/app/index.html?google_connect=cancelled",302);
         const code=String(url.searchParams.get("code")||"");if(!code)return json({ok:false,error:"Google did not return an authorization code."},400);
-        if(!env.GOOGLE_CLIENT_ID||!env.GOOGLE_CLIENT_SECRET||!env.GOOGLE_REDIRECT_URI||!env.GOOGLE_TOKEN_ENCRYPTION_KEY)return json({ok:false,error:"Google OAuth is not fully configured on the ColdCloud Worker."},503);
-        const params=new URLSearchParams({code,client_id:env.GOOGLE_CLIENT_ID,client_secret:env.GOOGLE_CLIENT_SECRET,redirect_uri:env.GOOGLE_REDIRECT_URI,grant_type:"authorization_code"});
+        if(!env.GOOGLE_OAUTH_CLIENT_ID||!env.GOOGLE_OAUTH_CLIENT_SECRET||!env.GOOGLE_OAUTH_REDIRECT_URI||!env.GOOGLE_TOKEN_ENCRYPTION_KEY)return json({ok:false,error:"Google OAuth is not fully configured on the ColdCloud Worker."},503);
+        const params=new URLSearchParams({code,client_id:env.GOOGLE_OAUTH_CLIENT_ID,client_secret:env.GOOGLE_OAUTH_CLIENT_SECRET,redirect_uri:env.GOOGLE_OAUTH_REDIRECT_URI,grant_type:"authorization_code"});
         const tokenRes=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:params});
         const tokenData=await tokenRes.json().catch(()=>({}));if(!tokenRes.ok||!tokenData.access_token)return json({ok:false,error:tokenData.error_description||"Google authorization exchange failed."},400);
         const profileRes=await fetch("https://www.googleapis.com/oauth2/v3/userinfo",{headers:{Authorization:"Bearer "+tokenData.access_token}});
@@ -1559,7 +1559,7 @@ export default {
       }
 
       if (path[0] === "auth" && path[1] === "google" && path[2] === "config" && req.method === "GET") {
-        return json({ok:true,clientId:env.GOOGLE_CLIENT_ID||""});
+        return json({ok:true,clientId:env.GOOGLE_OAUTH_CLIENT_ID||""});
       }
 
       if (path[0] === "auth" && path[1] === "google" && req.method === "POST") {
@@ -1935,10 +1935,10 @@ export default {
         return json({ok:true,connections:rows.map(row=>({integration:row.provider==="google_calendar"?"calendar":"sheets",email:row.email,scope:row.scope,expiresAt:row.token_expires_at,status:row.status,updatedAt:row.updated_at}))});
       }
       if(path[0]==="integrations"&&path[1]==="google"&&path[2]==="connect"&&req.method==="POST"){
-        if(!env.GOOGLE_CLIENT_ID||!env.GOOGLE_CLIENT_SECRET||!env.GOOGLE_REDIRECT_URI||!env.GOOGLE_TOKEN_ENCRYPTION_KEY)return json({ok:false,error:"Google OAuth is not configured. Add the required Google OAuth secrets to the Cloudflare Worker."},503);
+        if(!env.GOOGLE_OAUTH_CLIENT_ID||!env.GOOGLE_OAUTH_CLIENT_SECRET||!env.GOOGLE_OAUTH_REDIRECT_URI||!env.GOOGLE_TOKEN_ENCRYPTION_KEY)return json({ok:false,error:"Google OAuth is not configured. Add the required Google OAuth secrets to the Cloudflare Worker."},503);
         const body=await read(req),integration=String(body.integration||"").toLowerCase(),scope=googleScopes(integration);if(!scope)return json({ok:false,error:"Choose calendar or sheets."},400);
         const state=await jwt({provider:"google",integration,scope,userId:authUser.sub,workspaceId:workspace.id,exp:Math.floor(Date.now()/1000)+600,nonce:uid()},env.JWT_SECRET);
-        const params=new URLSearchParams({client_id:env.GOOGLE_CLIENT_ID,redirect_uri:env.GOOGLE_REDIRECT_URI,response_type:"code",scope,access_type:"offline",include_granted_scopes:"true",prompt:"consent",state});
+        const params=new URLSearchParams({client_id:env.GOOGLE_OAUTH_CLIENT_ID,redirect_uri:env.GOOGLE_OAUTH_REDIRECT_URI,response_type:"code",scope,access_type:"offline",include_granted_scopes:"true",prompt:"consent",state});
         return json({ok:true,authorizationUrl:"https://accounts.google.com/o/oauth2/v2/auth?"+params.toString()});
       }
       if(path[0]==="integrations"&&path[1]==="google"&&path[2]==="disconnect"&&req.method==="POST"){
