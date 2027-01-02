@@ -1155,6 +1155,12 @@ a:hover{color:var(--cc-brand)!important}
 
 
 <style id="business-knowledge-review-ui">
+#business-info .bi-manual-details{display:block!important;margin:16px 0 0!important;padding:0 2px!important}
+#business-info .bi-manual-details>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 17px;border-radius:14px;background:#f5f2f8;color:#574b63;font-size:11px;font-weight:650}
+#business-info .bi-manual-details>summary::-webkit-details-marker{display:none}
+#business-info .bi-manual-details>summary span{font-size:9px;color:#91889a;font-weight:450}
+#business-info .brain-profile-form{margin-top:14px}
+
 #business-info .knowledge-review-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 20px}
 #business-info .knowledge-review-card{min-width:0;padding:19px 20px 18px;border-radius:19px;background:#fff;box-shadow:0 7px 25px rgba(39,29,58,.045)}
 #business-info .knowledge-review-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px}
@@ -1272,8 +1278,8 @@ a:hover{color:var(--cc-brand)!important}
     <div class="business-onboarding-head">
       <div class="business-title-block">
         <div class="eyebrow">WORKSPACE</div>
-        <h1>Knowledge</h1>
-        <p class="sub">Add the information ColdCloud should learn and use in customer conversations.</p>
+        <h1>Business info</h1>
+        <p class="sub">Everything ColdCloud needs to understand your business and speak to your customers.</p>
       </div>
       <div class="setup-progress-card">
         <div class="setup-progress-top"><span>Setup progress</span><strong id="business-progress-text">0%</strong></div>
@@ -3786,7 +3792,7 @@ knowledgeDrop?.addEventListener("drop",e=>{e.preventDefault();knowledgeDrop.clas
   checks.forEach((item,i)=>{const li=document.createElement("li"),label=document.createElement("span"),value=document.createElement("b");label.textContent=item[0];value.textContent=found[i]?"✓ Found":failed?"Not checked":"Not found";if(found[i])li.className="ok";li.append(label,value);check.append(li)});
   known={prices:found[0],phone:found[1],timings:found[2],address:found[3],policies:found[4],offers:found[5]};
   const profileName=$("bi-name")?.value.trim(),profileType=$("bi-type")?.value;
-  setMissing("Business name and type",!!(profileName&&profileType));
+  setMissing("Business name and type",!!(profileName&&profileType)||/business name and type|business name:|business type:/i.test(all));
   setMissing("Products and prices",found[0]);
   setMissing("Address, timings and contact",found[1]&&found[2]&&found[3]);
   window.ccKnowledgeChecks=known;
