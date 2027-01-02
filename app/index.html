@@ -1325,7 +1325,7 @@ a:hover{color:var(--cc-brand)!important}
               <small>Rate cards, menus, catalogues, brochures, documents and product photos · Up to 5 MB each</small>
             </label>
             <input id="bi-documents" class="brain-file-input" type="file" accept=".pdf,.docx,.txt,.md,.csv,image/png,image/jpeg,image/webp" multiple>
-            <div id="bi-selected-files" class="knowledge-file-selection" id="bi-selected-files">No files selected</div>
+            <div id="bi-selected-files" class="knowledge-file-selection">No files selected</div>
             <div class="knowledge-pane-actions"><span>Files are added to this workspace's knowledge.</span><button type="button" class="brain-button brain-button-dark" id="bi-upload-documents">Add files</button></div>
             <div id="bi-document-status" class="brain-import-feedback" role="status" aria-live="polite"></div>
           </div>
@@ -1403,7 +1403,7 @@ a:hover{color:var(--cc-brand)!important}
         <div class="brain-knowledge">
           <div class="brain-knowledge-heading"><div><h3>Extra business context</h3><p>Optional notes for anything the imported sources did not cover.</p></div><span class="brain-library-icon">✳</span></div>
           <textarea id="bi-extra" rows="3" placeholder="Opening hours, address, contact details, special instructions…"></textarea>
-          <div class="brain-knowledge-actions"><span id="bi-knowledge-status" class="brain-inline-status">Your saved sources and notes stay in this workspace.</span><button type="button" class="brain-button brain-button-light" id="bi-save-knowledge">+ Add notes</button></div>
+          <div class="brain-knowledge-actions"><span id="bi-knowledge-status" class="brain-inline-status">Your saved sources and notes stay in this workspace.</span><button type="button" class="brain-button brain-button-light" id="bi-save-knowledge-notes">+ Add notes</button></div>
           <!-- Source library is shown once above the agent setup form. -->
         </div>
         <div class="brain-form-footer"><div><div id="business-info-error" class="form-error"></div><span id="business-info-status" class="saved-state"></span></div><button type="submit" class="brain-button brain-button-dark" id="save-business-info">Save setup & test your AI <span>→</span></button></div>
@@ -1417,7 +1417,7 @@ a:hover{color:var(--cc-brand)!important}
       <div><span class="brain-kicker">BUSINESS BRAIN WORKSPACE</span><h2>Review and manage your knowledge</h2><p>These advanced tools are available when you need to maintain your catalog or inspect source quality.</p></div>
       <div class="brain-status"><span class="brain-status-dot"></span><span>Connected to AI retrieval</span></div>
     </div>
-    <div id="bi-brain-result" class="notice" style="display:none;margin:0 0 16px;line-height:1.6"></div>
+    <div id="bi-brain-result-advanced" class="notice" style="display:none;margin:0 0 16px;line-height:1.6"></div>
     <div class="bb-tabs" role="tablist" aria-label="Business Brain sections">
       <button type="button" class="bb-tab active" data-bb-tab="catalog">Products & Services</button>
       <button type="button" class="bb-tab" data-bb-tab="sources">Knowledge Sources</button>
@@ -2380,7 +2380,7 @@ function info(k,v){return '<div class="info-row"><span class="info-label">'+esc(
 function switchTab(tab){document.querySelectorAll("#lead-detail .tab").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab));["overview","conversation","sequence","activity"].forEach(x=>{let e=document.getElementById("tab-"+x);if(e)e.style.display=x===tab?"block":"none"})}
 function conversationHtml(l){
  const msgs=l.messages||[];
- return '<div class="workspace-panel" style="padding:0;border:0"><div class="workspace-panel-head"><h3>WhatsApp conversation</h3><span class="muted">'+msgs.length+' messages</span></div><div class="conversation">'+(msgs.length?msgs.map(m=>'<div class="bubble '+(m.direction==="in"?"lead":"ai")+'"><div class="muted">'+(m.direction==="in"?esc(l.name):"ColdCloud")+'</div>'+esc(m.text)+'</div>').join(""):'<div class="workspace-empty">No WhatsApp conversation yet.</div>')+'</div><div class="composer"><textarea id="composer-text" placeholder="Write a message..."></textarea><div class="composer-actions"><button class="ghost" data-action="ai-lead">AI Generate</button><button class="primary" data-action="send-composer">Send</button></div></div></div>'
+ return '<div class="workspace-panel" style="padding:0;border:0"><div class="workspace-panel-head"><h3>WhatsApp conversation</h3><span class="muted">'+msgs.length+' messages</span></div><div class="conversation">'+(msgs.length?msgs.map(m=>'<div class="bubble '+(m.direction==="in"?"lead":"ai")+'"><div class="muted">'+(m.direction==="in"?esc(l.name):"ColdCloud")+'</div>'+esc(m.text)+'</div>').join(""):'<div class="workspace-empty">No WhatsApp conversation yet.</div>')+'</div><div class="composer"><textarea id="legacy-composer-text" placeholder="Write a message..."></textarea><div class="composer-actions"><button class="ghost" data-action="ai-lead">AI Generate</button><button class="primary" data-action="send-composer">Send</button></div></div></div>'
 }
 function sequenceHtml(l,seq){
  if(!seq)return '<div class="workspace-panel" style="padding:0;border:0"><div class="workspace-panel-head"><h3>Personalized sequence</h3></div><div class="workspace-empty">No sequence assigned to this lead.</div><button class="primary" data-action="change-sequence">Assign Sequence</button></div>';
