@@ -1868,7 +1868,7 @@ export default {
       if(path[0]==="website-widget"&&req.method==="POST"){
         await ensureWebsiteWidgetTable(env);
         const body=await read(req);let domain="";
-        try{const parsed=new URL(/^https?:\/\//i.test(String(body.domain||""))?String(body.domain):"https://"+String(body.domain||""));domain=parsed.hostname.toLowerCase().replace(/^www\./,"");if(!domain||!domain.includes(".")||domain.length>253||parsed.username||parsed.password)throw new Error("invalid")}catch{return json({ok:false,error:"Enter a valid website domain."},400)}
+        try{const parsed=new URL(/^https?:\/\//i.test(String(body.domain||""))?String(body.domain):"https://"+String(body.domain||""));domain=parsed.hostname.toLowerCase().replace(/^www\./,"");if(!["https:","http:"].includes(parsed.protocol)||!domain||!domain.includes(".")||domain.length>253||parsed.username||parsed.password)throw new Error("invalid")}catch{return json({ok:false,error:"Enter a valid website domain."},400)}
         const existing=await env.DB.prepare("SELECT id,public_id FROM website_widgets WHERE workspace_id=? LIMIT 1").bind(workspace.id).first();
         const id=existing?.id||uid(),publicId=existing?.public_id||uid(),stamp=now();
         if(existing)await env.DB.prepare("UPDATE website_widgets SET domain=?,status='active',updated_at=? WHERE id=? AND workspace_id=?").bind(domain,stamp,id,workspace.id).run();
