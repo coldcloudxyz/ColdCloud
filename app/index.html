@@ -1155,64 +1155,51 @@ a:hover{color:var(--cc-brand)!important}
 
 
 <style id="business-knowledge-review-ui">
-#business-info .bi-manual-details{display:block!important;margin:16px 0 0!important;padding:0 2px!important}
-#business-info .bi-manual-details>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 17px;border-radius:14px;background:#f5f2f8;color:#574b63;font-size:11px;font-weight:650}
-#business-info .bi-manual-details>summary::-webkit-details-marker{display:none}
-#business-info .bi-manual-details>summary span{font-size:9px;color:#91889a;font-weight:450}
-#business-info .brain-profile-form{margin-top:14px}
-
-#business-info .knowledge-review-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 20px}
-#business-info .knowledge-review-card{min-width:0;padding:19px 20px 18px;border-radius:19px;background:#fff;box-shadow:0 7px 25px rgba(39,29,58,.045)}
-#business-info .knowledge-review-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px}
-#business-info .knowledge-review-kicker{font-size:9px;letter-spacing:.1em;font-weight:750;color:var(--cc-purple,#7540b2)}
-#business-info .knowledge-review-heading h3{font-size:15px;letter-spacing:-.025em;margin:5px 0 4px;color:var(--cc-ink,#20202a)}
-#business-info .knowledge-review-heading p{font-size:10px;line-height:1.55;color:#8b8994;margin:0}
-#business-info .knowledge-review-icon{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:11px;background:var(--cc-purple-soft,#f0eafa);color:var(--cc-purple,#7540b2);font-size:14px}
-#business-info .knowledge-review-empty{font-size:10px;line-height:1.6;color:#9995a2;padding:12px 0}
-#business-info .knowledge-received-list{display:grid;gap:7px;max-height:260px;overflow:auto}
-#business-info .knowledge-received-list details{padding:9px 10px;border-radius:11px;background:#faf9fc}
-#business-info .knowledge-received-list summary{display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer;font-size:10px;color:#45404d}
-#business-info .knowledge-received-list summary::-webkit-details-marker{display:none}
-#business-info .knowledge-received-list summary em{font-style:normal;font-size:8px;color:var(--cc-purple,#7540b2);background:var(--cc-purple-soft,#f0eafa);padding:4px 6px;border-radius:6px}
-#business-info .knowledge-received-list summary b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650}
-#business-info .knowledge-received-list summary span{font-size:8px;color:#9995a2;white-space:nowrap}
-#business-info .knowledge-received-list pre{white-space:pre-wrap;overflow-wrap:anywhere;font:10px/1.6 inherit;color:#666170;margin:10px 0 2px;padding-top:9px;border-top:1px solid #eeeaf2;max-height:180px;overflow:auto}
-#business-info .knowledge-check-list{list-style:none;padding:0;margin:0;display:grid;gap:10px}
-#business-info .knowledge-check-list li{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:10px;color:#625e69}
-#business-info .knowledge-check-list li b{font-size:9px;font-weight:600;color:#9b96a2;white-space:nowrap}
-#business-info .knowledge-check-list li.ok b{color:#16845b}
-#business-info .knowledge-missing-field{padding:10px 0;border-bottom:1px solid #f0edf3}
-#business-info .knowledge-missing-field:last-of-type{border-bottom:0}
-#business-info .knowledge-missing-field[hidden]{display:none!important}
-#business-info .knowledge-missing-field label{display:block;font-size:10px;font-weight:650;color:#514b59;margin-bottom:6px}
-#business-info .knowledge-missing-field>div{display:flex;gap:6px}
-#business-info .knowledge-missing-field input{min-width:0;flex:1;border:0;border-radius:10px;background:#f8f7fa;padding:9px 10px;font-size:10px;outline:none}
-#business-info .knowledge-missing-field input:focus{box-shadow:0 0 0 2px rgba(117,64,178,.16)}
-#business-info .knowledge-missing-field button{border:0;border-radius:10px;padding:0 11px;background:var(--cc-purple,#7540b2);color:white;font-size:9px;font-weight:650}
-#business-info .knowledge-library{margin-top:0!important}
-@media(max-width:1050px){#business-info .knowledge-review-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){#business-info .knowledge-review-grid{grid-template-columns:1fr}#business-info .knowledge-review-card{padding:17px}}
+#business-info .setup-progress-card,#business-info .bi-manual-details{display:none!important}
+#business-info .bi3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#business-info .bi3 article,#business-info .must{background:#fff;border:1px solid #e7e4ee;border-radius:16px;padding:20px}
+#business-info .bi3 article{display:flex;flex-direction:column;gap:10px}
+#business-info .bi3 h3,#business-info .must h3{margin:0;font-size:16px}
+#business-info .bi3 p,#business-info .must .hint{margin:0;font-size:13px;color:#625d70}
+#business-info .bi3 .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#fcebf5;color:#a1288f;font-weight:700}
+#business-info .bi3 input[type=url],#business-info .bi3 textarea,#business-info .must input{width:100%;min-width:0;border:1px solid #e3e0ea;border-radius:10px;padding:11px 12px;font:13px inherit;background:#fff}
+#business-info .bi3 .drop{border:1.5px dashed #d9bfd3;border-radius:12px;padding:20px 10px;text-align:center;cursor:pointer}
+#business-info .bi3 .drop strong,#business-info .bi3 .drop small{display:block}
+#business-info .bi3 .drop small,#business-info .bi3 .brain-selected-files{font-size:11px;color:#625d70}
+#business-info .bi3 .go,#business-info .must button{margin-top:auto;border:0;border-radius:10px;padding:11px 16px;font-weight:700;font-size:13px;cursor:pointer;color:#fff;background:linear-gradient(100deg,#5b3fd6,#a1288f 38%,#d6246e 68%,#e4572e)}
+#business-info .must{margin-top:14px}
+#business-info #bi-must>div{display:grid;grid-template-columns:250px 1fr auto;gap:10px;align-items:center;margin-top:12px;font-size:13px;font-weight:600}
+#business-info #bi-must>div[hidden],#business-info .must[hidden]{display:none!important}
+#business-info .got details{border-top:1px solid #eee9f3;padding:12px 0}
+#business-info .got summary{cursor:pointer;display:flex;gap:10px;align-items:center;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+#business-info .got summary em{font-style:normal;font-size:11px;font-weight:700;background:#fcebf5;color:#a1288f;border-radius:6px;padding:3px 8px}
+#business-info .got summary span{margin-left:auto;font-size:12px;color:#a1288f;white-space:nowrap}
+#business-info .got pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;background:#f8f5fd;border-radius:10px;padding:12px;margin:10px 0 0;font:13px/1.6 inherit}
+#business-info .got .knowledge-review-empty{font-size:13px;color:#625d70}
+#business-info #got-check{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#business-info #got-check li{display:flex;justify-content:space-between;gap:10px;border:1px solid #eee9f3;border-radius:10px;padding:10px 12px;font-size:13px}
+#business-info #got-check b{color:#8a5a00;white-space:nowrap}
+#business-info #got-check li.ok b{color:#0b7a55}
+#business-info .must .hint{margin:4px 0 10px;font-size:13px;color:#625d70}
+@media(max-width:900px){#business-info .bi3{grid-template-columns:1fr}#business-info #bi-must>div{grid-template-columns:1fr}}
+@media(max-width:700px){#business-info #got-check{grid-template-columns:1fr}}
 </style>
 
 
 <style id="agent-builder-reference-ui">
-#agent-builder .ag{max-width:980px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-#agent-builder .ag .must{margin:0;padding:21px;border:0;border-radius:19px;background:#fff;box-shadow:0 7px 25px rgba(39,29,58,.045)}
-#agent-builder .ag .must h3{margin:0 0 14px;font-size:14px;letter-spacing:-.02em;color:var(--cc-ink)}
-#agent-builder .ag label{display:grid;gap:6px;font-size:11px;font-weight:650;min-width:0;color:#4c5364}
+#agent-builder .ag{max-width:820px;display:grid;gap:14px}
+#agent-builder .ag .must{margin:0;background:#fff;border:1px solid #e7e4ee;border-radius:16px;padding:20px}
+#agent-builder .ag h3{margin:0 0 12px;font-size:16px}
+#agent-builder .ag label{display:grid;gap:6px;font-size:13px;font-weight:600;min-width:0}
 #agent-builder .ag .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-#agent-builder .ag input:not([type=checkbox]),#agent-builder .ag select,#agent-builder .ag textarea{width:100%;min-width:0;border:1px solid var(--cc-line);border-radius:11px;padding:11px 12px;font:12px inherit;background:#fbfcff;color:var(--cc-ink);outline:0}
-#agent-builder .ag input:focus,#agent-builder .ag select:focus,#agent-builder .ag textarea:focus{border-color:var(--cc-purple);box-shadow:0 0 0 3px rgba(139,92,246,.09)}
-#agent-builder .ag .q{font-size:11px;font-weight:650;margin:16px 0 8px}
+#agent-builder .ag input:not([type=checkbox]),#agent-builder .ag select,#agent-builder .ag textarea{width:100%;min-width:0;border:1px solid #e3e0ea;border-radius:10px;padding:11px 12px;font:13px inherit;background:#fff}
+#agent-builder .ag .q{font-size:13px;font-weight:600;margin:16px 0 8px}
 #agent-builder .ag .ticks-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#agent-builder .ag .tick{display:flex;gap:9px;align-items:center;border:0;border-radius:11px;padding:10px 11px;background:#f7f8fd;font-weight:500;cursor:pointer}
-#agent-builder .ag .tick input{accent-color:var(--cc-violet);width:15px;height:15px;flex:none}
-#agent-builder .ag .tick span{font-size:10px;color:#626c80}
-#agent-builder .ag .hint{font-size:10px;color:var(--cc-muted);margin:12px 0 0}
-#agent-builder .ag .save{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;font-size:10px;color:var(--cc-muted)}
-#agent-builder .ag #agent-save{border:0;border-radius:11px;padding:11px 18px;font-weight:650;color:#fff;cursor:pointer;background:linear-gradient(110deg,#2168ee 0%,#5146e5 100%)}
-@media(max-width:800px){#agent-builder .ag{grid-template-columns:1fr}}
-@media(max-width:600px){#agent-builder .ag .two,#agent-builder .ag .ticks-g{grid-template-columns:1fr}}
+#agent-builder .ag .tick{display:flex;gap:10px;align-items:center;border:1px solid #eee9f3;border-radius:10px;padding:10px 12px;font-weight:500;cursor:pointer}
+#agent-builder .ag .tick input{accent-color:#a1288f;width:16px;height:16px;flex:none}
+#agent-builder .ag .save{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;font-size:12px;color:#625d70}
+#agent-builder .ag #agent-save{border:0;border-radius:10px;padding:12px 20px;font-weight:700;color:#fff;cursor:pointer;background:linear-gradient(100deg,#5b3fd6,#a1288f 38%,#d6246e 68%,#e4572e)}
+@media(max-width:700px){#agent-builder .ag .two,#agent-builder .ag .ticks-g{grid-template-columns:1fr}}
 </style>
 
 </head>
@@ -1316,47 +1303,32 @@ a:hover{color:var(--cc-brand)!important}
       <div class="knowledge-workspace">
         <div class="knowledge-input-heading"><div><h3>Tell ColdCloud about your business</h3><p>Start with whatever information you already have. We’ll organize it and ask only for essential details that are missing.</p></div><button type="button" class="brain-button brain-button-dark" id="bi-build-brain">Organize business information ↗</button></div>
         
-        <div class="knowledge-input-stage knowledge-input-grid">
-          <div class="knowledge-pane active knowledge-input-card" data-knowledge-pane="files">
-            <label class="knowledge-drop-panel" id="bi-knowledge-drop" for="bi-documents">
-              <span class="knowledge-drop-icon">↥</span>
-              <strong>Upload files or photos</strong>
-              <span class="knowledge-drop-sub">or <em>browse from your device</em></span>
-              <small>Rate cards, menus, catalogues, brochures, documents and product photos · Up to 5 MB each</small>
-            </label>
+        <div class="bi3">
+          <article><span class="n">1</span><h3>Upload files</h3><p>Price list, menu, brochure or policies.</p>
+            <label class="drop" for="bi-documents"><strong>Choose files</strong><small>PDF, DOCX, TXT, CSV · up to 5 MB</small></label>
             <input id="bi-documents" class="brain-file-input" type="file" accept=".pdf,.docx,.txt,.md,.csv,image/png,image/jpeg,image/webp" multiple>
-            <div id="bi-selected-files" class="knowledge-file-selection">No files selected</div>
-            <div class="knowledge-pane-actions"><span>Files are added to this workspace's knowledge.</span><button type="button" class="brain-button brain-button-dark" id="bi-upload-documents">Add files</button></div>
+            <div id="bi-selected-files" class="brain-selected-files">No files selected</div>
+            <button type="button" class="go" id="bi-upload-documents">Upload</button>
             <div id="bi-document-status" class="brain-import-feedback" role="status" aria-live="polite"></div>
-          </div>
-          <div class="knowledge-pane knowledge-input-card" data-knowledge-pane="website">
-            <div class="knowledge-pane-intro"><span class="knowledge-pane-symbol">↗</span><div><strong>Paste website link</strong><small>Import public information such as services, prices, contact details and opening hours.</small></div></div>
-            <div class="knowledge-link-row"><input id="bi-website-url" type="url" placeholder="https://yourbusiness.com"><button type="button" class="brain-button brain-button-dark" id="bi-import-website">Import website</button></div>
+          </article>
+          <article><span class="n">2</span><h3>Paste website link</h3><p>We'll read what's on your site.</p>
+            <input id="bi-website-url" type="url" placeholder="https://yourbusiness.com" aria-label="Website link">
+            <button type="button" class="go" id="bi-import-website">Import site ↗</button>
             <div id="bi-website-status" class="brain-import-feedback" role="status" aria-live="polite"></div>
-          </div>
-          <div class="knowledge-pane knowledge-input-card" data-knowledge-pane="text">
-            <div class="knowledge-pane-intro"><span class="knowledge-pane-symbol">≡</span><div><strong>Type anything else</strong><small>Add business details, FAQs, policies, current offers or instructions in your own words.</small></div></div>
-            <textarea id="bi-knowledge-text" class="knowledge-paste" rows="5" placeholder="Business name and type, address, timings, contact number, services and prices, delivery or refund policies, FAQs, current offers… Anything you want ColdCloud to know."></textarea>
-            <div class="knowledge-pane-actions"><span>Text is saved as a knowledge source.</span><button type="button" class="brain-button brain-button-dark" id="bi-save-knowledge">Save text</button></div>
+          </article>
+          <article><span class="n">3</span><h3>Type anything else</h3><p>Offers, timings, common questions.</p>
+            <textarea id="bi-knowledge-text" rows="5" aria-label="Anything else" placeholder="e.g. Open 10 am to 8 pm. Free delivery above ₹500."></textarea>
+            <button type="button" class="go" id="bi-save-knowledge">Save</button>
             <div id="bi-text-status" class="brain-import-feedback" role="status" aria-live="polite"></div>
-          </div>
+          </article>
         </div>
-        <div class="knowledge-review-grid">
-          <section class="knowledge-review-card knowledge-received-card">
-            <div class="knowledge-review-heading"><div><span class="knowledge-review-kicker">SOURCE REVIEW</span><h3>What we received</h3><p>Open any item to read what ColdCloud picked up. Add missing details in the third box above.</p></div><span class="knowledge-review-icon">↳</span></div>
-            <div id="got-list" class="knowledge-received-list"><div class="knowledge-review-empty">Your uploaded files, website and notes will appear here.</div></div>
-          </section>
-          <section class="knowledge-review-card">
-            <div class="knowledge-review-heading"><div><span class="knowledge-review-kicker">AUTOMATIC CHECK</span><h3>What's included</h3><p>A quick check of the information provided. Review the results before going live.</p></div><span class="knowledge-review-icon">✓</span></div>
-            <ul id="got-check" class="knowledge-check-list"><li><span>Products or services with prices</span><b>Not checked</b></li><li><span>Contact number and timings</span><b>Not checked</b></li><li><span>Address</span><b>Not checked</b></li><li><span>Policies and delivery</span><b>Not checked</b></li><li><span>Current offers</span><b>Not checked</b></li></ul>
-          </section>
-          <section id="bi-must" class="knowledge-review-card knowledge-missing-card">
-            <div class="knowledge-review-heading"><div><span class="knowledge-review-kicker">ESSENTIAL DETAILS</span><h3>We still need these</h3><p>Only answer what ColdCloud couldn't find in your sources.</p></div><span class="knowledge-review-icon">!</span></div>
-            <div class="knowledge-missing-field" data-must="Business name and type"><label for="m1">Business name and type</label><div><input id="m1" placeholder="e.g. Sharma Sweets, sweet shop"><button type="button" data-save-must="Business name and type">Save</button></div></div>
-            <div class="knowledge-missing-field" data-must="Products and prices"><label for="m2">Products or services with prices</label><div><input id="m2" placeholder="e.g. Cakes from ₹500, custom orders"><button type="button" data-save-must="Products and prices">Save</button></div></div>
-            <div class="knowledge-missing-field" data-must="Address, timings and contact"><label for="m3">Address, timings and contact number</label><div><input id="m3" placeholder="Address · 10 am–8 pm · phone number"><button type="button" data-save-must="Address, timings and contact">Save</button></div></div>
-            <div id="bi-must-status" class="brain-import-feedback" role="status" aria-live="polite"></div>
-          </section>
+        <div class="must got"><h3>What we received</h3><p class="hint">Open any item to read exactly what was picked up. If something is missing, add it in box 3.</p><div id="got-list"></div></div>
+        <div class="must"><h3>What's included</h3><p class="hint">A quick automatic check. Please read and confirm.</p><ul id="got-check"></ul></div>
+        <div id="bi-must" class="must"><h3>We still need these</h3>
+          <div data-must="Business name and type"><label for="m1">Business name and type</label><input id="m1" placeholder="e.g. Sharma Sweets, sweet shop"><button type="button" data-save-must="Business name and type">Save</button></div>
+          <div data-must="Products and prices"><label for="m2">Products or services with prices</label><input id="m2" placeholder="Type them, or upload a price list in box 1"><button type="button" data-save-must="Products and prices">Save</button></div>
+          <div data-must="Address, timings and contact"><label for="m3">Address, timings and contact number</label><input id="m3" placeholder="e.g. MG Road, Pune · 10–8 · phone"><button type="button" data-save-must="Address, timings and contact">Save</button></div>
+          <p id="bi-must-status" class="brain-import-feedback" role="status" aria-live="polite"></p>
         </div>
         <div class="knowledge-library">
           <div class="knowledge-library-head"><div><h3>Knowledge sources</h3><p>Track what ColdCloud has learned from each source.</p></div><span id="bi-source-count">0 sources</span></div>
