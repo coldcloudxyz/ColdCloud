@@ -1631,6 +1631,17 @@ button.ghost:hover,.ghost:hover,.secondary:hover{background:#f8f4fb!important;bo
 .channel-detail-card ol{padding-left:20px}
 @media(max-width:850px){.channel-detail-layout{grid-template-columns:1fr}}
 
+
+.website-action-grid,.website-connector-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.website-action-item,.website-connector{display:flex;align-items:center;gap:11px;padding:13px;border:1px solid #eee8f1;border-radius:12px;background:#fff;min-width:0}
+.website-action-icon,.website-connector-logo{width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:#f2eafa;color:#7927c8;display:grid;place-items:center;font-weight:700}
+.website-action-item>div,.website-connector>div:nth-child(2){min-width:0;flex:1}
+.website-action-item strong,.website-connector strong{display:block;font-size:12px;color:#302638}
+.website-action-item small,.website-connector small{display:block;font-size:11px;line-height:1.45;color:#817987;margin-top:4px}
+.website-action-state{font-size:10px;color:#7927c8;white-space:nowrap}
+.website-connector .channel-status{font-size:10px;white-space:nowrap}
+@media(max-width:760px){.website-action-grid,.website-connector-grid{grid-template-columns:1fr}.website-action-state{display:none}}
+
 </style>
 
 </head>
@@ -2118,7 +2129,39 @@ button.ghost:hover,.ghost:hover,.secondary:hover{background:#f8f4fb!important;bo
      <div id="channel-detail-whatsapp" hidden><p>Connect the business's WhatsApp Business account through Meta's official onboarding flow.</p><button class="channel-action integration-connect" data-provider="WhatsApp" type="button"><span>Continue with Meta</span></button><p class="channel-detail-help">You will authorise the account in Meta. ColdCloud never asks for your WhatsApp password.</p></div>
      <div id="channel-detail-telegram" hidden><p>Telegram integration setup will be added here. This page will hold bot connection, permissions and testing.</p><span class="channel-status planned">Coming soon</span></div>
     </div>
-    <div class="channel-detail-card"><div class="eyebrow">CUSTOMISATION</div><h2>Assistant appearance</h2><p>Control how the assistant appears to visitors. More appearance settings will be added here.</p><div class="channel-detail-options"><span>Brand colours</span><span>Welcome message</span><span>Widget position</span><span>Launcher label</span></div></div>
+    <div class="channel-detail-card">
+     <div class="eyebrow">CUSTOMER EXPERIENCE</div><h2>How customers reach your assistant</h2>
+     <p>Use the ColdCloud chat interface, or connect an existing supported chat provider to route conversations to your business assistant.</p>
+     <div class="channel-detail-options"><span>ColdCloud widget</span><span>Embedded chat</span><span>Existing chat provider</span></div>
+     <div class="channel-detail-help">Existing chat providers require a provider-specific API or webhook integration. A universal connector is not assumed.</div>
+    </div>
+    <div class="channel-detail-card">
+     <div class="eyebrow">BUSINESS ACTIONS</div><h2>What your assistant can do</h2>
+     <p>Connect business systems so the assistant can look up information and complete approved customer workflows.</p>
+     <div class="website-action-grid">
+      <div class="website-action-item"><span class="website-action-icon">⌕</span><div><strong>Search products & services</strong><small>Find catalogue items, service details and connected availability.</small></div><span class="website-action-state">Knowledge</span></div>
+      <div class="website-action-item"><span class="website-action-icon">▦</span><div><strong>Bookings & appointments</strong><small>Check live availability and request or create bookings with permission.</small></div><span class="website-action-state">Connect system</span></div>
+      <div class="website-action-item"><span class="website-action-icon">＋</span><div><strong>Capture customer details</strong><small>Collect consented contact details and enquiry information.</small></div><span class="website-action-state">Built-in flow</span></div>
+      <div class="website-action-item"><span class="website-action-icon">↗</span><div><strong>Run business workflows</strong><small>Send approved requests to connected tools and APIs.</small></div><span class="website-action-state">Connect system</span></div>
+     </div>
+    </div>
+    <div class="channel-detail-card">
+     <div class="eyebrow">CONNECTED BUSINESS TOOLS</div><h2>Where customer requests go</h2>
+     <p>Choose where ColdCloud can read information or save customer details. Each connection will be authorised by the business.</p>
+     <div class="website-connector-grid">
+      <div class="website-connector"><div class="website-connector-logo">▤</div><div><strong>Google Sheets</strong><small>Save leads, enquiries and booking requests.</small></div><span class="channel-status planned">Connect</span></div>
+      <div class="website-connector"><div class="website-connector-logo">▣</div><div><strong>Google Calendar</strong><small>Check availability and create approved events.</small></div><span class="channel-status planned">Connect</span></div>
+      <div class="website-connector"><div class="website-connector-logo">▧</div><div><strong>CRM</strong><small>Send leads and customer details to your CRM.</small></div><span class="channel-status planned">Connect</span></div>
+      <div class="website-connector"><div class="website-connector-logo">⌘</div><div><strong>Booking software</strong><small>Search availability and manage reservations.</small></div><span class="channel-status planned">Connect</span></div>
+      <div class="website-connector"><div class="website-connector-logo">{ }</div><div><strong>Custom API / Webhook</strong><small>Connect your own business system and actions.</small></div><span class="channel-status planned">Connect</span></div>
+     </div>
+     <p class="channel-detail-help">Connectors shown here are planned setup options; OAuth, permissions and live actions must be implemented and tested before they can be used.</p>
+    </div>
+    <div class="channel-detail-card">
+     <div class="eyebrow">SAFE AUTOMATION</div><h2>Business permissions</h2>
+     <p>ColdCloud should only perform actions the business explicitly enables. It must verify live information, collect required details, ask for confirmation when needed and report success only after the connected system confirms the action.</p>
+     <div class="channel-detail-options"><span>Read knowledge</span><span>Search availability</span><span>Save leads</span><span>Request booking</span><span>Confirm actions</span></div>
+    </div>
    </div>
    <aside class="channel-detail-side"><div class="channel-detail-card"><div class="eyebrow">SETUP GUIDE</div><h2>How it works</h2><ol><li>Connect your channel.</li><li>Configure your assistant.</li><li>Test the customer experience.</li><li>Publish when ready.</li></ol></div><div class="channel-detail-card"><div class="eyebrow">SECURITY</div><p>Your channel uses your workspace's business knowledge. Customer data stays within your workspace.</p></div></aside>
   </div>
