@@ -2118,7 +2118,7 @@ button.ghost:hover,.ghost:hover,.secondary:hover{background:#f8f4fb!important;bo
      <div id="channel-detail-website">
       <label for="website-widget-domain">Website URL</label><input id="website-widget-domain" type="url" placeholder="https://yourbusiness.com" autocomplete="url" required>
       <button class="channel-action" type="button" data-action="website-widget-save">Generate install code</button>
-      <div id="website-widget-code-wrap" hidden><label for="website-widget-code">Installation code</label><textarea id="website-widget-code" readonly rows="3"></textarea><button class="channel-action secondary" type="button" data-action="website-widget-copy">Copy installation code</button><p id="website-widget-status" class="channel-detail-help">Paste this code before the closing body tag on your website.</p></div>
+      <p id="website-widget-status" class="channel-detail-help" role="status" aria-live="polite">Enter your website URL to generate an installation code.</p><div id="website-widget-code-wrap" hidden><label for="website-widget-code">Installation code</label><textarea id="website-widget-code" readonly rows="3"></textarea><button class="channel-action secondary" type="button" data-action="website-widget-copy">Copy installation code</button></div>
      </div>
      <div id="website-business-integrations" class="channel-detail-card" style="margin-top:16px">
       <div class="eyebrow">BUSINESS INTEGRATIONS</div>
@@ -3952,7 +3952,7 @@ if(action==="website-widget-save"){
  a.disabled=true;a.textContent="Generating…";
  const result=await apiRequest("/api/website-widget",{method:"POST",body:JSON.stringify({domain:value,mode:"floating"})});
  a.disabled=false;a.textContent="Generate install code";
- if(!result?.ok||!result.snippet){status.textContent=apiLastError||result?.error||"Could not connect this website.";return}
+ if(!result?.ok||!result.snippet){wrap.hidden=true;status.textContent=apiLastError||result?.error||"Could not generate install code. Please try again.";return}
  status.textContent="Domain saved · Add the code below to your website to activate chat.";
  wrap.hidden=false;code.value=result.snippet;
  const card=a.closest(".channel-card");const badge=card?.querySelector(".channel-status");if(badge){badge.textContent="Install pending";badge.classList.add("planned");}
