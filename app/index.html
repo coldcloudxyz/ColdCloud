@@ -1242,6 +1242,55 @@ a:hover{color:var(--cc-brand)!important}
   .cc-workspace-topbar .profile-chip{width:33px!important;height:33px!important}
 }
 
+
+/* ColdCloud brand palette and signature gradient */
+:root{
+ --cc-brand:#7927c8;
+ --cc-brand-dark:#6420aa;
+ --cc-brand-soft:#f2eafa;
+ --cc-gradient:linear-gradient(105deg,#6d3df5 0%,#a128a8 42%,#d52c83 72%,#ed583f 100%);
+}
+#business-info .business-title-block .eyebrow,
+#business-info .brain-kicker{color:#7927c8!important}
+#business-info .bi3 .n{
+ background:#f2eafa!important;
+ color:#7927c8!important;
+}
+#business-info .brain-button,
+#business-info .brain-button-dark,
+#business-info .bi3 .go,
+#business-info .must button,
+#business-info #bi-build-brain{
+ background:var(--cc-gradient)!important;
+ border:0!important;
+ color:#fff!important;
+ box-shadow:0 3px 8px rgba(121,39,200,.12)!important;
+}
+#business-info .brain-button:hover,
+#business-info .brain-button-dark:hover,
+#business-info .bi3 .go:hover,
+#business-info .must button:hover,
+#business-info #bi-build-brain:hover{
+ filter:brightness(1.04)!important;
+ transform:translateY(-1px)!important;
+}
+#business-info .bi3 input:focus,
+#business-info .bi3 textarea:focus,
+#business-info .must input:focus{
+ outline:none!important;
+ border-color:#b98cde!important;
+ box-shadow:0 0 0 3px rgba(121,39,200,.09)!important;
+}
+#business-info .bi3 .drop{
+ border-color:#cdb3e5!important;
+ background:#fdfaff!important;
+}
+#business-info .bi3 .drop:hover{
+ border-color:#a979d1!important;
+ background:#f8f1fd!important;
+}
+#business-info .must{border-color:#e8deef!important}
+
 </style>
 
 </head>
