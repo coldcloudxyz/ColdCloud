@@ -1155,7 +1155,7 @@ a:hover{color:var(--cc-brand)!important}
 
 
 <style id="business-knowledge-review-ui">
-#business-info .setup-progress-card,#business-info .bi-manual-details{display:none!important}
+#business-info .setup-progress-card{display:none!important}
 #business-info .bi3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 #business-info .bi3 article,#business-info .must{background:#fff;border:1px solid #e7e4ee;border-radius:16px;padding:20px}
 #business-info .bi3 article{display:flex;flex-direction:column;gap:10px}
@@ -1336,7 +1336,7 @@ a:hover{color:var(--cc-brand)!important}
          <div id="bi-brain-result" class="notice" style="display:none;margin:16px 0 0;line-height:1.6"></div>
         </div>
       </div>
-      <details class="bi-manual-details"><summary>Set up your AI agent <span>Answer the questions below so your agent knows what to do</span></summary>
+      <details class="bi-manual-details"><summary>Add or correct business details manually <span>Optional · for anything the sources missed</span></summary>
       <form id="business-info-form" class="brain-profile-form">
         <div class="brain-profile-heading"><div><h3>Tell us about your business</h3><p>Answer each question separately. Skip anything that does not apply; you can update these details anytime.</p></div><span class="brain-step">YOUR BUSINESS</span></div>
         <div class="brain-fields">
@@ -2892,8 +2892,8 @@ websiteButton?.addEventListener("click",async()=>{
 document.getElementById("bi-save-knowledge")?.addEventListener("click",async()=>{
  const el=document.getElementById("bi-knowledge-text"),text=el?.value.trim();if(!text)return ccAlert("Paste some business information first.");
  const button=document.getElementById("bi-save-knowledge");button.disabled=true;button.textContent="Saving…";
- try{if(await addBusinessKnowledge({sourceType:"manual",title:"Pasted business information",text},"bi-document-status"))el.value="";}
- finally{button.disabled=false;button.textContent="Save text";}
+ try{if(await addBusinessKnowledge({sourceType:"manual",title:"Pasted business information",text},"bi-text-status"))el.value="";}
+ finally{button.disabled=false;button.textContent="Save";}
 });
 const documentInput=document.getElementById("bi-documents");
 documentInput?.addEventListener("change",()=>{
