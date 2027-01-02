@@ -1812,8 +1812,8 @@ export default {
         if(!/^[a-f0-9-]{30,40}$/i.test(publicId))return new Response("/* invalid widget */",{status:400,headers:{"content-type":"application/javascript"}});
         const widget=await env.DB.prepare("SELECT public_id,domain,status FROM website_widgets WHERE public_id=? AND status='active' LIMIT 1").bind(publicId).first();
         if(!widget)return new Response("/* widget unavailable */",{status:404,headers:{"content-type":"application/javascript"}});
-        let origin="",host="";try{origin=new URL(req.headers.get("Referer")||"").origin;host=new URL(origin).hostname.toLowerCase().replace(/^www\\./,"")}catch{}
-        const domain=String(widget.domain||"").toLowerCase().replace(/^www\\./,"");
+        let origin="",host="";try{origin=new URL(req.headers.get("Referer")||"").origin;host=new URL(origin).hostname.toLowerCase().replace(/^www\./,"")}catch{}
+        const domain=String(widget.domain||"").toLowerCase().replace(/^www\./,"");
         if(!origin||host!==domain||!env.JWT_SECRET)return new Response("/* website domain not authorized */",{status:403,headers:{"content-type":"application/javascript"}});
         const token=await jwt({wid:publicId,domain,exp:Math.floor(Date.now()/1000)+86400},env.JWT_SECRET);
         const js='(()=>{const s=document.currentScript;if(!s)return;const id='+JSON.stringify(publicId)+',token='+JSON.stringify(token)+',mode=s.dataset.mode||"floating",position=s.dataset.position||"right",color=s.dataset.color||"#7927c8",container=s.dataset.container||"#coldcloud-chat";if(document.getElementById("cc-widget-"+id))return;const f=document.createElement("iframe");f.id="cc-widget-"+id;f.title="Chat with us";f.src="https://api.usecoldcloud.xyz/api/widget/frame/"+id+"?token="+encodeURIComponent(token);f.style.cssText=mode==="embedded"?"width:100%;height:560px;border:0;border-radius:18px;":"position:fixed;"+(position==="left"?"left:20px;":"right:20px;")+"bottom:88px;width:360px;height:540px;max-width:calc(100vw - 28px);border:0;border-radius:18px;box-shadow:0 12px 42px #190f2833;z-index:2147483000;display:none;background:white";if(mode==="embedded"){const target=document.querySelector(container);if(!target){console.warn("ColdCloud: embedded container not found");return}target.append(f)}else{const b=document.createElement("button");b.type="button";b.textContent="Chat";b.setAttribute("aria-label","Open chat");b.style.cssText="position:fixed;"+(position==="left"?"left:22px;":"right:22px;")+"bottom:22px;width:58px;height:58px;border:0;border-radius:50%;background:"+color+";color:white;z-index:2147483001;cursor:pointer";b.onclick=()=>f.style.display=f.style.display==="none"?"block":"none";document.body.append(f,b)}})();';
@@ -1836,7 +1836,7 @@ export default {
         if(!token||token.wid!==path[2])return json({ok:false,error:"Chat session expired. Reload the website."},403);
         const widget=await env.DB.prepare("SELECT * FROM website_widgets WHERE public_id=? AND status='active' LIMIT 1").bind(path[2]).first();
         if(!widget)return json({ok:false,error:"This chat is not available."},404);
-        const domain=String(widget.domain||"").toLowerCase().replace(/^www\\./,"");
+        const domain=String(widget.domain||"").toLowerCase().replace(/^www\./,"");
         if(token.domain!==domain)return json({ok:false,error:"Website domain is not authorized."},403);
         const message=String(body.message||"").trim().slice(0,1600);if(!message)return json({ok:false,error:"Write a message first."},400);
         const ip=req.headers.get("CF-Connecting-IP")||"unknown",ipHash=await sha256Hex(path[2]+":"+ip);
