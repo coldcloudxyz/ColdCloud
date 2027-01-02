@@ -1291,6 +1291,73 @@ a:hover{color:var(--cc-brand)!important}
 }
 #business-info .must{border-color:#e8deef!important}
 
+
+/* ColdCloud workspace — unified application design system */
+:root{
+ --cc-brand:#7927c8;
+ --cc-brand-dark:#6420aa;
+ --cc-brand-soft:#f2eafa;
+ --cc-gradient:linear-gradient(105deg,#6d3df5 0%,#a128a8 42%,#d52c83 72%,#ed583f 100%);
+ --cc-canvas:#fbf8fc;
+ --cc-surface:#fff;
+ --cc-border:#e8e1ed;
+ --cc-ink:#19151f;
+ --cc-muted:#706978;
+}
+html,body,.app,.main,.content{background:var(--cc-canvas)!important;color:var(--cc-ink)!important}
+.sidebar,.topbar,.panel,.dashboard-panel,.card,.metric,.dash-metric,.template-metric,
+.sequence-card,.channel-card,.setting-card,.inbox-layout,.inbox-list,.inbox-thread,.inbox-contact{
+ background:var(--cc-surface)!important;
+ border-color:var(--cc-border)!important;
+ box-shadow:0 2px 10px rgba(48,25,65,.025)!important;
+}
+.nav button.active,.nav button.active:hover{
+ background:var(--cc-brand-soft)!important;color:var(--cc-brand-dark)!important;
+}
+.nav button:hover:not(.active){background:#f7f1fb!important;color:var(--cc-ink)!important}
+.eyebrow,.panel-kicker,.brain-kicker,.cc-test-kicker{color:var(--cc-brand-dark)!important}
+h1,h2,h3,h4,.panel-title,.metric-value,.card-title{color:var(--cc-ink)!important}
+.sub,.muted,.help,.description,.metric-label,.panel-subtitle,.setting-help{color:var(--cc-muted)!important}
+button.primary,button.brain-button,button.brain-button-dark,.primary,
+#agent-builder .ag #agent-save,.cc-test-composer button,
+#business-info .bi3 .go,#business-info .must button{
+ background:var(--cc-gradient)!important;
+ border:0!important;color:#fff!important;
+ box-shadow:0 3px 9px rgba(121,39,200,.12)!important;
+}
+button.primary:hover,.primary:hover,.cc-test-composer button:hover,
+#business-info .bi3 .go:hover,#business-info .must button:hover{
+ filter:brightness(1.05)!important;transform:translateY(-1px)!important;
+}
+button.ghost,.ghost,.secondary{
+ border:1px solid var(--cc-border)!important;
+ border-radius:10px!important;background:#fff!important;color:#514a59!important;
+}
+button.ghost:hover,.ghost:hover,.secondary:hover{background:#f8f3fc!important;border-color:#d8c6e8!important}
+input,select,textarea,.search{
+ border-color:#ded5e6!important;border-radius:10px!important;
+ background:#fff!important;color:var(--cc-ink)!important;
+}
+input:focus,select:focus,textarea:focus,.search:focus{
+ outline:none!important;border-color:#b98cde!important;
+ box-shadow:0 0 0 3px rgba(121,39,200,.09)!important;
+}
+.view>.hero h1,.view .hero h1{letter-spacing:-.04em!important}
+#dashboard .dashboard-panel,#dashboard .dash-metric,
+#templates .panel,#analytics .panel,#activity .panel,
+#settings .panel{border-radius:16px!important}
+#dashboard .primary-metric{background:#f2eafa!important;border-color:#e7d9f3!important}
+#dashboard .live-badge{background:#f2eafa!important;color:#6420aa!important}
+#leads .lead-filter.active{background:#f2eafa!important;border-color:#dfc9ef!important;color:#6420aa!important}
+#test-ai .cc-test-message.user p{background:var(--cc-gradient)!important}
+#test-ai .cc-test-avatar,#test-ai .cc-test-message-avatar{background:var(--cc-gradient)!important}
+#test-ai .cc-test-status{background:#fcfaff!important;border-color:var(--cc-border)!important}
+#integrations .channel-status.planned{background:#f2eafa!important;color:#6420aa!important}
+@media(max-width:760px){
+ .content{padding-left:14px!important;padding-right:14px!important}
+ .view>.hero{gap:12px!important}
+}
+
 </style>
 
 </head>
@@ -1567,16 +1634,16 @@ a:hover{color:var(--cc-brand)!important}
 </section>
 
 <section id="test-ai" class="view">
-  <div class="hero"><div><div class="eyebrow">WORKSPACE / AI PLAYGROUND</div><h1>Test AI</h1><p class="sub">Preview how ColdCloud AI responds using your saved Business Brain.</p></div></div>
+  <div class="hero"><div><div class="eyebrow">WORKSPACE / AI PLAYGROUND</div><h1>Test AI</h1><p class="sub">Test responses using your saved business information.</p></div></div>
   <section class="cc-test-lab" id="cc-test-ai">
-    <div class="cc-test-head"><div><span class="cc-test-kicker">LIVE PREVIEW · BUSINESS BRAIN</span><h2>Test your AI</h2><p>See how ColdCloud answers customer questions using your saved business information.</p></div><div class="cc-test-ready"><i></i><span>Private test session</span></div></div>
+    <div class="cc-test-head"><div><span class="cc-test-kicker">AI TEST</span><h2>Test your AI</h2><p>See how ColdCloud answers customer questions using your saved business information.</p></div><div class="cc-test-ready"><i></i><span>Private test session</span></div></div>
     <div class="cc-test-layout">
       <aside class="cc-test-sidebar"><div class="cc-test-side-icon">✳</div><h3>Your business, understood.</h3><p>Ask about products, pricing, policies or customer scenarios. Responses use your saved profile and knowledge.</p><div class="cc-test-checks"><div><b>✓</b><span>Business profile</span></div><div><b>✓</b><span>Verified facts & catalog</span></div><div><b>✓</b><span>Knowledge library</span></div></div><div class="cc-test-safe"><span>◉</span><div><strong>Safe testing mode</strong><small>No messages sent. No leads or automations changed.</small></div></div></aside>
       <div class="cc-test-chat"><div class="cc-test-chatbar"><div class="cc-test-avatar">✳</div><div><strong>ColdCloud AI</strong><small>Business-trained assistant</small></div><button type="button" id="cc-test-reset" class="cc-test-reset">New test ↻</button></div>
         <div class="cc-test-messages" id="cc-test-messages" aria-live="polite"><div class="cc-test-message assistant"><span class="cc-test-message-avatar">✳</span><div><small>ColdCloud AI</small><p>Hey! I'm ready to answer as your business. Try asking about your offer, pricing, delivery, or how I'd handle a customer objection.</p></div></div></div>
         <div class="cc-test-prompts" id="cc-test-prompts"><button type="button" data-test-prompt="What products or services do you offer?">What do you offer?</button><button type="button" data-test-prompt="A customer asks for your price. How would you respond?">Ask about pricing</button><button type="button" data-test-prompt="A customer says your price is too expensive. Handle this objection.">Handle an objection</button></div>
         <form class="cc-test-composer" id="cc-test-form"><textarea id="cc-test-input" rows="1" maxlength="1800" placeholder="Ask a customer question…" aria-label="Ask a test question"></textarea><button type="submit" id="cc-test-send" aria-label="Send message"><span>↑</span></button></form>
-        <div class="cc-test-footnote">Preview only · Verify important business facts before going live.</div>
+        <div class="cc-test-footnote">Test environment · Verify important business facts before use.</div>
       </div>
     </div><div class="cc-test-status" id="cc-test-status" role="status">Your test conversation stays in this browser session and is not saved as a lead.</div>
   </section>
@@ -1719,9 +1786,9 @@ a:hover{color:var(--cc-brand)!important}
     <div class="channels-heading"><div><div class="eyebrow">TEST AND DEPLOY</div><h1>Channels & Integrations</h1><p class="sub">Connect the channels your customers use. Your AI agent can work across them from one workspace.</p></div></div>
     <div class="channels-grid">
       <article class="channel-card">
-        <div class="channel-card-top"><span class="channel-icon channel-website"><img src="https://cdn.simpleicons.org/googlechrome/24202A" alt="Website logo"></span><span class="channel-status planned">Coming soon</span></div>
+        <div class="channel-card-top"><span class="channel-icon channel-website"><img src="https://cdn.simpleicons.org/googlechrome/24202A" alt="Website logo"></span><span class="channel-status planned">Not connected</span></div>
         <h2>Website Chat</h2><p>Add ColdCloud to your website and let your AI agent assist visitors, answer questions and capture leads.</p>
-        <button class="channel-action" type="button" disabled>Website chat · Coming soon</button>
+        <button class="channel-action" type="button" disabled>Website chat · Not connected</button>
         <div class="channel-trust"><div class="channel-trust-head"><span class="trust-shield">♢</span>Built for your business</div><p>Give visitors a consistent experience with answers grounded in your business knowledge.</p><div class="channel-trust-divider"></div><div class="channel-trust-points"><span><i>✓</i> Customizable chat</span><span><i>✓</i> Lead capture</span></div></div>
         <details class="channel-troubleshoot"><summary>Need help? <strong>Learn about setup</strong></summary><div class="channel-troubleshoot-body">Website Chat is not available yet. It will be enabled when the website widget is ready to install.</div></details>
       </article>
@@ -1733,23 +1800,23 @@ a:hover{color:var(--cc-brand)!important}
         <details class="channel-troubleshoot"><summary>Having trouble connecting? <strong>Troubleshoot</strong></summary><div class="channel-troubleshoot-body">Make sure you have access to your Meta Business Portfolio and the WhatsApp Business Account you want to connect. Use an account with permission to manage that business.</div></details>
       </article>
       <article class="channel-card">
-        <div class="channel-card-top"><span class="channel-icon channel-telegram"><img src="https://cdn.simpleicons.org/telegram/229ED9" alt="Telegram logo"></span><span class="channel-status planned">Coming soon</span></div>
+        <div class="channel-card-top"><span class="channel-icon channel-telegram"><img src="https://cdn.simpleicons.org/telegram/229ED9" alt="Telegram logo"></span><span class="channel-status planned">Not connected</span></div>
         <h2>Telegram</h2><p>Bring Telegram customer conversations into your ColdCloud workspace.</p>
-        <button class="channel-action" type="button" disabled>Telegram · Coming soon</button>
+        <button class="channel-action" type="button" disabled>Telegram · Not connected</button>
         <div class="channel-trust"><div class="channel-trust-head"><span class="trust-shield">♢</span>One workspace for conversations</div><p>Manage customer enquiries and AI-assisted replies without switching between tools.</p><div class="channel-trust-divider"></div><div class="channel-trust-points"><span><i>✓</i> Centralized conversations</span><span><i>✓</i> AI-assisted replies</span></div></div>
         <details class="channel-troubleshoot"><summary>Need help? <strong>Learn about setup</strong></summary><div class="channel-troubleshoot-body">Telegram connection is planned and is not available yet.</div></details>
       </article>
       <article class="channel-card">
-        <div class="channel-card-top"><span class="channel-icon channel-messenger"><img src="https://cdn.simpleicons.org/messenger/0866FF" alt="Facebook Messenger logo"></span><span class="channel-status planned">Coming soon</span></div>
+        <div class="channel-card-top"><span class="channel-icon channel-messenger"><img src="https://cdn.simpleicons.org/messenger/0866FF" alt="Facebook Messenger logo"></span><span class="channel-status planned">Not connected</span></div>
         <h2>Facebook Messenger</h2><p>Connect your Facebook Page and manage customer messages from your workspace.</p>
-        <button class="channel-action" type="button" disabled>Messenger · Coming soon</button>
+        <button class="channel-action" type="button" disabled>Messenger · Not connected</button>
         <div class="channel-trust"><div class="channel-trust-head"><span class="trust-shield">♢</span>Connected to your business</div><p>Bring Page enquiries into one place and prepare them for AI-assisted handling.</p><div class="channel-trust-divider"></div><div class="channel-trust-points"><span><i>✓</i> Page-based messaging</span><span><i>✓</i> Unified inbox</span></div></div>
         <details class="channel-troubleshoot"><summary>Need help? <strong>Learn about setup</strong></summary><div class="channel-troubleshoot-body">Facebook Messenger connection is planned and is not available yet.</div></details>
       </article>
       <article class="channel-card">
-        <div class="channel-card-top"><span class="channel-icon channel-instagram"><img src="https://cdn.simpleicons.org/instagram/C13584" alt="Instagram logo"></span><span class="channel-status planned">Coming soon</span></div>
+        <div class="channel-card-top"><span class="channel-icon channel-instagram"><img src="https://cdn.simpleicons.org/instagram/C13584" alt="Instagram logo"></span><span class="channel-status planned">Not connected</span></div>
         <h2>Connect Instagram</h2><p>Bring Instagram Direct Messages into your customer conversations with ColdCloud.</p>
-        <button class="channel-action" type="button" disabled>Instagram · Coming soon</button>
+        <button class="channel-action" type="button" disabled>Instagram · Not connected</button>
         <div class="channel-trust"><div class="channel-trust-head"><span class="trust-shield">♢</span>Official Meta API Integration</div><p>When available, connect using Meta's official Instagram APIs and authorization process.</p><div class="channel-trust-divider"></div><div class="channel-trust-points"><span><i>✓</i> Official Meta authorization</span><span><i>✓</i> Secure connection</span></div></div>
         <details class="channel-troubleshoot"><summary>Need help? <strong>Learn about setup</strong></summary><div class="channel-troubleshoot-body">Instagram connection is planned and is not available yet.</div></details>
       </article>
