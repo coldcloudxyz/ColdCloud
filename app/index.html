@@ -1613,6 +1613,24 @@ button.ghost:hover,.ghost:hover,.secondary:hover{background:#f8f4fb!important;bo
 .website-widget-setup .channel-action{width:100%;margin:3px 0 8px;background:#7927c8;color:#fff;border:0;border-radius:9px;padding:11px 14px;font-weight:650}
 .website-widget-status{font-size:11px;line-height:1.5;color:#706978;margin:6px 0 12px}
 
+
+.channel-back{border:0;background:transparent;color:#7927c8;font:600 13px inherit;padding:0;margin:0 0 18px;cursor:pointer}
+.channel-detail-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(240px,1fr);gap:18px;align-items:start}
+.channel-detail-main,.channel-detail-side{display:grid;gap:16px}
+.channel-detail-card{background:#fff;border:1px solid #e9e3ec;border-radius:16px;padding:22px;box-shadow:0 2px 10px rgba(31,20,42,.025)}
+.channel-detail-card h2{font-size:18px;margin:8px 0 12px;color:#19151f}
+.channel-detail-card p,.channel-detail-card li{font-size:13px;line-height:1.65;color:#716a78}
+.channel-detail-card label{display:block;font-size:12px;font-weight:650;margin:18px 0 7px;color:#302638}
+.channel-detail-card input,.channel-detail-card textarea{width:100%;padding:12px;border:1px solid #ded5e6;border-radius:9px;background:#fff;color:#19151f;font:13px inherit}
+.channel-detail-card textarea{font-family:ui-monospace,monospace;font-size:11px}
+.channel-detail-card .channel-action{margin-top:12px;width:100%;background:#7927c8;color:#fff;border:0;border-radius:10px;padding:12px 15px;font-weight:650}
+.channel-detail-card .channel-action.secondary{background:#f2eafa;color:#7927c8}
+.channel-detail-card [hidden]{display:none!important}
+.channel-detail-card-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.channel-detail-options{display:flex;flex-wrap:wrap;gap:8px}.channel-detail-options span{background:#f6f1fa;border-radius:9px;padding:9px 12px;font-size:12px;color:#5b426d}
+.channel-detail-card ol{padding-left:20px}
+@media(max-width:850px){.channel-detail-layout{grid-template-columns:1fr}}
+
 </style>
 
 </head>
@@ -2043,7 +2061,7 @@ button.ghost:hover,.ghost:hover,.secondary:hover{background:#f8f4fb!important;bo
       <article class="channel-card">
         <div class="channel-card-top"><span class="channel-icon channel-website"><img src="https://cdn.simpleicons.org/googlechrome/24202A" alt="Website logo"></span><span class="channel-status planned">Not connected</span></div>
         <h2>Website Chat</h2><p>Add ColdCloud to your website and let your AI agent assist visitors, answer questions and capture leads.</p>
-        <button class="channel-action" type="button" data-action="website-widget-setup">Connect website</button>
+        <button class="channel-action" type="button" data-action="open-channel" data-channel="website">Open Website Chat setup <span>→</span></button>
         <div id="website-widget-setup" class="website-widget-setup" hidden>
           <label for="website-widget-domain">Your website domain</label>
           <input id="website-widget-domain" type="url" placeholder="https://yourbusiness.com" autocomplete="url">
@@ -2061,14 +2079,14 @@ button.ghost:hover,.ghost:hover,.secondary:hover{background:#f8f4fb!important;bo
       <article class="channel-card">
         <div class="channel-card-top"><span class="channel-icon channel-whatsapp"><img src="https://cdn.simpleicons.org/whatsapp/20A66A" alt="WhatsApp logo"></span><span class="channel-status" id="wa-channel-status">Not connected</span></div>
         <h2>Connect WhatsApp Business</h2><p>Connect your WhatsApp Business account through Meta's official onboarding flow.</p>
-        <button class="channel-action integration-connect" data-provider="WhatsApp" type="button"><span>Continue to WhatsApp Login</span></button>
+        <button class="channel-action" data-action="open-channel" data-channel="whatsapp" type="button">Open WhatsApp setup <span>→</span></button>
         <div class="channel-trust"><div class="channel-trust-head"><span class="trust-shield">♢</span>Official Meta API Integration</div><p>Connect through Meta's official WhatsApp Business Platform. You stay in control of your business account and permissions.</p><div class="channel-trust-divider"></div><div class="channel-trust-points"><span><i>✓</i> Official Meta authorization</span><span><i>✓</i> Secure connection</span></div></div>
         <details class="channel-troubleshoot"><summary>Having trouble connecting? <strong>Troubleshoot</strong></summary><div class="channel-troubleshoot-body">Make sure you have access to your Meta Business Portfolio and the WhatsApp Business Account you want to connect. Use an account with permission to manage that business.</div></details>
       </article>
       <article class="channel-card">
         <div class="channel-card-top"><span class="channel-icon channel-telegram"><img src="https://cdn.simpleicons.org/telegram/229ED9" alt="Telegram logo"></span><span class="channel-status planned">Not connected</span></div>
         <h2>Telegram</h2><p>Bring Telegram customer conversations into your ColdCloud workspace.</p>
-        <button class="channel-action" type="button" disabled>Telegram · Not connected</button>
+        <button class="channel-action" type="button" data-action="open-channel" data-channel="telegram">Open Telegram setup <span>→</span></button>
         <div class="channel-trust"><div class="channel-trust-head"><span class="trust-shield">♢</span>One workspace for conversations</div><p>Manage customer enquiries and AI-assisted replies without switching between tools.</p><div class="channel-trust-divider"></div><div class="channel-trust-points"><span><i>✓</i> Centralized conversations</span><span><i>✓</i> AI-assisted replies</span></div></div>
         <details class="channel-troubleshoot"><summary>Need help? <strong>Learn about setup</strong></summary><div class="channel-troubleshoot-body">Telegram connection is planned and is not available yet.</div></details>
       </article>
@@ -2089,6 +2107,30 @@ button.ghost:hover,.ghost:hover,.secondary:hover{background:#f8f4fb!important;bo
     </div>
   </div>
 </section>
+
+<section id="channel-detail" class="view">
+ <div class="channels-page">
+  <div class="channels-heading"><div><button class="channel-back" type="button" data-action="back-channels">← Back to Channels</button><div class="eyebrow">CHANNEL CONFIGURATION</div><h1 id="channel-detail-title">Website Chat</h1><p class="sub" id="channel-detail-subtitle">Install and customise ColdCloud on your website.</p></div></div>
+  <div class="channel-detail-layout">
+   <div class="channel-detail-main">
+    <div class="channel-detail-card">
+     <div class="channel-detail-card-head"><div><div class="eyebrow">CONNECTION</div><h2 id="channel-connection-title">Connect your website</h2></div><span id="channel-detail-status" class="channel-status planned">Not connected</span></div>
+     <div id="channel-detail-website">
+      <label for="website-widget-domain">Website URL</label><input id="website-widget-domain" type="url" placeholder="https://yourbusiness.com" autocomplete="url">
+      <p class="channel-detail-help">Enter the domain where you want your ColdCloud assistant to appear.</p>
+      <button class="channel-action" type="button" data-action="website-widget-save">Generate install code</button>
+      <div id="website-widget-code-wrap" hidden><label for="website-widget-code">Installation code</label><textarea id="website-widget-code" readonly rows="3"></textarea><button class="channel-action secondary" type="button" data-action="website-widget-copy">Copy installation code</button><p id="website-widget-status" class="channel-detail-help">Paste this code before the closing body tag on your website.</p></div>
+     </div>
+     <div id="channel-detail-whatsapp" hidden><p>Connect the business's WhatsApp Business account through Meta's official onboarding flow.</p><button class="channel-action integration-connect" data-provider="WhatsApp" type="button"><span>Continue with Meta</span></button><p class="channel-detail-help">You will authorise the account in Meta. ColdCloud never asks for your WhatsApp password.</p></div>
+     <div id="channel-detail-telegram" hidden><p>Telegram integration setup will be added here. This page will hold bot connection, permissions and testing.</p><span class="channel-status planned">Coming soon</span></div>
+    </div>
+    <div class="channel-detail-card"><div class="eyebrow">CUSTOMISATION</div><h2>Assistant appearance</h2><p>Control how the assistant appears to visitors. More appearance settings will be added here.</p><div class="channel-detail-options"><span>Brand colours</span><span>Welcome message</span><span>Widget position</span><span>Launcher label</span></div></div>
+   </div>
+   <aside class="channel-detail-side"><div class="channel-detail-card"><div class="eyebrow">SETUP GUIDE</div><h2>How it works</h2><ol><li>Connect your channel.</li><li>Configure your assistant.</li><li>Test the customer experience.</li><li>Publish when ready.</li></ol></div><div class="channel-detail-card"><div class="eyebrow">SECURITY</div><p>Your channel uses your workspace's business knowledge. Customer data stays within your workspace.</p></div></aside>
+  </div>
+ </div>
+</section>
+
 
 <section id="settings" class="view">
   <div class="hero"><div><h1>Settings</h1><p class="sub">Manage your account settings.</p></div></div>
@@ -2655,7 +2697,7 @@ function showView(id){
  currentViewId=id;
  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));
  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===id));
- document.getElementById("top-title").textContent=({dashboard:"Overview",leads:"Conversations / Inbox",analytics:"Performance",settings:"Settings","business-info":"Knowledge Base","agent-builder":"AI Agent","test-ai":"AI Testing Lab",integrations:"Channels & Integrations","customer-memory":"Customer Memory"})[id]||id[0].toUpperCase()+id.slice(1);
+ document.getElementById("top-title").textContent=({dashboard:"Overview",leads:"Conversations / Inbox",analytics:"Performance",settings:"Settings","business-info":"Knowledge Base","agent-builder":"AI Agent","test-ai":"AI Testing Lab",integrations:"Channels & Integrations","channel-detail":"Channel Configuration","customer-memory":"Customer Memory"})[id]||id[0].toUpperCase()+id.slice(1);
  if(id==="dashboard")renderDashboard();if(id==="leads")renderLeads();if(id==="automations")renderAutomations();if(id==="templates")renderTemplates();if(id==="sequences")renderSequences();if(id==="activity")renderActivity();if(id==="analytics")renderAnalytics();if(id==="settings")renderSettings();if(id==="business-info")renderBusinessInfo();if(id==="customer-memory")renderCustomerMemory();if(id==="agent-builder")renderAgentBuilder();
 }
 document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>showView(b.dataset.view));
@@ -3842,7 +3884,19 @@ document.addEventListener("click",async e=>{
  const waClose=e.target.closest("[data-action=\"close-wa-meta\"]");
  if(waClose){closeWhatsAppConnect();return}
  const a=e.target.closest("[data-action]");if(!a)return;const action=a.dataset.action;
- if(action==="show-capture-sources"){document.getElementById("capture-sources-panel").hidden=false;document.getElementById("lead-list-content").hidden=true;return}if(action==="hide-capture-sources"){document.getElementById("capture-sources-panel").hidden=true;document.getElementById("lead-list-content").hidden=false;return}if(action==="website-widget-setup"){
+ if(action==="show-capture-sources"){document.getElementById("capture-sources-panel").hidden=false;document.getElementById("lead-list-content").hidden=true;return}if(action==="hide-capture-sources"){document.getElementById("capture-sources-panel").hidden=true;document.getElementById("lead-list-content").hidden=false;return}if(action==="open-channel"){
+ const channel=String(a.dataset.channel||"website"),labels={website:["Website Chat","Install ColdCloud on your website and customise the visitor experience."],whatsapp:["WhatsApp Business","Connect your official WhatsApp Business account."],telegram:["Telegram","Configure your Telegram channel."]};
+ const meta=labels[channel]||labels.website;
+ document.getElementById("channel-detail-title").textContent=meta[0];document.getElementById("channel-detail-subtitle").textContent=meta[1];
+ document.getElementById("channel-detail-website").hidden=channel!=="website";document.getElementById("channel-detail-whatsapp").hidden=channel!=="whatsapp";document.getElementById("channel-detail-telegram").hidden=channel!=="telegram";
+ document.getElementById("channel-connection-title").textContent=channel==="website"?"Connect your website":channel==="whatsapp"?"Connect WhatsApp Business":"Connect Telegram";
+ const status=document.getElementById("channel-detail-status");status.textContent=channel==="telegram"?"Coming soon":"Not connected";status.classList.toggle("planned",channel!=="whatsapp");
+ showView("channel-detail");
+ if(channel==="website"){const result=await apiRequest("/api/website-widget");const domain=document.getElementById("website-widget-domain"),wrap=document.getElementById("website-widget-code-wrap"),code=document.getElementById("website-widget-code"),msg=document.getElementById("website-widget-status");if(result?.widget){domain.value="https://"+result.widget.domain;wrap.hidden=!result.snippet;if(result.snippet)code.value=result.snippet;if(msg)msg.textContent="Install code ready · "+result.widget.domain;status.textContent=result.widget.status==="active"?"Install pending":"Not connected";}}
+ return;
+}
+if(action==="back-channels"){showView("integrations");return;}
+if(action==="website-widget-setup"){
  const panel=document.getElementById("website-widget-setup"),status=document.getElementById("website-widget-status"),domain=document.getElementById("website-widget-domain"),wrap=document.getElementById("website-widget-code-wrap"),code=document.getElementById("website-widget-code");
  if(!panel)return;panel.hidden=!panel.hidden;if(panel.hidden)return;
  const result=await apiRequest("/api/website-widget");
