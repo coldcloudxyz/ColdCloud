@@ -112,6 +112,20 @@ async function decryptSecret(value, secret) {
   return new TextDecoder().decode(plain);
 }
 
+
+async function verifySignedState(token, secret) {
+  try { const parts=String(token||"").split("."); if(parts.length!==3)return null; const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(secret),{name:"HMAC",hash:"SHA-256"},false,["verify"]); const sig=Uint8Array.from(unb64(parts[2]),c=>c.charCodeAt(0)); if(!await crypto.subtle.verify("HMAC",key,sig,new TextEncoder().encode(parts[0]+"."+parts[1])))return null; const payload=JSON.parse(unb64(parts[1])); return Number(payload.exp||0)>Date.now()/1000?payload:null; } catch{return null;}
+}
+async function ensureGoogleConnectionsTable(env) {
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS google_connections (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, provider TEXT NOT NULL, google_account_id TEXT NOT NULL, email TEXT NOT NULL, access_token_encrypted TEXT NOT NULL, refresh_token_encrypted TEXT, scope TEXT NOT NULL, token_expires_at TEXT, status TEXT NOT NULL DEFAULT 'connected', created_at TEXT NOT NULL, updated_at TEXT NOT NULL, UNIQUE(workspace_id,provider))").run();
+  await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_google_connections_workspace ON google_connections(workspace_id,status)").run();
+}
+function googleScopes(integration) {
+  if(integration==="calendar")return "https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/userinfo.email openid";
+  if(integration==="sheets")return "https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email openid";
+  return "";
+}
+
 async function verifyGoogleIdToken(idToken, env) {
   const parts=String(idToken||"").split(".");
   if(parts.length!==3) throw new Error("Invalid Google credential");
@@ -1447,7 +1461,29 @@ export default {
         if (req.method === "POST") return await processMetaWebhook(req, env);
       }
 
-      // Public website contact form -> Google Apps Script -> Google Sheets.
+      
+      if(path[0]==="integrations"&&path[1]==="google"&&path[2]==="callback"&&req.method==="GET"){
+        const state=await verifySignedState(url.searchParams.get("state"),env.JWT_SECRET);
+        if(!state||state.provider!=="google"||!state.workspaceId||!state.userId||!["calendar","sheets"].includes(state.integration))return json({ok:false,error:"Google connection request expired or invalid."},400);
+        if(url.searchParams.get("error"))return Response.redirect("https://usecoldcloud.xyz/app/index.html?google_connect=cancelled",302);
+        const code=String(url.searchParams.get("code")||"");if(!code)return json({ok:false,error:"Google did not return an authorization code."},400);
+        if(!env.GOOGLE_CLIENT_ID||!env.GOOGLE_CLIENT_SECRET||!env.GOOGLE_REDIRECT_URI||!env.GOOGLE_TOKEN_ENCRYPTION_KEY)return json({ok:false,error:"Google OAuth is not fully configured on the ColdCloud Worker."},503);
+        const params=new URLSearchParams({code,client_id:env.GOOGLE_CLIENT_ID,client_secret:env.GOOGLE_CLIENT_SECRET,redirect_uri:env.GOOGLE_REDIRECT_URI,grant_type:"authorization_code"});
+        const tokenRes=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:params});
+        const tokenData=await tokenRes.json().catch(()=>({}));if(!tokenRes.ok||!tokenData.access_token)return json({ok:false,error:tokenData.error_description||"Google authorization exchange failed."},400);
+        const profileRes=await fetch("https://www.googleapis.com/oauth2/v3/userinfo",{headers:{Authorization:"Bearer "+tokenData.access_token}});
+        const profile=await profileRes.json().catch(()=>({}));if(!profileRes.ok||!profile.sub||!profile.email)return json({ok:false,error:"Could not verify the connected Google account."},502);
+        await ensureGoogleConnectionsTable(env);
+        const provider=state.integration==="calendar"?"google_calendar":"google_sheets";
+        const existing=await env.DB.prepare("SELECT id,refresh_token_encrypted FROM google_connections WHERE workspace_id=? AND provider=? LIMIT 1").bind(state.workspaceId,provider).first();
+        const refresh=tokenData.refresh_token?await encryptSecret(tokenData.refresh_token,env.GOOGLE_TOKEN_ENCRYPTION_KEY):existing?.refresh_token_encrypted||null;
+        const stamp=now(),expires=new Date(Date.now()+Number(tokenData.expires_in||3600)*1000).toISOString();
+        const data={id:existing?.id||uid(),workspace_id:state.workspaceId,provider,google_account_id:String(profile.sub),email:String(profile.email).toLowerCase(),access_token_encrypted:await encryptSecret(tokenData.access_token,env.GOOGLE_TOKEN_ENCRYPTION_KEY),refresh_token_encrypted:refresh,scope:String(tokenData.scope||state.scope),token_expires_at:expires,status:"connected",updated_at:stamp};
+        if(existing)await updateDynamic(env,"google_connections",data,"id=? AND workspace_id=?",[existing.id,state.workspaceId]);else{data.created_at=stamp;await insertDynamic(env,"google_connections",data);}
+        return Response.redirect("https://usecoldcloud.xyz/app/index.html?google_connect=success&integration="+state.integration,302);
+      }
+
+// Public website contact form -> Google Apps Script -> Google Sheets.
       if (path.join("/") === "contact" && req.method === "POST") {
         return await handleContactSubmission(req, env);
       }
@@ -1874,7 +1910,7 @@ export default {
       const workspace = await ensureWorkspace(env, authUser.sub);
       await ensureDefaults(env, workspace.id);
 
-      const businessOpen = (path[0] === "capture" && path[1] === "config") || path[0] === "business" ||
+      const businessOpen = (path[0] === "integrations" && path[1] === "google") || (path[0] === "capture" && path[1] === "config") || path[0] === "business" ||
         path[0] === "me" ||
         path[0] === "auth" ||
         (path[0] === "whatsapp" && ["config","status","connect"].includes(path[1])) ||
@@ -1891,6 +1927,27 @@ export default {
         }
       }
 
+
+
+      if(path[0]==="integrations"&&path[1]==="google"&&path[2]==="status"&&req.method==="GET"){
+        await ensureGoogleConnectionsTable(env);
+        const rows=(await env.DB.prepare("SELECT provider,email,scope,token_expires_at,status,updated_at FROM google_connections WHERE workspace_id=? ORDER BY provider").bind(workspace.id).all()).results||[];
+        return json({ok:true,connections:rows.map(row=>({integration:row.provider==="google_calendar"?"calendar":"sheets",email:row.email,scope:row.scope,expiresAt:row.token_expires_at,status:row.status,updatedAt:row.updated_at}))});
+      }
+      if(path[0]==="integrations"&&path[1]==="google"&&path[2]==="connect"&&req.method==="POST"){
+        if(!env.GOOGLE_CLIENT_ID||!env.GOOGLE_CLIENT_SECRET||!env.GOOGLE_REDIRECT_URI||!env.GOOGLE_TOKEN_ENCRYPTION_KEY)return json({ok:false,error:"Google OAuth is not configured. Add the required Google OAuth secrets to the Cloudflare Worker."},503);
+        const body=await read(req),integration=String(body.integration||"").toLowerCase(),scope=googleScopes(integration);if(!scope)return json({ok:false,error:"Choose calendar or sheets."},400);
+        const state=await jwt({provider:"google",integration,scope,userId:authUser.sub,workspaceId:workspace.id,exp:Math.floor(Date.now()/1000)+600,nonce:uid()},env.JWT_SECRET);
+        const params=new URLSearchParams({client_id:env.GOOGLE_CLIENT_ID,redirect_uri:env.GOOGLE_REDIRECT_URI,response_type:"code",scope,access_type:"offline",include_granted_scopes:"true",prompt:"consent",state});
+        return json({ok:true,authorizationUrl:"https://accounts.google.com/o/oauth2/v2/auth?"+params.toString()});
+      }
+      if(path[0]==="integrations"&&path[1]==="google"&&path[2]==="disconnect"&&req.method==="POST"){
+        await ensureGoogleConnectionsTable(env);const body=await read(req),integration=String(body.integration||"").toLowerCase(),provider=integration==="calendar"?"google_calendar":integration==="sheets"?"google_sheets":"";
+        if(!provider)return json({ok:false,error:"Choose calendar or sheets."},400);
+        const row=await env.DB.prepare("SELECT id,access_token_encrypted FROM google_connections WHERE workspace_id=? AND provider=? LIMIT 1").bind(workspace.id,provider).first();
+        if(row?.access_token_encrypted){try{const access=await decryptSecret(row.access_token_encrypted,env.GOOGLE_TOKEN_ENCRYPTION_KEY);await fetch("https://oauth2.googleapis.com/revoke?token="+encodeURIComponent(access),{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"}});}catch(error){console.warn("Google token revocation failed:",error?.message||error);}}
+        await env.DB.prepare("DELETE FROM google_connections WHERE workspace_id=? AND provider=?").bind(workspace.id,provider).run();return json({ok:true,disconnected:true});
+      }
 
       if(path[0]==="website-widget"&&req.method==="GET"){
         await ensureWebsiteWidgetTable(env);
