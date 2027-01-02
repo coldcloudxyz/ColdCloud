@@ -1615,7 +1615,7 @@ button.ghost:hover,.ghost:hover,.secondary:hover{background:#f8f4fb!important;bo
 
 
 .channel-back{border:0;background:transparent;color:#7927c8;font:600 13px inherit;padding:0;margin:0 0 18px;cursor:pointer}
-.channel-detail-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(240px,1fr);gap:18px;align-items:start}
+.channel-detail-layout{display:grid;grid-template-columns:minmax(0,760px);gap:18px;align-items:start}
 .channel-detail-main,.channel-detail-side{display:grid;gap:16px}
 .channel-detail-card{background:#fff;border:1px solid #e9e3ec;border-radius:16px;padding:22px;box-shadow:0 2px 10px rgba(31,20,42,.025)}
 .channel-detail-card h2{font-size:18px;margin:8px 0 12px;color:#19151f}
@@ -2110,17 +2110,14 @@ button.ghost:hover,.ghost:hover,.secondary:hover{background:#f8f4fb!important;bo
 
 <section id="channel-detail" class="view">
  <div class="channels-page">
-  <div class="channels-heading"><div><button class="channel-back" type="button" data-action="back-channels">← Back to Channels</button><div class="eyebrow">CHANNEL CONFIGURATION</div><h1 id="channel-detail-title">Website Chat</h1><p class="sub" id="channel-detail-subtitle">Install and customise ColdCloud on your website.</p></div></div>
+  <div class="channels-heading"><div><button class="channel-back" type="button" data-action="back-channels">← Back to Channels</button><div class="eyebrow">CHANNEL CONFIGURATION</div><h1 id="channel-detail-title">Website Chat</h1><p class="sub" id="channel-detail-subtitle">Add ColdCloud chat to your website.</p></div></div>
   <div class="channel-detail-layout">
    <div class="channel-detail-main">
     <div class="channel-detail-card">
      <div class="channel-detail-card-head"><div><div class="eyebrow">WEBSITE CHAT</div><h2>Connect your website</h2></div><span id="channel-detail-status" class="channel-status planned">Not connected</span></div>
      <div id="channel-detail-website">
-      <label for="website-widget-domain">Website URL</label><input id="website-widget-domain" type="url" placeholder="https://yourbusiness.com" autocomplete="url">
-      <label for="website-widget-color">Brand colour</label><input id="website-widget-color" type="color" value="#7927c8">
-      <label for="website-widget-welcome">Welcome message</label><input id="website-widget-welcome" maxlength="180" value="Hi! How can we help you today?">
-      <label for="website-widget-position">Bubble position</label><select id="website-widget-position"><option value="right">Bottom right</option><option value="left">Bottom left</option></select>
-      <button class="channel-action" type="button" data-action="website-widget-save">Save & generate install code</button>
+      <label for="website-widget-domain">Website URL</label><input id="website-widget-domain" type="url" placeholder="https://yourbusiness.com" autocomplete="url" required>
+      <button class="channel-action" type="button" data-action="website-widget-save">Generate install code</button>
       <div id="website-widget-code-wrap" hidden><label for="website-widget-code">Installation code</label><textarea id="website-widget-code" readonly rows="3"></textarea><button class="channel-action secondary" type="button" data-action="website-widget-copy">Copy installation code</button><p id="website-widget-status" class="channel-detail-help">Paste this code before the closing body tag on your website.</p></div>
      </div>
      <div id="channel-detail-whatsapp" hidden><p>Connect your WhatsApp Business account through Meta.</p><button class="channel-action integration-connect" data-provider="WhatsApp" type="button"><span>Continue with Meta</span></button></div>
@@ -3906,7 +3903,7 @@ if(action==="website-widget-save"){
  const domain=document.getElementById("website-widget-domain"),status=document.getElementById("website-widget-status"),wrap=document.getElementById("website-widget-code-wrap"),code=document.getElementById("website-widget-code");
  const value=String(domain?.value||"").trim();if(!value){status.textContent="Enter your website domain first.";domain?.focus();return}
  a.disabled=true;a.textContent="Generating…";
- const result=await apiRequest("/api/website-widget",{method:"POST",body:JSON.stringify({domain:value,mode:"floating",accentColor:document.getElementById("website-widget-color")?.value||"#7927c8",welcomeMessage:document.getElementById("website-widget-welcome")?.value||"",position:document.getElementById("website-widget-position")?.value||"right"})});
+ const result=await apiRequest("/api/website-widget",{method:"POST",body:JSON.stringify({domain:value,mode:"floating"})});
  a.disabled=false;a.textContent="Generate install code";
  if(!result?.ok||!result.snippet){status.textContent=apiLastError||result?.error||"Could not connect this website.";return}
  status.textContent="Domain saved · Add the code below to your website to activate chat.";
